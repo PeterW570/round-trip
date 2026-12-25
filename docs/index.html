@@ -344,22 +344,22 @@ const QS=[
   {q:'Which has more neighbours?',s:'More neighbours',n:'Countries it shares a land border with',v:c=>c.facts.nb,t:c=>String(c.facts.nb),near:(a,b)=>a===b,nt:'Exactly equal',same:'The same number'},
   {q:'Which has the higher highest point?',s:'Higher highest point',v:c=>c.facts.high,t:c=>gb(c.facts.high)+' m',near:within},
   {q:'Which stretches farther from north to south?',s:'Longer north to south',n:'From its most northerly point to its most southerly',v:c=>c.facts.ns,t:c=>num(c.facts.ns)+'° of latitude',
-    // where far-off islands or regions would change the answer, any answer counts
-    near:within,any:(x,y)=>!within(x.facts.ns,y.facts.ns)&&(x.facts.ns-y.facts.ns)*(x.facts.nsMain-y.facts.nsMain)<=0},
+    // skipped where far-off islands or regions would change the answer
+    near:within,skip:(x,y)=>!within(x.facts.ns,y.facts.ns)&&(x.facts.ns-y.facts.ns)*(x.facts.nsMain-y.facts.nsMain)<=0},
   {q:'Which has more people?',s:'More people',v:c=>c.facts.pop,t:c=>count(c.facts.pop),near:within},
   {q:'Whose capital has more people?',s:'Capital with more people',n:'Including its suburbs',cap:1,v:c=>c.facts.capp,t:c=>about(c,'capp',count(c.facts.capp)),near:within},
-  {q:'Which is richer per person?',s:'Richer per person',n:'GDP per person, adjusted for local prices',v:c=>c.facts.gdp,t:c=>c.facts.gdp==null?'No figure':'$'+gb(c.facts.gdp),near:within,any:(x,y)=>x.facts.gdp==null||y.facts.gdp==null},
+  {q:'Which is richer per person?',s:'Richer per person',n:'GDP per person, adjusted for local prices',v:c=>c.facts.gdp,t:c=>c.facts.gdp==null?'No figure':'$'+gb(c.facts.gdp),near:within,skip:(x,y)=>x.facts.gdp==null||y.facts.gdp==null},
   {q:'Whose capital is hotter in July?',s:'Capital hotter in July',n:'Average temperature, day and night',cap:1,v:c=>c.facts.jul,t:c=>about(c,'jul',c.facts.jul.toFixed(1)+'°C'),near:(a,b)=>Math.abs(a-b)<1.001,nt:'Within 1°C'},
   {q:'Whose capital gets more rain?',s:'Capital with more rain',n:'Rain and melted snow in an average year',cap:1,v:c=>c.facts.rain,t:c=>about(c,'rain',gb(Math.round(c.facts.rain/10)*10||Math.round(c.facts.rain))+' mm'),near:within}];
-// 0 or 1 for the winner, 2 for about the same, -1 when any answer counts
-const winner=(Q,a,b)=>Q.any?.(a,b)?-1:Q.near(Q.v(a),Q.v(b))?2:Q.v(a)>Q.v(b)?0:1;
-// Five questions a day, the same for everyone
-const pickQs=()=>shuffle(QS,rng(day*6007+17)).slice(0,5);
-function markDuel(t,q){const n=q.filter((x,i)=>{const w=winner(t.qs[i],t.home,t.far);return w<0||w===x}).length,b=n===5?BONUS:0;return{n,b,h:0,pre:n*20,p:n*20+b}}
+// 0 or 1 for the winner, 2 for about the same
+const winner=(Q,a,b)=>Q.near(Q.v(a),Q.v(b))?2:Q.v(a)>Q.v(b)?0:1;
+// Five questions a day, the same for everyone. If one has no clear answer for these two, the next in the day's order takes over.
+const pickQs=(a,b)=>shuffle(QS,rng(day*6007+17)).filter(Q=>!Q.skip?.(a,b)).slice(0,5);
+function markDuel(t,q){const n=q.filter((x,i)=>winner(t.qs[i],t.home,t.far)===x).length,b=n===5?BONUS:0;return{n,b,h:0,pre:n*20,p:n*20+b}}
 function work(s,c){const t={home:c,p:[],L2:{ax:'lat',v:c.c[1],from:c,at:c.at,hits:c.hits}};
   if(s.l==null)return t;t.m1=markLat(c,s.l);t.p.push(t.m1.p);
   if(!by[s.a])return t;t.m2=withCosts(mark(t.L2,by[s.a]),s.ha,(s.w||[]).length);t.p.push(t.m2.p);
-  t.far=t.m2.hit?by[s.a]:by[ranked(t.L2)[0].n];t.qs=pickQs();
+  t.far=t.m2.hit?by[s.a]:by[ranked(t.L2)[0].n];t.qs=pickQs(c,t.far);
   t.deg=d3.geoDistance(t.far.cap,c.cap)/RAD;t.km=t.deg*KM;
   if((s.q||[]).length<5)return t;t.m3=markDuel(t,s.q);t.p.push(t.m3.p);
   if(s.h==null)return t;const err=Math.abs(s.h-t.km);t.m4={err,p:Math.max(0,100-Math.round(Math.max(0,err-100)/50))};t.p.push(t.m4.p);
@@ -535,13 +535,13 @@ function outline(c){const size=p=>d3.geoArea({type:'Polygon',coordinates:p}),mos
   if(!g.coordinates.length)return'<circle cx="70" cy="50" r="7"/>';
   return`<path d="${d3.geoPath(d3.geoMercator().rotate([-c.c[0],0]).fitExtent([[6,6],[134,94]],g).precision(.3))(g)}"/>`}
 function drawDuel(){const Q=T.qs[qi],two=[T.home,T.far],pick=S.q[qi],w=winner(Q,...two),done=pick!=null;
-  $('dq').textContent=Q.q;$('dn3').textContent=T.m2.hit||qi||done?'':`${nm(T.far,1)} was the best answer, so you carry on with it.`;$('dnum').textContent=`Question ${qi+1} of 5`;$('ds').textContent=done?(w<0?'Hard to call, so any answer counts.':pick===w?'Correct.':w===2?`They're ${Q.same?'equal':'about the same'}.`:`It's ${Q.cap?two[w].city:nm(two[w])}.`):Q.n||'';
-  $('two').innerHTML=two.map((c,i)=>`<button data-i="${i}" ${done?'disabled':''} class="${!done?'':w<0||i===w?'win':i===pick?'lose':'rest'}"><svg viewBox="0 0 140 100" aria-hidden="true">${outline(c)}</svg><b>${Q.cap?c.city:c.name}</b><span>${done?Q.t(c):Q.cap&&c.city!==c.name?c.name:'&nbsp;'}</span></button>`).join('')+
-    `<button data-i="2" ${done?'disabled':''} class="same ${!done?'':w<0||w===2?'win':pick===2?'lose':'rest'}"><b>${Q.same||'About the same'}</b><span>${Q.nt||`Within ${SAME*100}%`}</span></button>`;
+  $('dq').textContent=Q.q;$('dn3').textContent=T.m2.hit||qi||done?'':`${nm(T.far,1)} was the best answer, so you carry on with it.`;$('dnum').textContent=`Question ${qi+1} of 5`;$('ds').textContent=done?(pick===w?'Correct.':w===2?`They're ${Q.same?'equal':'about the same'}.`:`It's ${Q.cap?two[w].city:nm(two[w])}.`):Q.n||'';
+  $('two').innerHTML=two.map((c,i)=>`<button data-i="${i}" ${done?'disabled':''} class="${!done?'':i===w?'win':i===pick?'lose':'rest'}"><svg viewBox="0 0 140 100" aria-hidden="true">${outline(c)}</svg><b>${Q.cap?c.city:c.name}</b><span>${done?Q.t(c):Q.cap&&c.city!==c.name?c.name:'&nbsp;'}</span></button>`).join('')+
+    `<button data-i="2" ${done?'disabled':''} class="same ${!done?'':w===2?'win':pick===2?'lose':'rest'}"><b>${Q.same||'About the same'}</b><span>${Q.nt||`Within ${SAME*100}%`}</span></button>`;
   $('dnext').hidden=!done;$('dnext').textContent=qi<4?'Next question':'See the result'}
 $('two').onclick=e=>{const b=e.target.closest('button');if(!b||S.q[qi]!=null)return;S.q[qi]=+b.dataset.i;save();drawDuel();$('dnext').focus({preventScroll:true})};
 $('dnext').onclick=()=>{if(qi<4){qi++;return drawDuel()}duelDone()};
-const duelRows=()=>T.qs.map((Q,i)=>{const w=winner(Q,T.home,T.far),ok=w<0||w===S.q[i];return`<li class="${ok?'':'no'}"><b>${ok?'✓':'✗'}</b><span>${Q.s}</span>${[T.home,T.far].map((c,j)=>`<small class="${w!==1-j?'top':''}">${Q.cap?c.city:c.name}: ${Q.t(c)}</small>`).join('')}</li>`}).join('');
+const duelRows=()=>T.qs.map((Q,i)=>{const w=winner(Q,T.home,T.far),ok=w===S.q[i];return`<li class="${ok?'':'no'}"><b>${ok?'✓':'✗'}</b><span>${Q.s}</span>${[T.home,T.far].map((c,j)=>`<small class="${w!==1-j?'top':''}">${Q.cap?c.city:c.name}: ${Q.t(c)}</small>`).join('')}</li>`}).join('');
 function duelDone(){update();const m=T.m3;L=T.L2;cur=T.home;show('res');both=true;
   $('split').hidden=$('bonus').hidden=true;$('pts').textContent=m.pre;$('why').textContent=m.n===5?'All five right.':`You got ${m.n} of the 5 right.`;
   $('truth').hidden=false;$('truth').innerHTML=duelRows();nextIs('Fly home');
