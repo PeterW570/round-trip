@@ -378,10 +378,30 @@ const degs=v=>`${num(v)}°${+num(v)===0?'':v<0?' S':' N'}`;
 const gb=n=>n.toLocaleString('en-GB');
 const zone=l=>{l=Math.abs(l);return l<10?'#ffc72e':l<23?'#ff9a5c':l<36?'#ff9fb4':l<49?'#7fdcb4':'#8accf8'};
 
+// ---------- the part of a country that's on today's line ----------
+// Pieces of a country within about 550 km of each other go together, so French Guiana is separate from France.
+const groupsOf=c=>c.groups??=(()=>{const P=c.geo.map(p=>{const q=p[0],x=q.map(a=>a[0]),y=q.map(a=>a[1]);return{p,q,b:[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)]}}),of=P.map((_,i)=>i),root=i=>of[i]===i?i:of[i]=root(of[i]),G=5;
+  const close=(A,B)=>{if(A.b[1]-G>B.b[3]||B.b[1]-G>A.b[3])return false;const k=Math.max(.15,Math.cos((A.b[1]+A.b[3]+B.b[1]+B.b[3])/4*RAD));
+    return A.q.some(a=>Math.abs(a[1]-Math.max(B.b[1],Math.min(B.b[3],a[1])))<=G&&B.q.some(b=>Math.hypot(wrap(a[0]-b[0])*k,a[1]-b[1])<=G))};
+  for(let i=0;i<P.length;i++)for(let j=0;j<i;j++)if(root(i)!==root(j)&&close(P[i],P[j]))of[root(i)]=root(j);
+  const m={};P.forEach((x,i)=>(m[root(i)]??=[]).push(x));return Object.values(m)})();
+// {shape, p: where the line meets it, small: whether it needs a dot}
+let parts={};
+function part(c){const L=T.L2;if(parts.L!==L)parts={L};return parts[c.name]??=(()=>{const h=L.hits.find(h=>h[0]===c.name),p=h?at(L,h[1]):c===L.from?at(L,L.at):null;
+  if(!p||!c.geo.length)return{shape:c.shape,p:c.c,small:c.km2<12000};
+  const gs=groupsOf(c),on=gs.filter(g=>g.some(x=>x.b[1]<=L.v&&x.b[3]>=L.v)),gap=g=>Math.min(...g.flatMap(x=>x.q.map(q=>d3.geoDistance(q,p)))),use=on.length?on:[gs.reduce((a,b)=>gap(b)<gap(a)?b:a)];
+  const shape=use.length===gs.length?c.shape:{type:'MultiPolygon',coordinates:use.flatMap(g=>g.map(x=>x.p))};
+  return{shape,p:c.km2<12000?c.c:p,small:c.km2<12000||shape!==c.shape&&d3.geoArea(shape)*6371**2<12000}})()}
+// far-off regions by name: [country, west, south, east, north, region]
+const REGIONS=[['France',-55,1,-51,7,'French Guiana'],['France',-62,14,-60,15.2,'Martinique'],['France',-62,15.5,-60.5,17,'Guadeloupe'],['France',44,-14,46,-12,'Mayotte'],['France',55,-22,56,-20,'Réunion'],
+  ['United States',-180,51,-129,72,'Alaska'],['United States',170,51,180,54,'Alaska'],['United States',-179,18,-154,29,'Hawaii'],['Spain',-19,27,-13,30,'Canary Islands'],['Portugal',-32,36,-24,40,'Azores'],['Portugal',-18,32,-16,34,'Madeira'],
+  ['Norway',9,74,35,81,'Svalbard'],['Netherlands',-69,11,-62,18,'Caribbean Netherlands'],['Ecuador',-92,-2,-89,1,'Galápagos'],['Chile',-110,-28,-109,-26,'Easter Island'],['Russia',19,54,23,55.4,'Kaliningrad']];
+const label=(c,p)=>{const g=REGIONS.find(g=>g[0]===c.name&&p[0]>=g[1]&&p[1]>=g[2]&&p[0]<=g[3]&&p[1]<=g[4]);return g?`${c.name} (${g[5]})`:c.name};
+
 // ---------- globe ----------
 const cv=$('globe'),cx=cv.getContext('2d');
 const G={lon:0,lat:0,land:0,trail:0,lap:0,zoom:1,user:1,z:'#ffc72e'};
-let r1=false, both=false, flight=null, goals=[], L=null, cur=null, shown=null, guess=0, focus=null, found=new Set(), peek=null, spin=0, journey=null;
+let r1=false, both=false, flight=null, goals=[], L=null, cur=null, shown=null, guess=0, focus=null, found=new Set(), peek=null, peekAt=null, spin=0, journey=null;
 let proj,W=0,H=0;
 function size(){const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);
   proj=d3.geoOrthographic().translate([W/2,H/2]).clipAngle(90).precision(.6);draw()}
@@ -400,22 +420,22 @@ function draw(){if(!proj||W<20||H<20)return;cx.clearRect(0,0,W,H);proj.scale((Ma
   const path=d3.geoPath(proj,cx),r=proj.scale();
   const fill=(g,c)=>{cx.beginPath();path(g);cx.fillStyle=c;cx.fill()};
   const line=(g,c,w,dash=[])=>{cx.beginPath();path(g);cx.setLineDash(dash);cx.strokeStyle=c;cx.lineWidth=w;cx.lineCap='round';cx.lineJoin='round';cx.stroke();cx.setLineDash([])};
-  const dotFor=(c,col)=>{if(c.km2<12000&&front(c.c)){const[x,y]=proj(c.c);cx.beginPath();cx.arc(x,y,4,0,7);cx.fillStyle=col;cx.fill()}};
+  const dotFor=(c,col,P={small:c.km2<12000,p:c.c})=>{if(P.small&&front(P.p)){const[x,y]=proj(P.p);cx.beginPath();cx.arc(x,y,4,0,7);cx.fillStyle=col;cx.fill()}};
   cx.beginPath();cx.arc(W/2,H/2,r,0,7);const seaC=dark()?'#1b4c62':'#12384a',landC=dark()?'#4b8399':'#3f7185';cx.fillStyle=seaC;cx.fill();
   if(!cur)return;
   const lit=(journey||[L]).filter(Boolean);
   if(G.land>0){cx.globalAlpha=G.land;fill(land,landC);
-    for(const J of lit)for(const h of J.hits)fill(by[h[0]].shape,found.has(h[0])?'#fff':G.z);
+    for(const J of lit)for(const h of J.hits)fill(part(by[h[0]]).shape,found.has(h[0])?'#fff':G.z);
     line(land,seaC,.7);cx.globalAlpha=1}
   if(flight)fill(T.home.shape,'#fff');
-  if(view==='ask')for(const n of S.b||[]){fill(by[n].shape,G.z);dotFor(by[n],G.z)}
+  if(view==='ask')for(const n of S.b||[]){fill(part(by[n]).shape,G.z);dotFor(by[n],G.z,part(by[n]))}
   if(view==='ask')for(const n of S.w||[]){fill(by[n].shape,'#ff8fa3');dotFor(by[n],'#ff8fa3')}
-  if(shown&&(shown.m.hit||G.trail>=1)){const c=shown.m.hit?G.z:'#ff8fa3';fill(shown.g.shape,c);dotFor(shown.g,c)}
-  if(view==='play'||view==='ready')fill(cur.shape,RED);else fill(cur.shape,'#fff');
-  if(focus){const w=still?2.5:2.5+Math.sin(performance.now()/160);line(focus.shape,'#fff',w)}
+  if(shown&&(shown.m.hit||G.trail>=1)){const c=shown.m.hit?G.z:'#ff8fa3';const P=part(shown.g);fill(P.shape,c);dotFor(shown.g,c,P)}
+  const own=cur===T.home&&!flight&&!both?part(cur).shape:cur.shape;fill(own,view==='play'||view==='ready'?RED:'#fff');
+  if(focus){const w=still?2.5:2.5+Math.sin(performance.now()/160);line(part(focus).shape,'#fff',w)}
   for(const J of lit)line(arc(J,-180,180),'#ffffffcc',2);
   dotFor(cur,view==='play'?RED:'#fff');
-  if(G.land>.5)for(const J of lit)for(const h of J.hits)dotFor(by[h[0]],found.has(h[0])?'#fff':G.z);
+  if(G.land>.5)for(const J of lit)for(const h of J.hits)dotFor(by[h[0]],found.has(h[0])?'#fff':G.z,part(by[h[0]]));
   if(flight){dotFor(T.home,'#fff');line(arc(flight.L,0,flight.d),RED,6);if(flight.e>T.deg)line(arc(flight.L,T.deg,flight.e),G.z,5,[2,10]);if(flight.d<T.deg)plane(flight.L,flight.d,1,1)}
   if(r1&&r1.w){line(arc(lat(r1.v),G.lon-90,G.lon-90+180*r1.w),RED,5);
     // a bracket from the middle to the guess, with the gap in degrees
@@ -425,12 +445,12 @@ function draw(){if(!proj||W<20||H<20)return;cx.clearRect(0,0,W,H);proj.scale((Ma
     if(G.lap){const o=L.at+shown.m.d,h=o+360*s*G.lap;line(arc(L,o,h),'#fff',6);if(G.lap<1)plane(L,h,s,1.35)}}
   if(both){for(const c of[T.home,T.far]){fill(c.shape,'#fff');dotFor(c,'#fff')}for(const c of[T.home,T.far])tag(c.cap,c.city,RED,INK);return}
   if(journey){line(arc(T.L2,T.L2.at,T.L2.at+T.m2.d),RED,6);line({type:'LineString',coordinates:[T.far.cap,T.home.cap]},RED,4,[3,9]);
-    for(const c of new Set([T.home,by[S.a],T.far]))tag(c.c,c.name,c===T.home?'#fff':RED,INK)}
+    for(const c of new Set([T.home,by[S.a],T.far]))tag(part(c).p,label(c,part(c).p),c===T.home?'#fff':RED,INK)}
   else if(view==='play'){if(focus){const t=goal(focus);tag(at(t.J,t.p),'?','#fff',INK,false)}
-    if(peek){const t=goal(peek);tag(at(t.J,t.p),peek.name,'#fff',INK)}}
+    if(peek){const t=goal(peek);tag(at(t.J,t.p),label(peek,at(t.J,t.p)),'#fff',INK)}}
   else{if(flight)tag(cur.cap,cur.city,'#fff',INK);else tag(L?at(L,L.at):cur.c,cur.name,'#fff',INK,true,r1&&S.l>=cur.c[1]);if(flight&&flight.d>=T.deg)tag(T.home.cap,T.home.city,RED,INK);if(flight&&flight.e>0)tag(at(flight.L,flight.e),`You: ${gb(Math.round(flight.e*KM/50)*50)} km`,G.z,INK,true,true);
-    if(shown&&G.trail>=1)tag(shown.m.hit?at(L,L.at+shown.m.d):shown.g.c,shown.g.name,RED,INK)}
-  if(view==='end'&&peek)tag(peek.c,peek.name,G.z,INK)}
+    if(shown&&G.trail>=1){const p=shown.m.hit?at(L,L.at+shown.m.d):shown.g.c;tag(p,label(shown.g,p),RED,INK)}}
+  if((view==='end'||view==='res')&&peek)tag(peekAt,label(peek,peekAt),view==='res'&&found.has(peek.name)?'#fff':G.z,INK)}
 let busy=false;
 function anim(ms,step,done){const id=++spin,t0=performance.now();busy=true;
   if(still||!ms){step(1);draw();busy=false;done&&done();return}
@@ -478,9 +498,12 @@ cv.onpointermove=e=>{if(fingers.has(e.pointerId))fingers.set(e.pointerId,[e.clie
   spin++;busy=false;turnBy(dx,dy);draw()};
 const lift=e=>{fingers.delete(e.pointerId);if(fingers.size<2&&pinch){pinch=null;drag=null}};
 cv.onpointercancel=e=>{lift(e);drag=null};
-cv.onpointerup=e=>{const d=drag,two=!!pinch;lift(e);drag=null;if(two||!d||d.moved>=5||!['play','end'].includes(view))return;const p=proj.invert(spot(e));
-  if(!p||isNaN(p[0]))return;const c=C.find(c=>d3.geoContains(c.shape,p));
-  if(view==='end'){peek=c||null;draw()}else if(c&&goal(c)&&!found.has(c.name)){focus=c;peek=null}};
+cv.onpointerup=e=>{const d=drag,two=!!pinch;lift(e);drag=null;if(two||!d||d.moved>=5||!(['play','end'].includes(view)||view==='res'&&S.x))return;const xy=spot(e),p=proj.invert(xy);
+  if(!p||isNaN(p[0]))return;
+  // small places are hard to hit, so a tap near one's dot counts
+  const small=C.filter(c=>c.km2<12000&&front(c.c)).map(c=>{const q=proj(c.c);return[Math.hypot(q[0]-xy[0],q[1]-xy[1]),c]}).sort((a,b)=>a[0]-b[0])[0];
+  const near=small&&small[0]<(L&&T.L2.hits.some(h=>h[0]===small[1].name)?16:7)?small[1]:null,c=near||C.find(c=>d3.geoContains(c.shape,p));
+  if(view!=='play'){spin++;busy=false;peek=c||null;peekAt=near?c.c:p;draw()}else if(c&&goal(c)&&!found.has(c.name)){focus=c;peek=null}};
 $('up').onclick=()=>{if(!latDone)setLat(guess+1)};$('dn').onclick=()=>{if(!latDone)setLat(guess-1)};
 
 // ---------- screens ----------
@@ -715,7 +738,7 @@ function finish(){clearInterval(tick4);clearTimeout(wait);S.x=1;goals=targets(T)
   clear();L=T.L2;cur=T.home;found=new Set(f);show('res');const n=f.length,all=goals.length;
   $('split').hidden=$('bonus').hidden=true;$('pts').textContent=T.p[4];$('why').textContent=`You got ${n} of the ${all} countries on the line.`;
   $('tags').hidden=false;$('tags').innerHTML=goals.map(t=>`<li class="${found.has(t.c.name)?'ok':''}">${t.c.name}</li>`).join('');
-  G.land=1;look(L,L.at);nextIs('See your score');
+  G.land=1;look(L,L.at);nextIs('See your score');$('tip').textContent='Tap a country to name it';
   if(n===all){stamp('Every single one','');if(!still)confetti()}
   const a=L.at;anim(4000,k=>look(L,a+360*k));busy=false}
 
@@ -734,8 +757,8 @@ function end(){show('end');const t=sum(T.p);$('total').textContent=`${t} out of 
   const rows=[`${T.home.name}: ${degs(S.l)}`,`Round to ${S.a}${extras?` (${extras})`:''}`,`Head to head: ${T.m3.n} of 5`,`${T.far.city} to ${T.home.city}: ${gb(S.h)} km`,`Named ${S.f.length} of ${T.L2.hits.length}`];
   $('rounds').innerHTML=rows.map((r,i)=>`<div><span>${r}</span><b>${T.p[i]}</b></div>`).join('');
   $('lists').innerHTML=listFor(T.L2,S.a)+`<section class="line"><h3>${T.home.name} v ${T.far.name}</h3><ol class="truth">${duelRows()}</ol></section>`;$('tip').textContent='Drag to spin, pinch to zoom, tap a country to name it';
-  L=T.L2;cur=T.home;journey=[T.L2];G.land=1;const c=T.far.c;G.lon=c[0]-10;G.lat=c[1]*.6;draw()}
-$('lists').onclick=e=>{const b=e.target.closest('button');if(!b)return;peek=by[b.dataset.n];cv.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});fly({ax:'lat',v:peek.c[1]},peek.c[0],800)};
+  L=T.L2;cur=T.home;journey=[T.L2];G.land=1;const c=part(T.far).p;G.lon=c[0]-10;G.lat=c[1]*.6;draw()}
+$('lists').onclick=e=>{const b=e.target.closest('button');if(!b)return;peek=by[b.dataset.n];peekAt=part(peek).p;cv.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});fly({ax:'lat',v:peekAt[1]},peekAt[0],800)};
 function tick(){if(view!=='end')return;if(today()!==day){$('sub').textContent='A new country is ready.';$('again').hidden=false;return}
   const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n;$('sub').textContent=`Next country in ${Math.floor(m/36e5)}h ${Math.floor(m/6e4)%60}m`}
 setInterval(tick,2e4);
