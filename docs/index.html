@@ -703,7 +703,7 @@ function confetti(){const id=++party,fx=$('fx'),c=fx.getContext('2d'),r=Math.min
 let ends=0, order=[], tick4=0, wait=0;
 const freebies=()=>S.b||(T.m2.hit?[S.a]:[]); // every right answer from round 2
 function ready(){L=T.L2;goals=targets(T);show('ready');const n=goals.length,f=freebies();$('rq').textContent='Name them all';
-  $('rp').textContent=`${n} other countries on ${degs(L.v)}. `+(f.length?`You already have ${f.map(n=>nm(by[n])).join(' and ').replace(/ and (?=.* and )/,', ')}. `:'')+`${SECS} seconds, plus ${EXTRA} for each one you name.`;look(L,L.at);draw()}
+  $('rp').textContent=`${n} other countries on ${degs(L.v)}. `+(f.length?`You already have ${f.map(n=>nm(by[n])).join(' and ').replace(/ and (?=.* and )/,', ')}. `:'')+`${SECS} seconds, plus ${EXTRA}s for each one you name.`;look(L,L.at);draw()}
 $('go').onclick=()=>{goals=targets(T);const f=freebies();S.t=1;S.f=f;save();L=T.L2;cur=T.home;clear();found=new Set(f);show('play');G.land=1;G.zoom=2.1;zoomUI();
   // eastwards round the line
   const way=t=>((t.p-t.J.at)%360+360)%360;order=[...goals].sort((a,b)=>way(a)-way(b)).map(t=>t.c);
@@ -809,7 +809,7 @@ const ROUNDS=[
   {n:'Fly home',p:100,i:'<path d="M21 12 4 4l4 8-4 8zM8 12h13"/>',t:'Guess the distance between the two capitals. Within 100 km gets full marks.',
     d:['After the first 100 km, you lose a point for every 50 km.','The bottom of the Earth is the far side of the world, 20,000 km away.']},
   {n:'Name them all',p:100,i:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6"/>',t:'Name any lit country, in any order. Skip moves the globe to the next one.',
-    d:[`You start with ${SECS} seconds, and get ${EXTRA} more for each one you name.`,'Your right answers from round two are filled in.','Your score is the share of countries you get.']}];
+    d:[`You start with ${SECS} seconds, and get ${EXTRA}s more for each one you name.`,'Your right answers from round two are filled in.','Your score is the share of countries you get.']}];
 const icon=R=>`<svg viewBox="0 0 24 24" aria-hidden="true">${R.i}</svg>`, TURN={lat:0,ask:1,duel:2,home:3,ready:4};
 $('rl5').innerHTML=ROUNDS.map(R=>`<details name="r"><summary>${icon(R)}<span>${R.n}</span><small>${R.p} points</small></summary><ul>${R.d.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('');
 // each tip opens by itself until it has been read once, then waits behind the ? button
