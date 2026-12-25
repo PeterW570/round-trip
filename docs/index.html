@@ -761,16 +761,17 @@ function closeUp(v){const c=by.Spain,mid=c.c[1];
     zoomMap={y:l=>pr([0,l])[1],land:C.filter(x=>x!==c&&d3.geoDistance(x.c,c.c)<.35).map(x=>path(x.shape)||'').join(''),it:path(c.shape)}}
   const y=zoomMap.y(v),m=zoomMap.y(mid),off=Math.round(Math.abs(v-mid)),p=markLat(c,v).p,spot=off===0,x=296;
   return`<rect width="360" height="300" fill="var(--sea)"/><path d="${zoomMap.land}" fill="#3f7185" stroke="var(--sea)"/><path d="${zoomMap.it}" fill="#fff"/>`+
-    `<path d="M0 ${m}H360" stroke="${INK}" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>${plate('Middle of Spain',()=>10,m-(v>mid?-8:38),INK,'#fff')}`+
+    `<path d="M0 ${m}H360" stroke="${INK}" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>${plate('Middle of Spain',()=>10,m+8,INK,'#fff')}`+
     (spot?'':`<path d="M${x} ${y}V${m}M${x-7} ${m}h14" stroke="${DEEP}" stroke-width="4" stroke-linecap="round"/>`)+
     `<path d="M0 ${y}H360" stroke="${DEEP}" stroke-width="6"/>${grip(334,y)}`+
-    plate(spot?'Spot on':`${off}° off`,w=>x-w-12,spot?m-44:(y+m)/2-15,DEEP,'#fff')+
-    `<rect x="116" y="${v>mid?234:22}" width="128" height="50" rx="14" fill="#ffc72e" stroke="${INK}" stroke-width="3"/>${words(180,v>mid?268:56,`+${p}`,31,INK)}`}
+    plate(spot?'Spot on':`${off}° off`,w=>x-w-12,Math.abs(y-m)<36?Math.min(y,m)-40:(y+m)/2-15,DEEP,'#fff')+
+    `<rect x="116" y="14" width="128" height="50" rx="14" fill="#ffc72e" stroke="${INK}" stroke-width="3"/>${words(180,48,`+${p}`,31,INK)}`}
 const DEMOS=[
   t=>{const v=Math.round(mix(0,43,ease(t,.05,.27))),y=LY-LR*Math.sin(v*RAD),z=ease(t,.36,.47);
     // the Earth swells towards the line, then hands over to the close-up
     const earth=z<1?`<g opacity="${1-z}" transform="translate(${mix(0,180,z)} ${mix(0,150,z)}) scale(${1+z*3.2}) translate(${mix(0,-LX,z)} ${mix(0,-y,z)})">${latSvg(v)}${t>.02&&t<.33?finger(latX(v)+4,y+26,t>.045&&t<.29):''}</g>`:'';
-    const at=t<.58?43:t<.72?mix(43,40.3,ease(t,.58,.68)):t<.95?mix(40.3,37,ease(t,.79,.88)):37;
+    // down through the middle, where the points peak, then back up to the guess
+    const at=t<.62?mix(43,40.3,ease(t,.52,.6)):t<.76?mix(40.3,37,ease(t,.65,.73)):mix(37,43,ease(t,.76,.89));
     return fit(360,300,earth+(z>0?`<svg width="360" height="300" viewBox="0 0 360 300" opacity="${z}"><defs><clipPath id="dz"><rect width="360" height="300" rx="20"/></clipPath></defs><g clip-path="url(#dz)"><g transform="translate(180 150) scale(${mix(.35,1,z)}) translate(-180 -150)">${closeUp(at)}</g></g></svg>`:''))},
   t=>{const A=by.Spain,LN={ax:'lat',v:A.c[1],from:A,at:A.at,hits:A.hits};
     trips??=[['Italy','Near'],['China','Far, but huge'],['Japan','Far and small']].map(([n,why])=>({c:by[n],why,to:A.at+round(A.at,A.hits.find(h=>h[0]===n)[1]),...mark(LN,by[n])}));
@@ -781,7 +782,7 @@ const DEMOS=[
     return fit(360,330,`<circle cx="180" cy="104" r="98" fill="var(--sea)"/><path d="${path(A.shape)||''}" fill="#fff"/>${trips.slice(0,n).map(x=>`<path d="${path(x.c.shape)||''}" fill="var(--zone)"/>`).join('')}<path d="${line(-180,180)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>${lon>A.at?`<path d="${line(A.at,lon)}" fill="none" stroke="#ff3355" stroke-width="5" stroke-linecap="round"/>`:''}`+
       (see([A.at,lat0])&&!(here&&here.why==='Near')?plate('Spain',w=>pa[0]-w/2,pa[1]-42,'#fff',INK):'')+(fly?dart(X[0],X[1],0,.85):'')+(here?dotAt(X,'#ff3355')+plate(here.c.name,w=>X[0]-w/2,X[1]-44,'#ff3355',INK):'')+
       trips.map((x,i)=>{const cx=62+i*118,on=i<n,k=on?ease(t,legs[i][1],legs[i][1]+.06):0;return`<g opacity="${on?1:.35}"><rect x="${cx-56}" y="210" width="112" height="119" rx="14" fill="${here===x?'var(--solid)':'var(--card)'}"/>${on?[[x.c.name,234,17],[`+${Math.round(x.p*k)}`,267,30]].map(([a,b,f])=>words(cx,b,a,f,here===x?'var(--onsolid)':'var(--fg)')).join('')+
-        `<text x="${cx}" y="285" font-size="13.5" font-weight="700" text-anchor="middle" fill="${here===x?'var(--onsolid)':'var(--fg)'}">${x.why}</text>`+[['Far',x.pd,'#ff3355',298],['Small',x.ps,'#ffc72e',315]].map(([l,p,f,y])=>`<text x="${cx-48}" y="${y+7}" font-size="13" font-weight="700" fill="${here===x?'var(--onsolid)':'var(--fg)'}">${l}</text><rect x="${cx-8}" y="${y-1}" width="56" height="8" rx="4" fill="#8aa0ab" fill-opacity=".35"/><rect x="${cx-8}" y="${y-1}" width="${56*Math.min(1,p/65)*k}" height="8" rx="4" fill="${f}"/>`).join(''):''}</g>`}).join(''))},
+        `<text x="${cx}" y="285" font-size="13.5" font-weight="700" text-anchor="middle" fill="${here===x?'var(--onsolid)':'var(--fg)'}">${x.why}</text>`+[['Far',x.pd,'#ff3355',298],['Small',x.ps,'#ffc72e',315]].map(([l,p,f,y])=>`<text x="${cx-48}" y="${y+7}" font-size="13" font-weight="700" fill="${here===x?'var(--onsolid)':'var(--fg)'}">${l}</text><rect x="${cx-8}" y="${y-1}" width="56" height="8" rx="4" fill="${here===x?'var(--onsolid)':'#8aa0ab'}" fill-opacity="${here===x?.22:.35}"/><rect x="${cx-8}" y="${y-1}" width="${56*Math.min(1,p/65)*k}" height="8" rx="4" fill="${here===x?'var(--onsolid)':f}"/>`).join(''):''}</g>`}).join(''))},
   t=>{const two=[by.Spain,by.Japan],half=t<.5?0:1,u=(t*2)%1,Q=QS.find(q=>q.s===['More people','Higher highest point'][half]),w=winner(Q,...two),done=u>.5,xs=[92,268];
     const card=(c,i)=>{const on=done&&i===w;return`<rect x="${xs[i]-82}" y="50" width="164" height="160" rx="18" fill="${on?'var(--solid)':'var(--card)'}"/><svg x="${xs[i]-60}" y="58" width="120" height="86" viewBox="0 0 140 100" fill="${on?'var(--fig)':'var(--fg)'}">${demoOutline(c)}</svg>${words(xs[i],171,c.name,20,on?'var(--onsolid)':'var(--fg)')}${done?words(xs[i],196,Q.t(c),17,on?'var(--onsolid)':'var(--fg)'):''}`};
     const same=done&&w===2,to=w===2?[290,262]:[xs[w]+34,186],m=ease(u,.12,.42);
@@ -798,7 +799,7 @@ const DEMOS=[
       `${words(38,42,secs,32,'var(--fg)')}<rect x="76" y="10" width="276" height="48" rx="12" fill="var(--card)"/><text x="92" y="41" font-size="19" font-weight="700" fill="var(--fg)">${typed}${(t*14|0)%2?'|':''}</text>`+(got.length&&t-(.29*(got.length-1)+.23)<.09?`<rect x="294" y="17" width="50" height="34" rx="9" fill="${DEEP}"/>${words(319,40,'+'+EXTRA+'s',19)}`:''))}];
 const outlines={}, demoOutline=c=>outlines[c.name]??=outline(c);
 // plays demo i in el, calling end() each time it finishes; returns a function that stops it
-function playDemo(el,i,end){let live=true,t0=null,ms=[9500,10500,6400,5400,7000][i];
+function playDemo(el,i,end){let live=true,t0=null,ms=[10500,10500,6400,5400,7000][i];
   if(still){el.innerHTML=DEMOS[i](.95);return()=>{}}
   const f=now=>{if(!live)return;t0??=now;const t=(now-t0)/ms;el.innerHTML=DEMOS[i](Math.min(.9999,Math.max(0,t)));
     if(t>=1.12){t0=now;if(end?.()===false)return}requestAnimationFrame(f)};requestAnimationFrame(f);return()=>{live=false}}
