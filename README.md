@@ -1,5 +1,7 @@
 # Round Trip
 
+**Play it: https://peterw570.github.io/round-trip/**
+
 A daily geography game. Everyone gets the same country each day, and plays five rounds for up to 500 points.
 
 1. **Find the line (50).** Drag a line to the country's latitude.
@@ -12,21 +14,23 @@ Scores and streaks are kept in the player's browser.
 
 ## Run it
 
-There is no build step for the game itself. Serve the `public` folder and open it:
+There is no build step for the game itself. Serve the `docs` folder and open it:
 
 ```sh
-python3 -m http.server -d public
+python3 -m http.server -d docs
 ```
 
-- `public/index.html` is the whole game: styles, markup and script.
-- `public/countries.json` holds the outlines, latitude lines and facts for each country.
+- `docs/index.html` is the whole game: styles, markup and script.
+- `docs/countries.json` holds the outlines, latitude lines and facts for each country.
 - `data/` builds `countries.json`. Run `npm install && npm run build` there after changing `capitals.json` or `facts.json`.
 
-In `public/index.html`, changing the number in `rng(…)` inside `pick()` reshuffles the order of countries. Changing `KEY` clears everyone's saved games.
+In `docs/index.html`, changing the number in `rng(…)` inside `pick()` reshuffles the order of countries. Changing `KEY` clears everyone's saved games.
 
-## Deploy it
+## Publish it
 
-`wrangler.jsonc` tells Cloudflare Workers to serve `public` as a static site. Connect the repo in the Cloudflare dashboard with no build command and `npx wrangler deploy` as the deploy command, and each push to `main` goes live.
+GitHub Pages serves the `docs` folder on `main`, so each push goes live. To set it up, open **Settings > Pages**, deploy from a branch, and choose `main` and `/docs`.
+
+`wrangler.jsonc` is there for Cloudflare Workers too: connect the repo with no build command and `npx wrangler deploy` as the deploy command.
 
 ## Data sources
 
