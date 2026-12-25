@@ -178,7 +178,7 @@ form button{height:52px}
 #end .share button{flex:1;height:52px}
 #again{background:var(--card);color:var(--fg)}
 #card{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;background:var(--card);border-radius:12px;padding:14px 16px;margin-top:14px}
-#rounds div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:2px solid var(--line)}
+#rounds small{display:block;font-size:15px;opacity:.8}#rounds div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:2px solid var(--line)}
 #rounds{margin-top:18px}
 </style>
 <section id="end" hidden>
@@ -447,6 +447,11 @@ function draw(){if(!proj||W<20||H<20)return;cx.clearRect(0,0,W,H);proj.scale((Ma
     if(G.lap){const o=L.at+shown.m.d,h=o+360*s*G.lap;line(arc(L,o,h),'#fff',6);if(G.lap<1)plane(L,h,s,1.35)}}
   if(both){for(const c of[T.home,T.far]){fill(c.shape,'#fff');dotFor(c,'#fff')}for(const c of[T.home,T.far])tag(c.cap,c.city,RED,INK);return}
   if(journey){line(arc(T.L2,T.L2.at,T.L2.at+T.m2.d),RED,6);line({type:'LineString',coordinates:[T.far.cap,T.home.cap]},RED,4,[3,9]);
+    // the guesses from rounds 1 and 4: a latitude, and a point on the way home or past it
+    const F={ax:'gc',a:T.far.cap,brg:bearing(T.far.cap,T.home.cap)},g=S.h/KM;line(arc(lat(S.l),-180,180),G.z,2.5,[1,7]);if(g>T.deg)line(arc(F,T.deg,g),G.z,4,[2,9]);
+    const p=at(F,g),busyAt=[p,part(T.home).p,part(T.far).p].filter(front).map(proj),room=q=>Math.min(999,...busyAt.map(b=>Math.hypot((b[0]-q[0])*.6,b[1]-q[1])));
+    const spots=[-60,-40,-20,0,20,40,60].map(d=>[G.lon+d,S.l]).filter(front).sort((a,b)=>room(proj(b))-room(proj(a)));
+    if(spots[0])tag(spots[0],`You: ${degs(S.l)}`,INK,G.z,false,S.l<T.L2.v);tag(p,`You: ${gb(S.h)} km`,INK,G.z,true,true);
     for(const c of new Set([T.home,by[S.a],T.far]))tag(part(c).p,label(c,part(c).p),c===T.home?'#fff':RED,INK)}
   else if(view==='play'){if(focus){const t=goal(focus);tag(at(t.J,t.p),'?','#fff',INK,false)}
     if(peek){const t=goal(peek);tag(at(t.J,t.p),label(peek,at(t.J,t.p)),'#fff',INK)}}
@@ -757,7 +762,7 @@ function listFor(L,mine){const rows=ranked(L);return`<section class="line"><h3>T
 function end(){show('end');const t=sum(T.p);$('total').textContent=`${t} out of 500`;$('again').hidden=true;tick();
   $('card').textContent=`Round Trip #${day+1}  ${t}/500\n${squares(T)}\n${LINK}`;$('copy').textContent='Copy score';
   const extras=[T.m2.x&&`${T.m2.x} miss${T.m2.x>1?'es':''}`,T.m2.h&&`${T.m2.h} hint${T.m2.h>1?'s':''}`].filter(Boolean).join(', ');
-  const rows=[`${T.home.name}: ${degs(S.l)}`,`Round to ${S.a}${extras?` (${extras})`:''}`,`Head to head: ${T.m3.n} of 3`,`${T.far.city} to ${T.home.city}: ${gb(S.h)} km`,`Named ${S.f.length} of ${T.L2.hits.length}`];
+  const rows=[`Latitude of ${nm(T.home)}<small>You said ${degs(S.l)}, it's ${degs(T.home.c[1])}</small>`,`Round to ${S.a}${extras?` (${extras})`:''}`,`Head to head: ${T.m3.n} of 3`,`${T.far.city} to ${T.home.city}<small>You said ${gb(S.h)} km, it's ${gb(Math.round(T.km/10)*10)} km</small>`,`Named ${S.f.length} of ${T.L2.hits.length}`];
   $('rounds').innerHTML=rows.map((r,i)=>`<div><span>${r}</span><b>${T.p[i]}</b></div>`).join('');
   $('lists').innerHTML=listFor(T.L2,S.a)+`<section class="line"><h3>${T.home.name} v ${T.far.name}</h3><ol class="truth">${duelRows()}</ol></section>`;$('tip').textContent='Drag to spin, pinch to zoom, tap a country to name it';
   L=T.L2;cur=T.home;journey=[T.L2];G.land=1;const c=part(T.far).p;G.lon=c[0]-10;G.lat=c[1]*.6;draw()}
