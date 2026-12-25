@@ -8,17 +8,20 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2312384a'/%3E%3Cpath d='M27 16 7 7l4 9-4 9z' fill='%23fff'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--zone:#ffc72e;--ink:#0d2733;--red:#d8173a}
+:root{color-scheme:light;--zone:#ffc72e;--ink:#0d2733;--red:#d8173a;--bg:var(--zone);--fg:#0d2733;--card:#fff;--dialog:#fff;--solid:#0d2733;--onsolid:#fff;--fig:var(--zone);--sea:#12384a;--line:#0d273322;--muted:#4c626c;--second:#fff;--miss:#ff8fa3;--no:#a80f2b}
+/* night: a dark sky tinted by the climate colour, which moves to the buttons. Follows the device unless the page sets a theme */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:color-mix(in oklab,var(--zone) 13%,#0c171d);--fg:#f1f6f7;--card:#223943;--dialog:#15262e;--solid:var(--zone);--onsolid:#0d2733;--fig:#0d2733;--sea:#1b4c62;--line:#ffffff24;--muted:#a9bdc6;--second:#6c8b99;--miss:#a80f2b;--no:#ff8fa3}}
+:root[data-theme=dark]{color-scheme:dark;--bg:color-mix(in oklab,var(--zone) 13%,#0c171d);--fg:#f1f6f7;--card:#223943;--dialog:#15262e;--solid:var(--zone);--onsolid:#0d2733;--fig:#0d2733;--sea:#1b4c62;--line:#ffffff24;--muted:#a9bdc6;--second:#6c8b99;--miss:#a80f2b;--no:#ff8fa3}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{min-height:100%}
-body{margin:0;background:var(--zone);color:var(--ink);font:500 17px/1.45 Gabarito,"Trebuchet MS",system-ui,sans-serif;transition:background .6s;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--fg);font:500 17px/1.45 Gabarito,"Trebuchet MS",system-ui,sans-serif;transition:background .6s;overflow-x:clip}
 h1,h2,p{margin:0}
 h2{font-weight:900;font-size:clamp(32px,9vw,46px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
 button,input{font:inherit;color:inherit}
-button{min-height:44px;border:0;border-radius:12px;padding:0 18px;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
-button.quiet{background:none;color:var(--ink);padding:0 10px}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+button{min-height:44px;border:0;border-radius:12px;padding:0 18px;background:var(--solid);color:var(--onsolid);font-weight:700;cursor:pointer}
+button.quiet{background:none;color:var(--fg);padding:0 10px}
+:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 main,header{max-width:640px;margin:auto;padding-inline:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -28,10 +31,10 @@ header{display:flex;align-items:center;gap:4px;padding-top:8px}
 header h1{font-weight:900;font-size:22px;margin-right:auto}
 header h1 span{font-weight:500}
 #dots{display:flex;gap:6px;margin:4px 0 14px}
-#dots i{flex:1;height:22px;border-radius:7px;background:#0d273322;font-style:normal;font-size:14px;line-height:22px;text-align:center;font-weight:700}
-#dots i.now{box-shadow:inset 0 0 0 2px var(--ink)}
-#dots i.done{background:var(--ink);color:#fff}
-#dots i.gold{background:linear-gradient(160deg,#fff3b0,#ffcf33 45%,#f0a800);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);font-weight:900}
+#dots i{flex:1;height:22px;border-radius:7px;background:var(--line);font-style:normal;font-size:14px;line-height:22px;text-align:center;font-weight:700}
+#dots i.now{box-shadow:inset 0 0 0 2px var(--fg)}
+#dots i.done{background:var(--solid);color:var(--onsolid)}
+#dots i.gold{background:linear-gradient(160deg,#fff3b0,#ffcf33 45%,#f0a800);color:var(--ink);box-shadow:inset 0 0 0 2px var(--fg);font-weight:900}
 body[data-view=play] :is(header,#dots){display:none}
 body[data-view=play] main{padding-top:10px}
 </style>
@@ -41,28 +44,28 @@ body[data-view=play] main{padding-top:10px}
 <style>
 #now{display:flex;align-items:center;justify-content:space-between;margin:-6px 0 4px;font-weight:700;min-height:34px}
 #now button{width:44px;min-height:44px;margin:-6px -7px -6px 0;padding:0;background:none;display:grid;place-items:center}
-#now button::before{content:"?";width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:16px;line-height:26px}
-#now button[aria-expanded=true]::before{background:#fff;color:var(--ink)}
-#tipbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--ink);color:#fff;border-radius:14px;padding:12px 12px 12px 16px;margin:0 0 12px;line-height:1.35}
-#tipbox button{background:#fff;color:var(--ink);padding:0 14px}
+#now button::before{content:"?";width:26px;height:26px;border-radius:50%;background:var(--solid);color:var(--onsolid);font-size:16px;line-height:26px}
+#now button[aria-expanded=true]::before{background:var(--card);color:var(--fg)}
+#tipbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--solid);color:var(--onsolid);border-radius:14px;padding:12px 12px 12px 16px;margin:0 0 12px;line-height:1.35}
+#tipbox button{background:var(--card);color:var(--fg);padding:0 14px}
 </style>
 <div id="now" hidden><span id="rname"></span><button id="bTip" aria-label="How this round works"></button></div>
 <div id="tipbox" hidden><span id="tiptext"></span><button id="tipok">Got it</button></div>
 
 <style>
 form{position:relative;display:flex;gap:8px;margin-top:14px}
-form input{flex:1;height:52px;border:0;border-radius:12px;background:#fff;padding:0 16px;font-size:18px}
-form input::placeholder{color:#4c626c}
+form input{flex:1;height:52px;border:0;border-radius:12px;background:var(--card);padding:0 16px;font-size:18px}
+form input::placeholder{color:var(--muted)}
 form button{height:52px}
-:is(#sug,#opts){position:absolute;z-index:3;top:58px;left:0;right:0;margin:0;padding:4px;list-style:none;background:#fff;border-radius:12px;box-shadow:0 10px 30px #0d273355}
+:is(#sug,#opts){position:absolute;z-index:3;top:58px;left:0;right:0;margin:0;padding:4px;list-style:none;background:var(--card);border-radius:12px;box-shadow:0 10px 30px #0d273355}
 :is(#sug,#opts) li{padding:10px 12px;border-radius:9px;cursor:pointer;min-height:44px}
-:is(#sug,#opts) li[aria-selected=true]{background:#0d27331c}
+:is(#sug,#opts) li[aria-selected=true]{background:var(--line)}
 #err{font-weight:700}
 #help2{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:16px}
-#miss{list-style:none;margin:8px 0 0;padding:4px 14px;background:var(--ink);color:#fff;border-radius:12px}
-#miss li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px solid #ffffff26}#miss b{color:#ff8fa3}#miss span+span{font-weight:700}
+#miss{list-style:none;margin:8px 0 0;padding:4px 14px;background:var(--solid);color:var(--onsolid);border-radius:12px}
+#miss li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}#miss b{color:var(--miss)}#miss span+span{font-weight:700}
 #miss .left{display:block;border:0;font-weight:700;font-size:15px}
-#hints{list-style:none;margin:2px 0 0;padding:10px 14px;background:#fff;border-radius:12px;font-weight:700}
+#hints{list-style:none;margin:2px 0 0;padding:10px 14px;background:var(--card);border-radius:12px;font-weight:700}
 #hints li+li{margin-top:4px}
 #help2 button{text-decoration:underline;text-underline-offset:3px;padding:0;margin-top:4px}
 .big{width:100%;height:52px;margin-top:14px}
@@ -88,18 +91,18 @@ form button{height:52px}
 <style>
 #duel h2{min-height:2.04em}#duel #ds{min-height:1.45em;margin-top:6px}#dnum{font-weight:700}
 #two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
-#two button{display:grid;justify-items:center;align-content:start;gap:4px;padding:16px 10px 14px;border-radius:18px;background:#fff;color:var(--ink);line-height:1.2;opacity:1}
-#two svg{width:100%;height:auto;aspect-ratio:14/10;fill:var(--ink)}
+#two button{display:grid;justify-items:center;align-content:start;gap:4px;padding:16px 10px 14px;border-radius:18px;background:var(--card);color:var(--fg);line-height:1.2;opacity:1}
+#two svg{width:100%;height:auto;aspect-ratio:14/10;fill:var(--fg)}
 #two b{font-weight:900;font-size:21px;overflow-wrap:anywhere}#two span{font-weight:500;font-size:16px}
-#two .win{background:var(--ink);color:#fff}#two .win svg{fill:var(--zone)}
+#two .win{background:var(--solid);color:var(--onsolid)}#two .win svg{fill:var(--fig)}
 #two .lose{background:var(--red);color:#fff}#two .lose svg{fill:#fff}
 #two .win span,#two .lose span,#two .rest span{font-weight:700;font-size:18px}
 #two .same{grid-column:1/3;padding:12px;gap:0}#two .same b{font-size:19px}#two .same span{font-size:15px!important;font-weight:500!important}
 #two button:disabled{cursor:default}
 .ghost{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.ghost:focus-visible+.earth{outline:3px solid var(--ink);outline-offset:2px;border-radius:12px}
+.ghost:focus-visible+.earth{outline:3px solid var(--fg);outline-offset:2px;border-radius:12px}
 .lockrow{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;margin-top:10px}
-.lockrow button{height:52px}.lockrow .step{padding:0;background:#fff;color:var(--ink);font-size:24px}
+.lockrow button{height:52px}.lockrow .step{padding:0;background:var(--card);color:var(--fg);font-size:24px}
 .earth{display:block;width:100%;max-width:440px;margin:12px auto 0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .under{text-align:center;font-weight:700;margin-top:8px;min-height:1.45em}
 </style>
@@ -123,17 +126,17 @@ form button{height:52px}
 #bonus b{font-weight:900;font-size:26px}
 @keyframes stamp{from{transform:scale(1.7) rotate(-7deg);opacity:0}}
 #split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}
-#split div{border-radius:12px;padding:10px 14px;background:var(--ink);color:#fff;display:grid;grid-template-columns:1fr auto;align-items:baseline}
-#split div+div{background:#fff;color:var(--ink)}
+#split div{border-radius:12px;padding:10px 14px;background:var(--solid);color:var(--onsolid);display:grid;grid-template-columns:1fr auto;align-items:baseline}
+#split div+div{background:var(--card);color:var(--fg)}
 #split dt{font-weight:700}#split dd{margin:0;font-weight:900;font-size:24px;line-height:1.2}
 #split small{grid-column:1/3;font-size:15px}
 .truth{list-style:none;margin:12px 0 0;padding:0}
-.truth li{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);gap:1px 8px;padding:7px 0;border-top:2px solid #0d273322;line-height:1.3}
+.truth li{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);gap:1px 8px;padding:7px 0;border-top:2px solid var(--line);line-height:1.3}
 .truth li>span{grid-column:2/4;font-weight:700}.truth li>b{grid-row:1/3}
 .truth small{font-size:14px;grid-row:2}.truth small:nth-of-type(1){grid-column:2}.truth .top{font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.truth .no>b{color:#a80f2b}
+.truth .no>b{color:var(--no)}
 .podium{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 0;padding:0}
-.podium li{border-radius:12px;padding:8px 10px;box-shadow:inset 0 0 0 2px var(--ink);line-height:1.2;font-size:15px;overflow-wrap:break-word}
+.podium li{border-radius:12px;padding:8px 10px;box-shadow:inset 0 0 0 2px var(--fg);line-height:1.2;font-size:15px;overflow-wrap:break-word}
 .podium li b{display:flex;justify-content:space-between;font-weight:900;font-size:17px}
 .podium li.me{background:var(--red);box-shadow:none;color:#fff}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
@@ -154,13 +157,13 @@ form button{height:52px}
 <style>
 #play .top{display:flex;align-items:center;gap:10px;font-weight:900}
 #clock{font-size:34px;line-height:1;font-variant-numeric:tabular-nums;min-width:2.1em}
-#bar{flex:1;height:14px;border-radius:7px;background:#0d273322;overflow:hidden}
-#bar i{display:block;height:100%;background:var(--ink);border-radius:7px}
+#bar{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+#bar i{display:block;height:100%;background:var(--solid);border-radius:7px}
 #bar.low i{background:var(--red)}
 #plus{position:absolute;right:14px;top:10px;background:var(--red);color:#fff;border-radius:8px;padding:2px 10px;font-weight:900;pointer-events:none}
 #play form{margin-top:8px}
 #hint{min-height:1.45em;font-size:15px;font-weight:700;margin-top:4px}
-#skip{background:#fff;color:var(--ink)}
+#skip{background:var(--card);color:var(--fg)}
 </style>
 <section id="play" hidden>
  <div class="top"><span id="clock"></span><div id="bar"><i></i></div><span id="tally"></span></div>
@@ -171,9 +174,9 @@ form button{height:52px}
 <style>
 #end .share{display:flex;gap:8px;margin-top:14px}
 #end .share button{flex:1;height:52px}
-#again{background:#fff;color:var(--ink)}
-#card{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;background:#fff;border-radius:12px;padding:14px 16px;margin-top:14px}
-#rounds div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:2px solid #0d273322}
+#again{background:var(--card);color:var(--fg)}
+#card{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;background:var(--card);border-radius:12px;padding:14px 16px;margin-top:14px}
+#rounds div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:2px solid var(--line)}
 #rounds{margin-top:18px}
 </style>
 <section id="end" hidden>
@@ -191,24 +194,24 @@ body:is([data-view=duel],[data-view=home]) #globe{display:none}
 body[data-view=play] #globe{height:min(62vw,360px);margin-top:4px;border-radius:16px;touch-action:none}
 #gw{position:relative}#globe{border-radius:20px}
 #zoom{position:absolute;right:8px;bottom:8px;display:grid;gap:6px}
-#zoom button{width:44px;height:44px;padding:0;background:#fff;color:var(--ink);font-size:24px;line-height:1;box-shadow:0 2px 0 #0d273333}
+#zoom button{width:44px;height:44px;padding:0;background:var(--card);color:var(--fg);font-size:24px;line-height:1;box-shadow:0 2px 0 #0d273333}
 #zoom button:disabled{opacity:.45;cursor:default}
 body:is([data-view=lat],[data-view=duel],[data-view=home]) #gw{display:none}
 #tip{text-align:center;font-size:15px;margin-top:4px}
 .line{margin:14px 0 26px}
 .line summary{font-weight:700;padding:12px 0;min-height:44px;cursor:pointer}
 .line h3{margin:0 0 8px;font-weight:900;font-size:22px}
-.line button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;background:none;color:var(--ink);text-align:left;padding:7px 0;border-radius:4px;font-weight:500}
+.line button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;background:none;color:var(--fg);text-align:left;padding:7px 0;border-radius:4px;font-weight:500}
 .line button.me{font-weight:900}
 .line i{grid-column:1/3;display:flex;height:9px;border-radius:4px;overflow:hidden}
-.line u{background:var(--ink)}.line u+u{background:#fff}.line u+u+u,.key span+span+span::before{background:var(--red)}
+.line u{background:var(--solid)}.line u+u{background:var(--second)}.line u+u+u,.key span+span+span::before{background:var(--red)}
 .key{display:flex;gap:16px;margin:0 0 8px;font-size:15px}
-.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--ink);margin-right:6px}
-.key span+span::before{background:#fff}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--solid);margin-right:6px}
+.key span+span::before{background:var(--second)}
 #tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 40px;padding:0;list-style:none}
-#tags li{padding:4px 11px;border-radius:9px;box-shadow:inset 0 0 0 2px var(--ink)}
+#tags li{padding:4px 11px;border-radius:9px;box-shadow:inset 0 0 0 2px var(--fg)}
 #tags li.h{flex-basis:100%;box-shadow:none;padding:6px 0 0;font-weight:900;font-size:20px}
-#tags li.ok{background:var(--ink);color:#fff;font-weight:700}
+#tags li.ok{background:var(--solid);color:var(--onsolid);font-weight:700}
 </style>
 <div id="gw"><canvas id="globe" role="img" aria-label="Globe showing the line"></canvas><div id="zoom" hidden><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div></div>
 <p id="tip"></p>
@@ -218,8 +221,8 @@ body:is([data-view=lat],[data-view=duel],[data-view=home]) #gw{display:none}
 <canvas id="fx" aria-hidden="true" hidden></canvas>
 
 <style>
-dialog{border:0;border-radius:20px;padding:22px;width:min(92vw,460px);max-height:88vh;overflow:auto;background:#fff;color:var(--ink)}
-dialog::backdrop{background:#0d2733aa}
+dialog{border:0;border-radius:20px;padding:22px;width:min(92vw,460px);max-height:88vh;overflow:auto;background:var(--dialog);color:var(--fg)}
+dialog::backdrop{background:#06121aaa}
 dialog h2{font-size:32px}
 dialog p,dialog ol{margin:10px 0}
 dialog ol{padding-left:1.3em}dialog li{margin:8px 0}
@@ -229,17 +232,17 @@ dialog button{width:100%;margin-top:8px}
 </style>
 <style>
 #help summary{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center}
-#help summary svg{width:40px;height:40px;padding:8px;border-radius:12px;background:var(--ink);fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#help summary svg{width:40px;height:40px;padding:8px;border-radius:12px;background:var(--solid);fill:none;stroke:var(--onsolid);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #help summary small{font-size:16px;font-weight:500}
-#demo{background:var(--zone);padding:18px;transition:background .6s;overflow:hidden auto}
+#demo{background:var(--bg);padding:18px;transition:background .6s;overflow:hidden auto}
 #dw{text-align:center;font-weight:700;font-size:16px;text-wrap:balance;margin:0 0 6px!important}
 #ds5{height:min(66vw,290px)}#ds5>svg{display:block;width:100%;height:100%}
 #demo .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:10px}#demo .hd h2{font-size:30px}#demo .hd span{font-weight:700;white-space:nowrap}
 #dc{min-height:4.2em;margin:4px 0 8px!important}
-#dd{display:flex;gap:6px}#dd i{flex:1;height:6px;border-radius:3px;background:#0d273326}#dd i.on{background:var(--ink)}
-#demo .row{display:flex;gap:8px;margin-top:12px}#demo .row button{margin:0;height:54px}#dback{flex:0 0 54px;padding:0;background:#fff;color:var(--ink);font-size:22px}#dgo{flex:1}
-#dskip{display:block;background:none!important;color:var(--ink)!important;height:44px;margin:4px 0 -8px!important}
-#help details{border-top:2px solid #0d27331f}#help details:first-of-type{margin-top:14px}
+#dd{display:flex;gap:6px}#dd i{flex:1;height:6px;border-radius:3px;background:var(--line)}#dd i.on{background:var(--solid)}
+#demo .row{display:flex;gap:8px;margin-top:12px}#demo .row button{margin:0;height:54px}#dback{flex:0 0 54px;padding:0;background:var(--card);color:var(--fg);font-size:22px}#dgo{flex:1}
+#dskip{display:block;background:none!important;color:var(--fg)!important;height:44px;margin:4px 0 -8px!important}
+#help details{border-top:2px solid var(--line)}#help details:first-of-type{margin-top:14px}
 #help summary{list-style:none;cursor:pointer;padding:9px 0;font-weight:700;font-size:18px;border-radius:8px}
 #help summary::-webkit-details-marker{display:none}
 #help details ul{margin:0 0 14px;padding-left:18px}#help details li{margin:5px 0}
@@ -264,6 +267,8 @@ dialog button{width:100%;margin-top:8px}
 <script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
 <script>{
 const $=i=>document.getElementById(i), INK='#0d2733', RED='#ff3355';
+const night=matchMedia('(prefers-color-scheme:dark)'), root=document.documentElement;
+const dark=()=>root.dataset.theme?root.dataset.theme==='dark':night.matches;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v7', BONUS=25, FLOOR=1000, SECS=30, EXTRA=3, CUT=25, TRIES=3, MISS=20, LINK='https://peterw570.github.io/round-trip/';
 let C=[], by={}, land;  // countries, lookup by name, all land
@@ -389,12 +394,12 @@ function draw(){if(!proj||W<20||H<20)return;cx.clearRect(0,0,W,H);proj.scale((Ma
   const fill=(g,c)=>{cx.beginPath();path(g);cx.fillStyle=c;cx.fill()};
   const line=(g,c,w,dash=[])=>{cx.beginPath();path(g);cx.setLineDash(dash);cx.strokeStyle=c;cx.lineWidth=w;cx.lineCap='round';cx.lineJoin='round';cx.stroke();cx.setLineDash([])};
   const dotFor=(c,col)=>{if(c.km2<12000&&front(c.c)){const[x,y]=proj(c.c);cx.beginPath();cx.arc(x,y,4,0,7);cx.fillStyle=col;cx.fill()}};
-  cx.beginPath();cx.arc(W/2,H/2,r,0,7);cx.fillStyle='#12384a';cx.fill();
+  cx.beginPath();cx.arc(W/2,H/2,r,0,7);const seaC=dark()?'#1b4c62':'#12384a',landC=dark()?'#4b8399':'#3f7185';cx.fillStyle=seaC;cx.fill();
   if(!cur)return;
   const lit=(journey||[L]).filter(Boolean);
-  if(G.land>0){cx.globalAlpha=G.land;fill(land,'#3f7185');
+  if(G.land>0){cx.globalAlpha=G.land;fill(land,landC);
     for(const J of lit)for(const h of J.hits)fill(by[h[0]].shape,found.has(h[0])?'#fff':G.z);
-    line(land,'#12384a',.7);cx.globalAlpha=1}
+    line(land,seaC,.7);cx.globalAlpha=1}
   if(flight)fill(T.home.shape,'#fff');
   if(view==='ask')for(const n of S.w||[]){fill(by[n].shape,'#ff8fa3');dotFor(by[n],'#ff8fa3')}
   if(shown&&(shown.m.hit||G.trail>=1)){const c=shown.m.hit?G.z:'#ff8fa3';fill(shown.g.shape,c);dotFor(shown.g,c)}
@@ -469,7 +474,9 @@ cv.onpointerup=e=>{const d=drag,two=!!pinch;lift(e);drag=null;if(two||!d||d.move
 $('up').onclick=()=>{if(!latDone)setLat(guess+1)};$('dn').onclick=()=>{if(!latDone)setLat(guess-1)};
 
 // ---------- screens ----------
-const tint=()=>document.documentElement.style.setProperty('--zone',G.z);
+const tint=()=>{root.style.setProperty('--zone',G.z);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark()?'#101d24':G.z};
+const retheme=()=>{tint();draw()};
+night.addEventListener('change',retheme);new MutationObserver(retheme).observe(root,{attributes:true,attributeFilter:['data-theme']});
 const perfect=(t,i)=>i===1?!!t.m2?.b:i===2?!!t.m3?.b:t.p[i]===(i?100:50); // best answer counts even with hints
 const show=v=>{tips(v);view=v;fingers.clear();pinch=drag=null;zoomUI();$('zoom').hidden=!['ask','res','ready','play','end'].includes(v);document.body.dataset.view=v;for(const i of['lat','ask','duel','home','res','ready','play','end'])$(i).hidden=i!==v;
   $('lists').hidden=v!=='end';$('tags').hidden=$('truth').hidden=true;$('tip').textContent='';
@@ -483,7 +490,7 @@ function route(){update();clear();cur=T.home;const n=T.p.length;scrollTo(0,0);
   if(n===3)return askHome();
   if(n===4)return S.t?finish():ready();
   end()}
-function askLat(){L=null;show('lat');latDone=false;$('lq').textContent=`What latitude is ${nm(cur)} on?`;$('lhint').textContent='Drag the plane up or down';setLat(0)}
+function askLat(){L=null;show('lat');latDone=false;$('lq').textContent=`What latitude is ${nm(cur)} on?`;$('lhint').textContent='Drag the line up or down';setLat(0)}
 $('lock').onclick=()=>{if(latDone)return;latDone=true;S.l=guess;save();update();const from=guess,to=T.home.c[1];$('lhint').textContent='';
   // the line slides to the real middle before the globe takes over
   anim(600+Math.abs(to-from)*14,k=>{const v=k===1?to:Math.round((from+(to-from)*k)*10)/10;$('latsvg').innerHTML=latSvg(v,from);G.z=zone(v);tint()},()=>{$('lhint').textContent=`${nm(T.home,1)} is on ${degs(to)}`;setTimeout(()=>view==='lat'&&lineSet(),still?0:900)})};
@@ -548,22 +555,23 @@ const dart=(x,y,deg,k=1.15)=>`<g transform="translate(${x} ${y}) rotate(${deg}) 
 const words=(x,y,t,size,fill='#fff',o='')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-weight="900" text-anchor="middle" ${o}>${t}</text>`;
 const plate=(n,at,y,bg,fg)=>{const f=Math.min(17,320/n.length),w=n.length*f*.565+22,x=Math.max(2,Math.min(358-w,at(w)));return`<rect x="${x}" y="${y}" width="${w}" height="30" rx="9" fill="${bg}"/>${words(x+w/2,y+21,n,f,fg)}`};
 const grid=(cx,cy,R)=>`<g fill="none" stroke="#fff" stroke-opacity=".17" stroke-width="1.5">${[.25,.6,.865].map(r=>`<ellipse cx="${cx}" cy="${cy}" rx="${R*r}" ry="${R}"/>`).join('')}${[-.6,-.31,0,.31,.6].map(k=>{const y=R*k,x=Math.sqrt(R*R-y*y);return`<path d="M${cx-x} ${cy+y}H${cx+x}"/>`}).join('')}</g>`;
-const track=(cx,cy,R)=>`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${INK}" stroke-opacity=".25" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>`;
+const track=(cx,cy,R)=>`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--fg)" stroke-opacity=".3" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>`;
 const dotAt=([x,y],fill)=>`<circle cx="${x}" cy="${y}" r="8" fill="${fill}" stroke="${INK}" stroke-width="3"/>`;
+const grip=(x,y)=>`<g transform="translate(${x} ${y})"><rect x="-15" y="-24" width="30" height="48" rx="15" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M-5.5 -8L0 -13.5L5.5 -8M-5.5 8L0 13.5L5.5 8" fill="none" stroke="${DEEP}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
 const DEEP='#d8173a', EARTH='#1b5068', CORE='#12384a';
 
 // Round 1: how far up or down the Earth the line sits. The band fills from the equator.
 const LX=196, LY=150, LR=108, LP=132;
-const latX=v=>LX+Math.sqrt(LP**2-(LR*Math.sin(v*RAD))**2); // where the plane sits, level with the line
+const latX=v=>LX+Math.sqrt(LP**2-(LR*Math.sin(v*RAD))**2); // where the grip sits, level with the line
 function latSvg(v,mine){const a=v*RAD,y=LY-LR*Math.sin(a),x=LR*Math.cos(a),px=latX(v);
   return track(LX,LY,LP)+`<circle cx="${LX}" cy="${LY}" r="${LR}" fill="${EARTH}"/>`+
     (Math.abs(v)>.2?`<path d="M${LX-LR} ${LY}A${LR} ${LR} 0 0 ${v>0?1:0} ${LX-x} ${y}H${LX+x}A${LR} ${LR} 0 0 ${v>0?1:0} ${LX+LR} ${LY}Z" fill="${DEEP}"/>`:'')+
     `<g stroke="#fff" stroke-opacity=".17" stroke-width="1.5" fill="none">${[.25,.6,.865].map(r=>`<ellipse cx="${LX}" cy="${LY}" rx="${LR*r}" ry="${LR}"/>`).join('')}</g>`+
     [[66.5,'Arctic','Circle'],[23.4,'Tropic of','Cancer'],[0,'Equator'],[-23.4,'Tropic of','Capricorn'],[-66.5,'Antarctic','Circle']].map(([l,...n])=>{const X=LR*Math.cos(l*RAD),Y=LY-LR*Math.sin(l*RAD);
-      return`<path d="M${LX-X} ${Y}H${LX+X}" stroke="#fff" stroke-opacity="${l?.45:.8}" stroke-width="${l?1.5:2}" ${l?'stroke-dasharray="3 6"':''}/>`+n.map((t,i)=>`<text x="${LX-Math.sqrt(LR**2-Math.max(0,Math.abs(LY-Y)-(n.length>1?17:0))**2)-9}" y="${Y+5+(i-(n.length-1)/2)*15}" font-size="13.5" font-weight="700" fill="${INK}" text-anchor="end">${t}</text>`).join('')}).join('')+
-    `<path d="M${LX-x} ${y}H${px-12}" stroke="${DEEP}" stroke-width="6" stroke-linecap="round"/><path d="M${LX-x} ${y}H${LX+x}" stroke="#fff" stroke-width="2"/>`+
+      return`<path d="M${LX-X} ${Y}H${LX+X}" stroke="#fff" stroke-opacity="${l?.45:.8}" stroke-width="${l?1.5:2}" ${l?'stroke-dasharray="3 6"':''}/>`+n.map((t,i)=>`<text x="${LX-Math.sqrt(LR**2-Math.max(0,Math.abs(LY-Y)-(n.length>1?17:0))**2)-9}" y="${Y+5+(i-(n.length-1)/2)*15}" font-size="13.5" font-weight="700" fill="var(--fg)" text-anchor="end">${t}</text>`).join('')}).join('')+
+    `<path d="M${LX-x} ${y}H${px}" stroke="${DEEP}" stroke-width="6" stroke-linecap="round"/><path d="M${LX-x} ${y}H${LX+x}" stroke="#fff" stroke-width="2"/>`+
     `<circle cx="${LX}" cy="${LY}" r="47" fill="${CORE}"/>${words(LX,LY+9,degs(v),v%1?22:27)}`+
-    (mine==null?'':dotAt([latX(mine),LY-LR*Math.sin(mine*RAD)],'#fff'))+dotAt([LX+x,y],'#ffc72e')+dart(px,y,0)}
+    (mine==null?'':dotAt([latX(mine),LY-LR*Math.sin(mine*RAD)],'#fff'))+dotAt([LX+x,y],'#ffc72e')+grip(px,y)}
 
 // Round 4: the plane goes round the edge, and the bottom is the far side, 20,000 km away
 const MAXKM=20000, CX=180, CY=172, RE=104, RP=129;
@@ -575,7 +583,7 @@ function rimSvg(km,mine,from,to){const t=km/MAXKM*Math.PI,p=rim(t,RP),u=t+.5,[lx
     `<circle cx="${CX}" cy="${CY}" r="66" fill="${CORE}"/>${words(CX,CY+8,gb(km),32)}${words(CX,CY+32,'km',17,'#c9d9e0')}`+
     (t>.001?`<path d="${rimArc(0,t,RP)}" fill="none" stroke="${DEEP}" stroke-width="6" stroke-linecap="round"/>`:'')+
     dotAt([CX,CY-RE],'#fff')+(mine==null?'':dotAt(rim(mine/MAXKM*Math.PI,RP),'#fff'))+dotAt(rim(t,RE),'#ffc72e')+
-    plate(from,w=>CX-18-w,6,'#fff',INK)+plate(to,w=>u<1?Math.max(CX+22,lx-8):lx+Math.sin(u)*30-w/2+(u<2.8?w*.18:0),Math.max(4,Math.min(310,ly-Math.cos(u)*40-15)),INK,'#fff')+
+    plate(from,w=>CX-18-w,6,'#fff',INK)+plate(to,w=>u<1?Math.max(CX+22,lx-8):lx+Math.sin(u)*30-w/2+(u<2.8?w*.18:0),Math.max(4,Math.min(310,ly-Math.cos(u)*40-15)),'var(--solid)','var(--onsolid)')+
     dart(p[0],p[1],t/RAD)}
 const drawRim=(km,mine)=>$('path').innerHTML=rimSvg(km,mine,T.far.city,T.home.city);
 let locked=false;
@@ -715,7 +723,7 @@ $('f').onsubmit=e=>{e.preventDefault();const v=norm($('guess').value);if(!v)retu
 const ROUNDS=[
   {n:'Find the line',p:50,i:'<circle cx="12" cy="12" r="9"/><path d="M4 8.5h16"/>',t:'Move the line to the latitude you think the country is on. Closer to its middle scores more.',
     d:["You lose 3 points for each degree you're off.",'Touching the country always gets at least 25.','Round two uses the line through its middle, wherever you guessed.']},
-  {n:'Go round',p:125,i:'<ellipse cx="12" cy="12" rx="9.5" ry="4"/><circle cx="6" cy="15" r="1.6" fill="#fff"/><circle cx="19" cy="9.6" r="1.6" fill="#fff"/>',t:'Name another country on the line. Farther and smaller scores more. You get three tries.',
+  {n:'Go round',p:125,i:'<ellipse cx="12" cy="12" rx="9.5" ry="4"/><circle cx="6" cy="15" r="1.6" fill="var(--onsolid)"/><circle cx="19" cy="9.6" r="1.6" fill="var(--onsolid)"/>',t:'Name another country on the line. Farther and smaller scores more. You get three tries.',
     d:['Distance and size count equally, up to 100 points.','The best answer on the line gets 25 extra.','You get three tries. Each miss shows how far you were from the line, and takes 20% off. It shows as ❌ when you share.',"There are two hints: how many countries are on each continent, then the top 3's initials. Each costs 25% and shows as 💡 when you share.",'If your last try is within about 220 km of the line, it gets half points.',"If you miss all three, you carry on with the best answer's country."]},
   {n:'Head to head',p:125,i:'<path d="M9 5H3v14h6M15 5h6v14h-6M12 3v18"/>',t:'Tap the winner, or "About the same". Get all five right for a bonus.',
     d:['20 points each, plus 25 for all five.','"About the same" means within 5%, or within 1 degree for latitude and temperature.']},
@@ -743,15 +751,15 @@ const fit=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${inner}
 let demoMap=null;
 const DEMOS=[
   t=>{const v=Math.round(mix(0,43,ease(t,.1,.5))),q=ease(t,.66,.78),y=LY-LR*Math.sin(v*RAD);
-    return fit(360,300,latSvg(q>0?Math.round(mix(43,40.3,q)*10)/10:v,q>0?43:null)+(t>.05&&t<.6?finger(latX(v)+8,y+18,t>.09&&t<.54):'')+pop(t,.8,306,262,'+41'))},
+    return fit(360,300,latSvg(q>0?Math.round(mix(43,40.3,q)*10)/10:v,q>0?43:null)+(t>.05&&t<.6?finger(latX(v)+4,y+26,t>.09&&t<.54):'')+pop(t,.8,306,262,'+41'))},
   t=>{const A=by.Spain,B=by.Japan,to=B.at,k=ease(t,.2,.72),lat0=A.c[1],lon=mix(A.at,to,k),pr=d3.geoOrthographic().translate([180,150]).scale(136).clipAngle(90).precision(.8).rotate([-lon,-lat0*.55]),path=d3.geoPath(pr);
     const line=(a,b)=>path({type:'LineString',coordinates:Array.from({length:61},(_,i)=>[a+(b-a)*i/60,lat0])})||'',see=p=>d3.geoDistance(p,[lon,lat0*.55])<1.4,X=pr([lon,lat0]),pa=pr([A.at,lat0]),pb=pr([to,lat0]);
-    return fit(360,300,`<circle cx="180" cy="150" r="136" fill="${CORE}"/><path d="${path(A.shape)||''}" fill="#fff"/>${t>.7?`<path d="${path(B.shape)||''}" fill="var(--zone)"/>`:''}<path d="${line(-180,180)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>${k>0?`<path d="${line(A.at,lon)}" fill="none" stroke="#ff3355" stroke-width="6" stroke-linecap="round"/>`:''}`+
+    return fit(360,300,`<circle cx="180" cy="150" r="136" fill="var(--sea)"/><path d="${path(A.shape)||''}" fill="#fff"/>${t>.7?`<path d="${path(B.shape)||''}" fill="var(--zone)"/>`:''}<path d="${line(-180,180)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>${k>0?`<path d="${line(A.at,lon)}" fill="none" stroke="#ff3355" stroke-width="6" stroke-linecap="round"/>`:''}`+
       (see([A.at,lat0])?plate('Spain',w=>pa[0]-w/2,pa[1]-44,'#fff',INK):'')+(k>0&&k<1?dart(X[0],X[1],0,1):'')+(k===1?dotAt(X,'#ff3355')+plate('Japan',w=>X[0]-w/2,X[1]-46,'#ff3355',INK):'')+(t>.76?plate('Far: more points',w=>14,214,'#fff',INK):'')+(t>.84?plate('Small: more points',w=>346-w,252,'#fff',INK):''))},
   t=>{const two=[by.Spain,by.Japan],half=t<.5?0:1,u=(t*2)%1,Q=QS.find(q=>q.s===['More people','Higher highest point'][half]),w=winner(Q,...two),done=u>.5,xs=[92,268];
-    const card=(c,i)=>{const on=done&&i===w;return`<rect x="${xs[i]-82}" y="50" width="164" height="160" rx="18" fill="${on?INK:'#fff'}"/><svg x="${xs[i]-60}" y="58" width="120" height="86" viewBox="0 0 140 100" fill="${on?'var(--zone)':INK}">${demoOutline(c)}</svg>${words(xs[i],171,c.name,20,on?'#fff':INK)}${done?words(xs[i],196,Q.t(c),17,on?'#fff':INK):''}`};
+    const card=(c,i)=>{const on=done&&i===w;return`<rect x="${xs[i]-82}" y="50" width="164" height="160" rx="18" fill="${on?'var(--solid)':'var(--card)'}"/><svg x="${xs[i]-60}" y="58" width="120" height="86" viewBox="0 0 140 100" fill="${on?'var(--fig)':'var(--fg)'}">${demoOutline(c)}</svg>${words(xs[i],171,c.name,20,on?'var(--onsolid)':'var(--fg)')}${done?words(xs[i],196,Q.t(c),17,on?'var(--onsolid)':'var(--fg)'):''}`};
     const same=done&&w===2,to=w===2?[290,262]:[xs[w]+34,186],m=ease(u,.12,.42);
-    return fit(360,300,words(180,32,Q.q,Q.q.length>26?18.5:23,INK)+two.map(card).join('')+`<rect x="10" y="220" width="340" height="50" rx="16" fill="${same?INK:'#fff'}"/>${words(180,252,'About the same',19,same?'#fff':INK)}`+
+    return fit(360,300,words(180,32,Q.q,Q.q.length>26?18.5:23,'var(--fg)')+two.map(card).join('')+`<rect x="10" y="220" width="340" height="50" rx="16" fill="${same?'var(--solid)':'var(--card)'}"/>${words(180,252,'About the same',19,same?'var(--onsolid)':'var(--fg)')}`+
       (u>.12&&u<.7?finger(mix(180,to[0],m),mix(292,to[1],m),u>.44&&u<.62):'')+(done&&u>.68?pop(u,.68,180,130,half?'+40':'+20'):''))},
   t=>{const k=ease(t,.1,.55),km=Math.round(mix(3000,11400,k)/50)*50,q=ease(t,.68,.8),truth=10770,a=km/MAXKM*Math.PI,f=rim(a,RP);
     return fit(360,340,rimSvg(q>0?Math.round(mix(11400,truth,q)/10)*10:km,q>0?11400:null,'Tokyo','Madrid')+(t>.05&&t<.62?finger(f[0]+10,f[1]+12,t>.09&&t<.57):'')+pop(t,.82,58,304,'+89'))},
@@ -760,8 +768,8 @@ const DEMOS=[
       demoMap={land:C.filter(c=>d3.geoDistance(c.c,[20,39])<.5).map(c=>[c.name,path(c.shape)||'']),at:names.map(n=>pr(by[n].c)),line:path({type:'LineString',coordinates:Array.from({length:41},(_,i)=>[-10+i*1.5,40.3])})}}
     const lit=['Italy','Greece','Turkey','Spain','Portugal','Albania','North Macedonia'],step=Math.min(2,Math.floor(t/.29)),u=t/.29-step,word=names[step],got=names.filter((_,i)=>t>.29*i+.23),typed=u<.75?word.slice(0,Math.max(0,Math.floor((u-.12)/.55*word.length)+1)*(u>.12?1:0)):'',secs=Math.max(0,Math.ceil(30-t*9+got.length*EXTRA));
     return fit(360,300,`<rect x="8" y="70" width="344" height="222" rx="18" fill="${CORE}"/><g stroke="${CORE}" stroke-width="1">${demoMap.land.map(([n,d])=>`<path d="${d}" fill="${got.includes(n)?'#fff':lit.includes(n)?'var(--zone)':'#3f7185'}"/>`).join('')}</g><path d="${demoMap.line}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>`+
-      names.map((n,i)=>got.includes(n)?plate(n,w=>demoMap.at[i][0]-w/2,demoMap.at[i][1]-15,INK,'#fff'):'').join('')+
-      `${words(38,42,secs,32,INK)}<rect x="76" y="10" width="276" height="48" rx="12" fill="#fff"/><text x="92" y="41" font-size="19" font-weight="700" fill="${INK}">${typed}${(t*14|0)%2?'|':''}</text>`+(got.length&&t-(.29*(got.length-1)+.23)<.09?`<rect x="294" y="17" width="50" height="34" rx="9" fill="${DEEP}"/>${words(319,40,'+'+EXTRA+'s',19)}`:''))}];
+      names.map((n,i)=>got.includes(n)?plate(n,w=>demoMap.at[i][0]-w/2,demoMap.at[i][1]-15,'var(--solid)','var(--onsolid)'):'').join('')+
+      `${words(38,42,secs,32,'var(--fg)')}<rect x="76" y="10" width="276" height="48" rx="12" fill="var(--card)"/><text x="92" y="41" font-size="19" font-weight="700" fill="var(--fg)">${typed}${(t*14|0)%2?'|':''}</text>`+(got.length&&t-(.29*(got.length-1)+.23)<.09?`<rect x="294" y="17" width="50" height="34" rx="9" fill="${DEEP}"/>${words(319,40,'+'+EXTRA+'s',19)}`:''))}];
 const outlines={}, demoOutline=c=>outlines[c.name]??=outline(c);
 // plays demo i in el, calling end() each time it finishes; returns a function that stops it
 function playDemo(el,i,end){let live=true,t0=null,ms=[5200,5600,6400,5400,7000][i];
