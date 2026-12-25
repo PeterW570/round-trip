@@ -1,0 +1,34 @@
+# Round Trip
+
+A daily geography game. Everyone gets the same country each day, and plays five rounds for up to 500 points.
+
+1. **Find the line (50).** Drag a line to the country's latitude.
+2. **Go round (125).** Name another country on that line. Farther and smaller scores more.
+3. **Head to head (125).** Five quick comparisons between the two countries.
+4. **Fly home (100).** Guess the distance between their capitals.
+5. **Name them all (100).** Name every country on the line against the clock.
+
+Scores and streaks are kept in the player's browser.
+
+## Run it
+
+There is no build step for the game itself. Serve the folder and open it:
+
+```sh
+python3 -m http.server
+```
+
+- `index.html` is the whole game: styles, markup and script.
+- `countries.json` holds the outlines, latitude lines and facts for each country.
+- `data/` builds `countries.json`. Run `npm install && npm run build` there after changing `capitals.json` or `facts.json`.
+
+In `index.html`, changing the number in `rng(…)` inside `pick()` reshuffles the order of countries. Changing `KEY` clears everyone's saved games.
+
+## Data sources
+
+- Country outlines: [Natural Earth](https://www.naturalearthdata.com/) through [world-atlas](https://github.com/topojson/world-atlas), public domain
+- Population, GDP per person, highest points, borders and most capital city populations: CIA World Factbook through [factbook.json](https://github.com/factbook/factbook.json), public domain
+- Capital coordinates: [GeoNames](https://www.geonames.org/), CC BY 4.0
+- Climate averages: Wikipedia's lists of cities by [temperature](https://en.wikipedia.org/wiki/List_of_cities_by_average_temperature) and [precipitation](https://en.wikipedia.org/wiki/List_of_cities_by_average_precipitation) (CC BY-SA 4.0), WMO 1991–2020 normals, and [GeoRank.place](https://georank.place) (CC BY 4.0)
+
+Values listed under `est` in `facts.json` are rough estimates, and the game shows them as "about".
