@@ -47,12 +47,8 @@ body[data-view=play] main{padding-top:10px}
 #now{display:flex;align-items:center;justify-content:space-between;margin:-6px 0 4px;font-weight:700;min-height:34px}
 #now button{width:44px;min-height:44px;margin:-6px -7px -6px 0;padding:0;background:none;display:grid;place-items:center}
 #now button::before{content:"?";width:26px;height:26px;border-radius:50%;background:var(--solid);color:var(--onsolid);font-size:16px;line-height:26px}
-#now button[aria-expanded=true]::before{background:var(--card);color:var(--fg)}
-#tipbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--solid);color:var(--onsolid);border-radius:14px;padding:12px 12px 12px 16px;margin:0 0 12px;line-height:1.35}
-#tipbox button{background:var(--card);color:var(--fg);padding:0 14px}
 </style>
 <div id="now" hidden><span id="rname"></span><button id="bTip" aria-label="How this round works"></button></div>
-<div id="tipbox" hidden><span id="tiptext"></span><button id="tipok">Got it</button></div>
 
 <style>
 form{position:relative;display:flex;gap:8px;margin-top:14px}
@@ -63,13 +59,10 @@ form button{height:52px}
 :is(#sug,#opts) li{padding:10px 12px;border-radius:9px;cursor:pointer;min-height:44px}
 :is(#sug,#opts) li[aria-selected=true]{background:var(--line)}
 #err{font-weight:700}
-#help2{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:16px}
-#miss{list-style:none;margin:8px 0 0;padding:4px 14px;background:var(--solid);color:var(--onsolid);border-radius:12px}
+#qs{margin-top:6px}
+#miss{list-style:none;margin:10px 0 0;padding:4px 14px;background:var(--solid);color:var(--onsolid);border-radius:12px}
 #miss li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}#miss b{color:var(--miss)}#miss span+span{font-weight:700}
 #miss .left{display:block;border:0;font-weight:700;font-size:15px}
-#hints{list-style:none;margin:2px 0 0;padding:10px 14px;background:var(--card);border-radius:12px;font-weight:700}
-#hints li+li{margin-top:4px}
-#help2 button{text-decoration:underline;text-underline-offset:3px;padding:0;margin-top:4px}
 .big{width:100%;height:52px;margin-top:14px}.big.alt{margin-top:10px;background:var(--card);color:var(--fg)}#miss b.ok{color:inherit}
 </style>
 <section id="lat" hidden>
@@ -80,14 +73,12 @@ form button{height:52px}
  <p id="lhint" class="under" role="status"></p>
 </section>
 <section id="ask">
- <h2 id="q">Loading the world…</h2>
+ <h2 id="q">Loading the world…</h2><p id="qs"></p>
  <form id="f" autocomplete="off" hidden>
   <input id="guess" placeholder="Type a country" aria-label="Your country" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go">
   <button>Guess</button><ul id="sug" role="listbox" hidden></ul>
  </form>
- <div id="help2"><button id="hb" class="quiet"></button></div>
- <ul id="hints" role="status" hidden></ul>
- <ul id="miss" role="status" hidden></ul><button id="stick" class="big" hidden></button><p id="err" role="alert"></p>
+ <ul id="miss" role="status" hidden></ul><button id="stick" class="big" hidden></button><p id="stake" class="under" hidden></p><p id="err" role="alert"></p>
 </section>
 
 <style>
@@ -126,15 +117,16 @@ form button{height:52px}
 #bonus{display:flex;justify-content:space-between;align-items:center;background:var(--red);color:#fff;border-radius:12px;padding:8px 14px;margin-top:12px;font-weight:700;font-size:19px;animation:stamp .5s cubic-bezier(.2,1.6,.4,1)}
 #bonus b{font-weight:900;font-size:26px}
 @keyframes stamp{from{transform:scale(1.7) rotate(-7deg);opacity:0}}
-#split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}
-#split div{border-radius:12px;padding:10px 14px;background:var(--solid);color:var(--onsolid);display:grid;grid-template-columns:1fr auto;align-items:baseline}
-#split div+div{background:var(--card);color:var(--fg)}
-#split dt{font-weight:700}#split dd{margin:0;font-weight:900;font-size:24px;line-height:1.2}
-#split small{grid-column:1/3;font-size:15px}
+#split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
+#split div{border-radius:12px;padding:9px 12px;background:var(--card);line-height:1.25}
+#split dt{font-weight:700;font-size:15px}#split dd{margin:0;font-weight:900;font-size:25px;line-height:1.15}
+#split small{font-size:14px;line-height:1.2;display:block}
+#cost{margin-top:8px;font-weight:700}
+#res:focus{outline:none}
 .truth{list-style:none;margin:12px 0 0;padding:0}
 .truth li{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);gap:1px 8px;padding:7px 0;border-top:2px solid var(--line);line-height:1.3}
 .truth li>span{grid-column:2/4;font-weight:700}.truth li>b{grid-row:1/3}
-.truth small{font-size:14px;grid-row:2}.truth small:nth-of-type(1){grid-column:2}.truth .top{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.truth small{font-size:14px;grid-row:2}.truth small:nth-of-type(1){grid-column:2}.truth small{opacity:.8}.truth .top{font-weight:900;opacity:1}
 .truth .no>b{color:var(--no)}
 .podium{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 0;padding:0}
 .podium li{border-radius:12px;padding:8px 10px;box-shadow:inset 0 0 0 2px var(--fg);line-height:1.2;font-size:15px;overflow-wrap:break-word}
@@ -142,12 +134,12 @@ form button{height:52px}
 .podium li.me{background:var(--red);box-shadow:none;color:#fff}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 </style>
-<section id="res" hidden aria-live="polite">
+<section id="res" hidden aria-live="polite" tabindex="-1">
  <div class="score"><b id="pts"></b><p id="why"></p></div>
  <p id="bonus" hidden><span id="bt"></span> <b id="bp"></b></p>
- <dl id="split"><div><dt>Distance</dt><dd id="sd"></dd><small id="sdk"></small></div><div><dt>Size</dt><dd id="ss"></dd><small id="ssk"></small></div></dl>
+ <dl id="split"><div><dt>On the line</dt><dd id="sl"></dd></div><div><dt>Distance</dt><dd id="sd"></dd><small id="sdk"></small></div><div><dt>Size</dt><dd id="ss"></dd><small id="ssk"></small></div></dl><p id="cost" hidden></p>
  <button id="next" class="big"></button>
- <button id="more" class="big alt" hidden></button><p id="mnote" class="under" hidden>Your best answer counts, but a miss takes 20% off.</p>
+ <button id="more" class="big alt" hidden></button><p id="mnote" class="under" hidden></p>
  <ol id="truth" class="truth" hidden></ol>
 </section>
 
@@ -162,29 +154,36 @@ form button{height:52px}
 #bar{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
 #bar i{display:block;height:100%;background:var(--solid);border-radius:7px}
 #bar.low i{background:var(--red)}
-#plus{position:absolute;right:14px;top:10px;background:var(--red);color:#fff;border-radius:8px;padding:2px 10px;font-weight:900;pointer-events:none}
+#play .top{position:relative}
+#plus{position:absolute;left:64px;top:2px;background:#7fdcb4;color:var(--ink);box-shadow:0 0 0 2px var(--ink);border-radius:8px;padding:2px 10px;pointer-events:none}
 #play form{margin-top:8px}
 #hint{min-height:1.45em;font-size:15px;font-weight:700;margin-top:4px}
 #skip{background:var(--card);color:var(--fg)}
 </style>
 <section id="play" hidden>
- <div class="top"><span id="clock"></span><div id="bar"><i></i></div><span id="tally"></span></div>
- <form id="pf" autocomplete="off"><input id="name" placeholder="Name any lit country" aria-label="Name a country on the line" role="combobox" aria-expanded="false" aria-controls="opts" aria-autocomplete="list" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" id="skip">Skip</button><ul id="opts" role="listbox" aria-label="Matching countries" hidden></ul><span id="plus" hidden>+2.5s</span></form>
+ <div class="top"><span id="clock"></span><span id="plus" hidden>+2.5s</span><div id="bar"><i></i></div><span id="tally"></span></div>
+ <form id="pf" autocomplete="off"><input id="name" placeholder="Name any lit country" aria-label="Name a country on the line" role="combobox" aria-expanded="false" aria-controls="opts" aria-autocomplete="list" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" id="skip">Skip</button><ul id="opts" role="listbox" aria-label="Matching countries" hidden></ul></form>
  <p id="hint" role="status"></p>
 </section>
 
 <style>
 #end .share{display:flex;gap:8px;margin-top:14px}
 #end .share button{flex:1;height:52px}
+body[data-view=end] #dots{display:none}
 #again{background:var(--card);color:var(--fg)}
 #card{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;background:var(--card);border-radius:12px;padding:14px 16px;margin-top:14px}
-#rounds small{display:block;font-size:15px;opacity:.8}#rounds div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:2px solid var(--line)}
-#rounds{margin-top:18px}
+#said{font-weight:700;font-size:19px;line-height:1.3}#said::before{content:"out of 500";display:block;font-weight:500;font-size:17px}
+#rounds{margin-top:12px}
+#rounds div{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:2px solid var(--line);font-weight:700;font-size:18px;line-height:1.25}
+#rounds small{display:block;font-size:15px;font-weight:500;opacity:.85}
+#rounds b{font-weight:900;font-size:24px;font-variant-numeric:tabular-nums}
+#rounds b.gold{padding:1px 10px;border-radius:9px;background:linear-gradient(160deg,#fff3b0,#ffcf33 45%,#f0a800);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 </style>
 <section id="end" hidden>
- <h2 id="total"></h2><p id="sub"></p>
- <div id="card"></div>
+ <div class="score"><b id="total"></b><p id="said"></p></div>
  <div class="share"><button id="copy">Copy score</button><button id="again" hidden>Play today's</button></div>
+ <p id="sub" class="under"></p>
+ <div id="card" hidden></div>
  <div id="rounds"></div>
 </section>
 
@@ -194,6 +193,9 @@ form button{height:52px}
 body[data-view=res] #globe{height:min(72vw,440px)}
 body:is([data-view=duel],[data-view=home]) #globe{display:none}
 body[data-view=play] #globe{height:min(62vw,360px);margin-top:4px;border-radius:16px;touch-action:none}
+/* with a real keyboard there's room to spare */
+@media (hover:hover) and (pointer:fine) and (min-height:640px){body[data-view=play] #globe{height:min(640px,calc(100vh - 180px))}}
+body[data-flat] #gw{display:none}
 #gw{position:relative}#globe{border-radius:20px}
 #zoom{position:absolute;right:8px;bottom:8px;display:grid;gap:6px}
 #zoom button{width:44px;height:44px;padding:0;background:var(--card);color:var(--fg);font-size:24px;line-height:1;box-shadow:0 2px 0 #0d273333}
@@ -206,14 +208,13 @@ body:is([data-view=lat],[data-view=duel],[data-view=home]) #gw{display:none}
 .line button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;background:none;color:var(--fg);text-align:left;padding:7px 0;border-radius:4px;font-weight:500}
 .line button.me{font-weight:900}
 .line i{grid-column:1/3;display:flex;height:9px;border-radius:4px;overflow:hidden}
-.line u{background:var(--solid)}.line u+u{background:var(--second)}.line u+u+u,.key span+span+span::before{background:var(--red)}
-.key{display:flex;gap:16px;margin:0 0 8px;font-size:15px}
-.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--solid);margin-right:6px}
-.key span+span::before{background:var(--second)}
+.line u,.key span::before{background:var(--muted)}.line u:nth-child(2),.key span:nth-child(2)::before{background:var(--solid)}.line u:nth-child(3),.key span:nth-child(3)::before{background:var(--red)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;font-size:15px}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
 #tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 40px;padding:0;list-style:none}
-#tags li{padding:4px 11px;border-radius:9px;box-shadow:inset 0 0 0 2px var(--fg)}
+#tags button{min-height:36px;padding:0 11px;border-radius:9px;background:none;color:var(--fg);font-weight:500;box-shadow:inset 0 0 0 2px var(--fg)}
 #tags li.h{flex-basis:100%;box-shadow:none;padding:6px 0 0;font-weight:900;font-size:20px}
-#tags li.ok{background:var(--solid);color:var(--onsolid);font-weight:700}
+#tags .ok button{background:var(--solid);color:var(--onsolid);font-weight:700}
 </style>
 <div id="gw"><canvas id="globe" role="img" aria-label="Globe showing the line"></canvas><div id="zoom" hidden><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div></div>
 <p id="tip"></p>
@@ -230,11 +231,12 @@ dialog p,dialog ol{margin:10px 0}
 dialog ol{padding-left:1.3em}dialog li{margin:8px 0}
 dialog button{width:100%;margin-top:8px}
 #nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0;font-size:15px}
+#recent{display:flex;gap:8px;align-items:flex-end;margin:4px 0 14px;font-size:14px;text-align:center}#recent div{flex:1;max-width:64px}#recent b{font-size:15px}#recent i{display:block;border-radius:7px;background:var(--solid);margin:2px 0 3px}#recent .gold{background:linear-gradient(160deg,#ffe27a,#f0a800);box-shadow:inset 0 0 0 2px var(--fg)}
 #nums b{display:block;font-weight:900;font-size:30px;line-height:1.1}
 </style>
 <style>
 #help summary{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center}
-#help summary svg{width:40px;height:40px;padding:8px;border-radius:12px;background:var(--solid);fill:none;stroke:var(--onsolid);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#help summary svg,#rounds svg{width:40px;height:40px;padding:8px;border-radius:12px;background:var(--solid);fill:none;stroke:var(--onsolid);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #help summary small{font-size:16px;font-weight:500}
 #demo{background:var(--bg);padding:18px;transition:background .6s;overflow:hidden auto}
 #dw{text-align:center;font-weight:700;font-size:16px;text-wrap:balance;margin:0 0 6px!important}
@@ -256,14 +258,14 @@ dialog button{width:100%;margin-top:8px}
 <details name="r"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/></svg>Fine print</summary><ul>
 <li>One country a day, the same for everyone. A new one arrives at midnight.</li>
 <li>Scores are saved in this browser only.</li>
-<li>Overseas regions count if they're part of the country, so French Guiana counts for France. Separate territories such as Greenland don't.</li>
+<li>Overseas regions count as their country, so French Guiana counts as France. Territories such as Greenland count as themselves.</li>
 <li>Countries under 1,000 km² count as equally tiny.</li>
 <li>"About" marks a rougher estimate.</li>
 <li>Facts come from the CIA World Factbook. Climate averages come from Wikipedia, WMO weather stations and GeoRank.place (CC BY 4.0). Capital locations come from GeoNames (CC BY 4.0).</li>
 </ul></details>
 <button id="bWatch" class="quiet" style="text-decoration:underline;text-underline-offset:3px">Watch the intro</button>
 <form method="dialog" style="display:block"><button>Close</button></form></dialog>
-<dialog id="stats"><h2>Your stats</h2><div id="nums"></div><p>Saved in this browser only.</p><form method="dialog" style="display:block"><button>Close</button></form></dialog>
+<dialog id="stats"><h2>Your stats</h2><div id="nums"></div><div id="recent" hidden></div><p>Saved in this browser only.</p><form method="dialog" style="display:block"><button>Close</button></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
@@ -272,10 +274,10 @@ const $=i=>document.getElementById(i), INK='#0d2733', RED='#ff3355';
 const night=matchMedia('(prefers-color-scheme:dark)'), root=document.documentElement;
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':night.matches;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v11', PER=4, TOUCH=50, FLOOR=1000, SECS=30, EXTRA=2.5, CUT=25, TRIES=3, MISS=20, LINK='https://peterw570.github.io/round-trip/';
+const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v11', PER=4, TOUCH=50, FLOOR=1000, SECS=30, EXTRA=2.5, TRIES=3, HOME=40, MISS=15, AGAIN=5, LINK='https://peterw570.github.io/round-trip/';
 let C=[], by={}, land;  // countries, lookup by name, all land
 let deck=[], day=0;
-let S={};                         // today's answers: l latitude, a round 2 answer once settled, b right answers so far, w misses before it, q round 3 picks (0 today's country, 1 the round 2 country), h km, ha hints used in round 2, t clock started, f names found, x finished
+let S={};                         // today's answers: l latitude, a round 2 answer once settled, b right answers, w misses, q round 3 picks (0 today's country, 1 the round 2 country), h km, t clock started, f names found, x finished
 let T=null;                       // everything worked out from S
 let view='';
 
@@ -316,23 +318,16 @@ function base(L,g){const best=L.hits.length?Math.max(...L.hits.map(h=>Math.abs(r
   const pd=Math.round(50*k*Math.min(1,Math.abs(d)/best)),ps=Math.round(50*k*Math.min(1,Math.max(0,big>small?(big-area(g))/(big-small):1)));
   return{hit:!!hit,gap,d,near:k===.5,pd,ps,p:pd+ps}}
 const top=L=>L.hits.length?Math.max(...L.hits.map(h=>base(L,by[h[0]]).p)):100;
-// Distance and size count equally, then the line is scaled so its best answer is always 100.
-// Everything else stays under 100, and a near miss tops out at 50.
-function mark(L,g){const m=base(L,g),t=top(L),best=m.hit&&m.p===t,raw=m.p;
-  m.p=best?100:Math.min(m.hit?99:50,Math.round(100*raw/t));m.pd=raw?Math.round(m.p*m.pd/raw):0;m.ps=m.p-m.pd;
-  m.b=best;return m}
-// each hint takes CUT% off the round, and each earlier miss takes MISS points off the percentage it's worth
-function withCosts(m,h=0,w=0){const f=(1-h*CUT/100)*(1-w*MISS/100);m.h=h;m.w=w;m.x=w+(m.hit?0:1);m.p=Math.round(m.p*f);return m}
-// the continent where the line crosses a country, so France in Guiana counts as South America
-function contOf(L,h){const c=by[h[0]],[x,y]=at(L,h[1]);
-  if(c.name==='France'&&x<-40)return y<10?'South America':'North America';if(c.name==='France'&&y<0)return'Africa';
-  if(c.name==='Netherlands'&&x<-40)return'North America';if(c.name==='Spain'&&y<30)return'Africa';
-  if(c.name==='Russia'&&(x>60||x<-160))return'Asia';if(c.name==='United States'&&y<23&&x<-150)return'Oceania';return c.cont}
-// South Africa is SA, Bosnia and Herzegovina BH, DR Congo DRC
-const initials=n=>n.split(/[ -]/).filter(w=>!/^(and|of|the)$/.test(w)).map(w=>w==='DR'?w:w[0]).join('');
-const hintText=[L=>{const n={};for(const h of L.hits){const k=contOf(L,h);n[k]=(n[k]||0)+1}
-    return Object.entries(n).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(x=>`${x[0]} ${x[1]}`.replaceAll(' ','\u00a0')).join(', ')||'Nobody else is on this line'},
-  L=>L.hits.length?(L.hits.length>1?'Best answers: ':'The answer: ')+ranked(L).slice(0,3).map(x=>initials(x.n)).join(', '):'No best answers, as nobody else is on this line'];
+// Being on the line is worth HOME, and distance and size share the rest equally, scaled so the line's best answer is always 100.
+// A last guess that only just misses gets up to HOME.
+function mark(L,g){const m=base(L,g),t=top(L),raw=m.p;m.b=m.hit&&raw===t;
+  m.q=m.b?100:Math.min(m.hit?99:50,Math.round(100*raw/t));m.on=m.hit?HOME:0;
+  m.p=m.b?100:m.hit?Math.min(99,HOME+Math.round(m.q*(100-HOME)/100)):Math.round(m.q*HOME/50);
+  m.pd=raw?Math.round((m.p-m.on)*m.pd/raw):0;m.ps=m.p-m.on-m.pd;return m}
+// w misses and x extra right answers each cost a few points. A right answer can never lose more than it gets for being on the line.
+function charge(m,w,x){m.w=w;m.again=x;m.x=w+(m.hit?0:1);m.p=Math.max(0,m.p-w*MISS-x*AGAIN);return m}
+// the first day's games took percentages off instead, and had hints
+function chargeOld(m,h,w){m.w=w;m.h=h;m.x=w+(m.hit?0:1);m.p=Math.round(m.q*(1-h/4)*(1-w/5));return m}
 const ranked=L=>{const r=L.hits.map(h=>({n:h[0],...mark(L,by[h[0]])})).sort((a,b)=>b.p-a.p);for(const x of r)x.r=1+r.filter(y=>y.p>x.p).length;return r};
 // whole degrees off, where half a degree counts as none, so every country can be hit exactly
 const degOff=x=>Math.max(0,Math.ceil(x-.501));
@@ -344,7 +339,7 @@ const count=n=>n>=1e9?(n/1e9).toFixed(2)+' billion':n>=1e6?(n/1e6).toFixed(n<1e7
 const QS=[
   {q:'Whose capital is farther north?',s:'Capital farther north',cap:1,v:c=>c.cap[1],t:c=>degs(c.cap[1])},
   {q:'Which has more neighbours?',s:'More neighbours',n:'Countries it shares a land border with',v:c=>c.facts.nb,t:c=>String(c.facts.nb)},
-  {q:'Which has the higher highest point?',s:'Higher highest point',v:c=>c.facts.high,t:c=>gb(c.facts.high)+' m'},
+  {q:'Whose highest point is higher?',s:'Highest point',v:c=>c.facts.high,t:c=>gb(c.facts.high)+' m'},
   {q:'Which stretches farther from north to south?',s:'Longer north to south',n:'From its most northerly point to its most southerly',v:c=>c.facts.ns,t:c=>num(c.facts.ns)+'° of latitude',
     // skipped where far-off islands or regions would change the answer
     skip:(x,y)=>(x.facts.ns-y.facts.ns)*(x.facts.nsMain-y.facts.nsMain)<=0},
@@ -359,12 +354,12 @@ const winner=(Q,a,b)=>Q.v(a)>Q.v(b)?0:1;
 const fair=(Q,a,b)=>{if(Q.skip?.(a,b)||Q.t(a).replace('about ','')===Q.t(b).replace('about ',''))return false;
   const x=Q.v(a),y=Q.v(b);return!(Q.e&&[a,b].some(c=>c.facts.est?.includes(Q.e))&&Math.abs(x-y)<=(Q.e==='jul'?1:.05*Math.max(x,y)))};
 // Three questions a day, the same for everyone. If one isn't fair for these two, the next in the day's order takes over.
-const pickQs=(a,b)=>shuffle(QS,rng(day*6007+17)).filter(Q=>fair(Q,a,b)).slice(0,3);
+const pickQs=(a,b,d)=>shuffle(QS,rng(d*6007+17)).filter(Q=>fair(Q,a,b)).slice(0,3);
 function markDuel(t,q){const n=q.filter((x,i)=>winner(t.qs[i],t.home,t.far)===x).length,b=n===3?10:0;return{n,b,pre:n*30,p:n*30+b}}
-function work(s,c){const t={home:c,p:[],L2:{ax:'lat',v:c.c[1],from:c,at:c.at,hits:c.hits}};
+function work(s,c,d=day){const t={home:c,p:[],L2:{ax:'lat',v:c.c[1],from:c,at:c.at,hits:c.hits}};
   if(s.l==null)return t;t.m1=markLat(c,s.l);t.p.push(t.m1.p);
-  if(!by[s.a])return t;t.m2=withCosts(mark(t.L2,by[s.a]),s.ha,(s.w||[]).length);t.p.push(t.m2.p);
-  t.far=t.m2.hit?by[s.a]:by[ranked(t.L2)[0].n];t.qs=pickQs(c,t.far);
+  if(!by[s.a])return t;{const m=mark(t.L2,by[s.a]),w=(s.w||[]).length;t.m2=d<1?chargeOld(m,s.ha||0,w):charge(m,w,Math.max(0,(s.b||[]).length-1))}t.p.push(t.m2.p);
+  t.far=t.m2.hit?by[s.a]:by[ranked(t.L2)[0].n];t.qs=pickQs(c,t.far,d);
   t.deg=d3.geoDistance(t.far.cap,c.cap)/RAD;t.km=t.deg*KM;
   if((s.q||[]).length<3)return t;t.m3=markDuel(t,s.q);t.p.push(t.m3.p);
   if(s.h==null)return t;const err=Math.abs(s.h-t.km);t.m4={err,p:Math.max(0,100-Math.round(Math.max(0,err-100)/50))};t.p.push(t.m4.p);
@@ -403,22 +398,25 @@ const label=(c,p)=>{const g=REGIONS.find(g=>g[0]===c.name&&p[0]>=g[1]&&p[1]>=g[2
 // ---------- globe ----------
 const cv=$('globe'),cx=cv.getContext('2d');
 const G={lon:0,lat:0,land:0,trail:0,lap:0,zoom:1,user:1,z:'#ffc72e'};
-let r1=false, both=false, flight=null, goals=[], L=null, cur=null, shown=null, guess=0, focus=null, found=new Set(), peek=null, peekAt=null, spin=0, journey=null;
+let r1=false, flight=null, goals=[], L=null, cur=null, shown=null, guess=0, focus=null, found=new Set(), peek=null, peekAt=null, spin=0, journey=null;
 let proj,W=0,H=0;
 function size(){const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);
   proj=d3.geoOrthographic().translate([W/2,H/2]).clipAngle(90).precision(.6);draw()}
 const arc=(L,a,b)=>{const n=Math.max(2,Math.ceil(Math.abs(b-a)/2)),p=[];for(let i=0;i<=n;i++)p.push(at(L,a+(b-a)*i/n));return{type:'LineString',coordinates:p}};
 const lat=v=>({ax:'lat',v});
 const front=p=>d3.geoDistance(p,proj.invert([W/2,H/2]))<1.45;
-function tag(p,text,bg,fg,dot=true,below=false){if(!front(p))return;const[x,y]=proj(p);
-  if(dot){cx.fillStyle=bg;cx.beginPath();cx.arc(x,y,5,0,7);cx.fill();cx.strokeStyle=INK;cx.lineWidth=2;cx.stroke()}
-  box(x,below||y<42?y+12:y-39,text,bg,fg)}
-function box(x,t,text,bg,fg){cx.font='700 15px Gabarito,sans-serif';const w=cx.measureText(text).width+16,l=Math.max(2,Math.min(W-w-(t+27>H-110?62:2),x-w/2)); // clear of the zoom buttons
+// soft labels give way to anything already there
+let tagged=[];
+function tag(p,text,bg,fg,dot=true,below=false,soft=false){if(!front(p))return;const[x,y]=proj(p);
+  if(dot&&!(soft&&tagged.some(b=>x>b[0]-4&&x<b[0]+b[2]+4&&y>b[1]-4&&y<b[1]+31))){cx.fillStyle=bg;cx.beginPath();cx.arc(x,y,5,0,7);cx.fill();cx.strokeStyle=INK;cx.lineWidth=2;cx.stroke()}
+  box(x,below||y<42?y+12:y-39,text,bg,fg,soft)}
+function box(x,t,text,bg,fg,soft){cx.font='700 15px Gabarito,sans-serif';const w=cx.measureText(text).width+16,l=Math.max(2,Math.min(W-w-(t+27>H-110?62:2),x-w/2)); // clear of the zoom buttons
+  if(soft&&tagged.some(b=>l<b[0]+b[2]&&b[0]<l+w&&t<b[1]+27&&b[1]<t+27))return;tagged.push([l,t,w]);
   cx.fillStyle=bg;cx.beginPath();cx.roundRect(l,t,w,27,8);cx.fill();cx.fillStyle=fg;cx.textBaseline='middle';cx.textAlign='left';cx.fillText(text,l+8,t+14)}
 function planePath(c){c.beginPath();c.moveTo(24,0);c.lineTo(-16,-15);c.lineTo(-8,0);c.lineTo(-16,15);c.closePath()}
 function plane(L,p,s,k){const a=proj(at(L,p)),b=proj(at(L,p+s*.6));cx.save();cx.translate(a[0],a[1]);cx.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));cx.scale(k,k);
   cx.fillStyle='#fff';cx.strokeStyle=INK;cx.lineWidth=2;cx.lineJoin='round';planePath(cx);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(24,0);cx.lineTo(-8,0);cx.stroke();cx.restore()}
-function draw(){if(!proj||W<20||H<20)return;cx.clearRect(0,0,W,H);proj.scale((Math.min(W,H)/2-4)*G.zoom*G.user).rotate([-G.lon,-G.lat]);
+function draw(){if(!proj||W<20||H<20)return;tagged=[];cx.clearRect(0,0,W,H);proj.scale((Math.min(W,H)/2-4)*G.zoom*G.user).rotate([-G.lon,-G.lat]);
   const path=d3.geoPath(proj,cx),r=proj.scale();
   const fill=(g,c)=>{cx.beginPath();path(g);cx.fillStyle=c;cx.fill()};
   const line=(g,c,w,dash=[])=>{cx.beginPath();path(g);cx.setLineDash(dash);cx.strokeStyle=c;cx.lineWidth=w;cx.lineCap='round';cx.lineJoin='round';cx.stroke();cx.setLineDash([])};
@@ -430,34 +428,37 @@ function draw(){if(!proj||W<20||H<20)return;cx.clearRect(0,0,W,H);proj.scale((Ma
     for(const J of lit)for(const h of J.hits)fill(part(by[h[0]]).shape,found.has(h[0])?'#fff':G.z);
     cx.strokeStyle=seaC;cx.lineWidth=.7;cx.lineJoin='round';cx.stroke(map);cx.globalAlpha=1}
   if(flight)fill(T.home.shape,'#fff');
-  if(view==='ask')for(const n of S.b||[]){fill(part(by[n]).shape,G.z);dotFor(by[n],G.z,part(by[n]))}
-  if(view==='ask')for(const n of S.w||[]){fill(by[n].shape,'#ff8fa3');dotFor(by[n],'#ff8fa3')}
+  const picks=view==='ask'||shown;if(picks)for(const n of S.b||[]){fill(part(by[n]).shape,G.z);dotFor(by[n],G.z,part(by[n]))}
+  if(picks)for(const n of S.w||[]){fill(by[n].shape,'#ff8fa3');dotFor(by[n],'#ff8fa3')}
   if(shown&&(shown.m.hit||G.trail>=1)){const c=shown.m.hit?G.z:'#ff8fa3';const P=part(shown.g);fill(P.shape,c);dotFor(shown.g,c,P)}
-  const own=cur===T.home&&!flight&&!both?part(cur).shape:cur.shape;fill(own,view==='play'||view==='ready'?RED:'#fff');
+  const own=cur===T.home&&!flight?part(cur).shape:cur.shape;fill(own,view==='play'||view==='ready'?RED:'#fff');
   if(focus){const w=still?2.5:2.5+Math.sin(performance.now()/160);line(part(focus).shape,'#fff',w)}
   for(const J of lit)line(arc(J,-180,180),'#ffffffcc',2);
   dotFor(cur,view==='play'?RED:'#fff');
   if(G.land>.5)for(const J of lit)for(const h of J.hits)dotFor(by[h[0]],found.has(h[0])?'#fff':G.z,part(by[h[0]]));
   if(flight){dotFor(T.home,'#fff');line(arc(flight.L,0,flight.d),RED,6);if(flight.on&&flight.g>flight.d)line(arc(flight.L,flight.d,flight.g),G.z,5,[2,10])}
-  if(r1&&r1.w){line(arc(lat(r1.v),G.lon-90,G.lon-90+180*r1.w),RED,5);
+  if(r1){line(arc(lat(r1.v),-180,180),RED,5);
     // a bracket from the middle to the guess, with the gap in degrees
-    const off=degOff(Math.abs(r1.v-cur.c[1]));if(r1.w===1){const e=proj.invert([W*.2,proj([G.lon,cur.c[1]])[1]]),o=e&&isFinite(e[0])?e[0]:G.lon-40,p=proj([o,cur.c[1]]),q=proj([o,r1.v]),up=q[1]<=p[1],tall=Math.abs(p[1]-q[1])>44;
+    const off=degOff(Math.abs(r1.v-cur.c[1]));if(r1.on){const e=proj.invert([W*.2,proj([G.lon,cur.c[1]])[1]]),o=e&&isFinite(e[0])?e[0]:G.lon-40,p=proj([o,cur.c[1]]),q=proj([o,r1.v]),up=q[1]<=p[1],tall=Math.abs(p[1]-q[1])>44;
       if(off)line({type:'LineString',coordinates:[[o,cur.c[1]],[o,r1.v]]},RED,4);box(q[0]+(tall?46:0),tall?(p[1]+q[1])/2-13:up?q[1]-36:q[1]+10,off?`${off}° off`:'Spot on',RED,INK)}}
   if(shown&&G.trail){const s=Math.sign(shown.m.d)||1,e=L.at+shown.m.d*G.trail;line(arc(L,L.at,e),RED,6);if(G.trail<1)plane(L,e,s,1);
     if(G.lap){const o=L.at+shown.m.d,h=o+360*s*G.lap;line(arc(L,o,h),'#fff',6);if(G.lap<1)plane(L,h,s,1.35)}}
-  if(both){for(const c of[T.home,T.far]){fill(c.shape,'#fff');dotFor(c,'#fff')}for(const c of[T.home,T.far])tag(c.cap,c.city,RED,INK);return}
   if(journey){line(arc(T.L2,T.L2.at,T.L2.at+T.m2.d),RED,6);line({type:'LineString',coordinates:[T.far.cap,T.home.cap]},RED,4,[3,9]);
     // the guesses from rounds 1 and 4: a latitude, and a point on the way home or past it
     const F={ax:'gc',a:T.far.cap,brg:bearing(T.far.cap,T.home.cap)},g=S.h/KM;line(arc(lat(S.l),-180,180),G.z,2.5,[1,7]);if(g>T.deg)line(arc(F,T.deg,g),G.z,4,[2,9]);
     const p=at(F,g),busyAt=[p,part(T.home).p,part(T.far).p].filter(front).map(proj),room=q=>Math.min(999,...busyAt.map(b=>Math.hypot((b[0]-q[0])*.6,b[1]-q[1])));
     const spots=[-60,-40,-20,0,20,40,60].map(d=>[G.lon+d,S.l]).filter(front).sort((a,b)=>room(proj(b))-room(proj(a)));
-    if(spots[0])tag(spots[0],`You: ${degs(S.l)}`,INK,G.z,false,S.l<T.L2.v);tag(p,`You: ${gb(S.h)} km`,INK,G.z,true,true);
-    for(const c of new Set([T.home,by[S.a],T.far]))tag(part(c).p,label(c,part(c).p),c===T.home?'#fff':RED,INK)}
+    
+    for(const c of new Set([T.home,T.far]))tag(part(c).p,label(c,part(c).p),c===T.home?'#fff':RED,INK);
+    if(spots[0])tag(spots[0],`You: ${degs(S.l)}`,INK,G.z,false,S.l<T.L2.v,true);tag(p,`You: ${gb(S.h)} km`,INK,G.z,true,true,true);guessTags(T.far.name)}
   else if(view==='play'){if(focus){const t=goal(focus);tag(at(t.J,t.p),'?','#fff',INK,false)}
     if(peek){const t=goal(peek);tag(at(t.J,t.p),label(peek,at(t.J,t.p)),'#fff',INK)}}
   else{if(flight)tag(cur.cap,cur.city,'#fff',INK);else tag(L?at(L,L.at):cur.c,cur.name,'#fff',INK,true,r1&&S.l>=cur.c[1]);if(flight?.on)tag(at(flight.L,flight.g),`You: ${gb(S.h)} km`,G.z,INK,true,true);if(flight?.home)tag(T.home.cap,T.home.city,RED,INK);else if(flight)plane(flight.L,flight.d,flight.s,1);
     if(shown&&G.trail>=1){const p=shown.m.hit?at(L,L.at+shown.m.d):shown.g.c;tag(p,label(shown.g,p),RED,INK)}}
+  if(picks)guessTags(shown?.g.name);
   if((view==='end'||view==='res')&&peek)tag(peekAt,label(peek,peekAt),view==='res'&&found.has(peek.name)?'#fff':G.z,INK)}
+// names every round 2 guess, apart from one that's already labelled
+function guessTags(but){for(const[l,ok]of[[S.b||[],1],[[...S.w||[],...S.a&&!T.m2?.hit?[S.a]:[]],0]])for(const n of l)if(n!==but){const c=by[n];tag(ok?part(c).p:c.c,(ok?'✓ ':'✗ ')+n,ok?G.z:INK,ok?INK:'#ff8fa3',true,false,true)}}
 let busy=false;
 function anim(ms,step,done){const id=++spin,t0=performance.now();busy=true;
   if(still||!ms){step(1);draw();busy=false;done&&done();return}
@@ -517,11 +518,11 @@ $('up').onclick=()=>{if(!latDone)setLat(guess+1)};$('dn').onclick=()=>{if(!latDo
 const tint=()=>{root.style.setProperty('--zone',G.z);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark()?'#101d24':G.z};
 const retheme=()=>{tint();draw()};
 night.addEventListener('change',retheme);new MutationObserver(retheme).observe(root,{attributes:true,attributeFilter:['data-theme']});
-const perfect=(t,i)=>i===1?!!t.m2?.b:i===2?!!t.m3?.b:t.p[i]===100; // best answer counts even with hints
-const show=v=>{tips(v);view=v;fingers.clear();pinch=drag=null;zoomUI();$('zoom').hidden=!['ask','res','ready','play','end'].includes(v);document.body.dataset.view=v;for(const i of['lat','ask','duel','home','res','ready','play','end'])$(i).hidden=i!==v;
+const perfect=(t,i)=>t.p[i]===100;
+const show=v=>{turnTo(v);view=v;delete document.body.dataset.flat;fingers.clear();pinch=drag=null;zoomUI();$('zoom').hidden=!['ask','res','ready','play','end'].includes(v);document.body.dataset.view=v;for(const i of['lat','ask','duel','home','res','ready','play','end'])$(i).hidden=i!==v;
   $('lists').hidden=v!=='end';$('tags').hidden=$('truth').hidden=true;$('tip').textContent='';
   $('dots').innerHTML=[0,1,2,3,4].map(i=>`<i class="${T.p[i]!=null?(perfect(T,i)?'done gold':'done'):i===T.p.length&&v!=='res'?'now':''}">${T.p[i]??''}</i>`).join('');$('day').textContent='#'+(day+1)};
-function clear(){G.user=1;busy=false;r1=both=false;flight=null;spin++;party++;shown=focus=peek=journey=null;found=new Set();G.trail=G.lap=G.land=0;G.zoom=1}
+function clear(){G.user=1;busy=false;r1=false;flight=null;spin++;party++;shown=focus=peek=journey=null;found=new Set();G.trail=G.lap=G.land=0;G.zoom=1}
 function route(){update();clear();cur=T.home;const n=T.p.length;scrollTo(0,0);
   if(n===0)return askLat();
   G.z=zone(cur.c[1]);tint();
@@ -532,35 +533,33 @@ function route(){update();clear();cur=T.home;const n=T.p.length;scrollTo(0,0);
   end()}
 function askLat(){L=null;show('lat');latDone=false;$('lq').textContent=`What latitude is ${nm(cur)} on?`;$('lhint').textContent='Drag the line up or down';setLat(0)}
 $('lock').onclick=()=>{if(latDone)return;latDone=true;S.l=guess;save();update();lineSet()};
-// The globe zooms in on the country, a line draws across its middle for full marks, then moves out to the guess
+// The globe zooms in on the country, with the line across its middle for full marks, then the line moves out to the guess
 function lineSet(){const m=T.m1,c=T.home,v=c.c[1],mid=degs(v);L={...T.L2,hits:[]};cur=c;G.z=zone(v);tint();show('res');
   const ys=nearParts(c).coordinates.flatMap(p=>p[0].map(q=>q[1])).concat(v,S.l),lo=ys.reduce((a,b)=>Math.min(a,b)),hi=ys.reduce((a,b)=>Math.max(a,b)),
     wide=Math.sqrt(c.km2)/111,to=Math.max(1.15,Math.min(9,.62/Math.sin(Math.min(90,Math.max((hi-lo)/2,wide*.6,1))*RAD))),pill=$('dots').firstElementChild;
-  r1={v,w:0};pill.textContent='';$('pts').textContent=0;
+  r1={v};pill.textContent='';$('pts').textContent=0;
   $('split').hidden=$('bonus').hidden=true;
-  $('why').textContent=(!degOff(m.off)?`Spot on. ${nm(c,1)} is on ${mid}.`:m.own?`${degs(S.l)} touches ${nm(c)}. Its middle is on ${mid}.`:m.off<=1?`Within a degree. ${nm(c,1)} is on ${mid}.`:`${nm(c,1)} is on ${mid}.`)+" That's today's line.";
-  nextIs('Next round');G.lon=c.at-60;G.lat=0;const a=G.lon,gone=Math.abs(S.l-v);
-  anim(1500,k=>{G.lon=a+round(a,c.c[0])*k;G.lat=(lo+hi)/2*k;G.zoom=to**k;zoomUI()},()=>
-    anim(800,k=>{r1.w=k;$('pts').textContent=Math.round(100*k)},()=>anim(450,()=>{},()=>
-      anim(gone<.5?0:700+Math.min(900,gone*30),k=>{r1.v=v+(S.l-v)*k;$('pts').textContent=markLat(c,r1.v).p},()=>{$('pts').textContent=pill.textContent=m.p}))))}
-const nextIs=t=>{$('more').hidden=$('mnote').hidden=true;$('next').textContent=t;$('next').focus({preventScroll:true});scrollTo(0,0)};
+  $('why').textContent=`You said ${degs(S.l)}.`;
+  nextIs('Next round');G.lon=c.c[0];G.lat=0;const gone=Math.abs(S.l-v);
+  anim(1500,k=>{G.lat=(lo+hi)/2*k;G.zoom=to**k;zoomUI();$('pts').textContent=Math.round(100*k)},()=>{r1.on=true;anim(550,()=>{},()=>
+    anim(gone<.5?0:700+Math.min(900,gone*30),k=>{r1.v=v+(S.l-v)*k;$('pts').textContent=markLat(c,r1.v).p},()=>{$('pts').textContent=pill.textContent=m.p;
+      $('why').textContent=(!degOff(m.off)?`Spot on. ${nm(c,1)} is on ${mid}.`:m.own?`${degs(S.l)} touches ${nm(c)}. Its middle is on ${mid}.`:m.off<=1?`Within a degree. ${nm(c,1)} is on ${mid}.`:`${nm(c,1)} is on ${mid}.`)+" That's today's line."}))})}
+const nextIs=t=>{$('more').hidden=$('mnote').hidden=$('cost').hidden=true;$('next').textContent=t;$('next').focus({preventScroll:true});scrollTo(0,0)};
 $('next').onclick=()=>{settle();route()};
-function ask(){L=T.L2;cur=T.home;show('ask');$('q').textContent=`Which country is level with ${nm(cur)}?`;$('tip').textContent=`Today's line: ${degs(L.v)}. The map stays blank until round four`;
-  $('f').hidden=false;hints();misses();$('guess').value='';$('err').textContent='';closeSug();look(L,L.at);draw()}
-function hints(){const n=S.ha||0;$('hints').innerHTML=hintText.slice(0,n).map(f=>`<li>${f(L)}</li>`).join('');$('hints').hidden=!n;
-  $('hb').hidden=n>1;$('hb').textContent=n?`Hint: initials of the top 3 (−${CUT}%)`:`Hint: count by continent (−${CUT}%)`;if(n&&L.hits.length<3)$('hb').textContent=`Hint: initials (−${CUT}%)`}
-$('hb').onclick=()=>{S.ha=(S.ha||0)+1;save();hints();misses()};
-const hintNote=m=>m.p?(m.w?` Your ${m.w===1?'miss':'misses'} took off ${m.w*MISS}%.`:'')+(m.h?` ${m.h===1?'Your hint':'Your hints'} took off ${m.h*CUT}%.`:''):'';
+function ask(){L=T.L2;cur=T.home;show('ask');$('q').textContent=`Which country is level with ${nm(cur)}?`;$('tip').textContent='The map stays blank until round four';$('qs').textContent=`Today's line is ${degs(L.v)}.`;
+  $('f').hidden=false;misses();$('guess').value='';$('err').textContent='';closeSug();look(L,L.at);draw()}
 // how far off a miss was, from the mainland unless another part was close enough to count
 const offBy=g=>{const L=T.L2,near=gapTo(L,g),y=g.c[1],main=g.spans.filter(([a,b])=>y>=a-.1&&y<=b+.1),x=near.km<=223||!main.length?near:gapTo(L,{...g,spans:main});return`${gb(Math.max(10,Math.round(x.km/10)*10))} km ${x.deg>0?'north':'south'}`};
-// guesses so far: what right answers are worth now, and how far off the misses were
-const used=()=>(S.w||[]).length+(S.b||[]).length, worth=n=>withCosts(mark(T.L2,by[n]),S.ha,(S.w||[]).length);
+// what a right answer is worth after costs, and which is best
+const used=()=>(S.w||[]).length+(S.b||[]).length, worth=n=>charge(mark(T.L2,by[n]),(S.w||[]).length,(S.b||[]).length-1);
 const best=()=>(S.b||[]).reduce((a,n)=>!a||worth(n).p>worth(a).p?n:a,null);
-const guesses=n=>`${n} guess${n===1?'':'es'} left`;
-function misses(){const w=S.w||[],b=S.b||[],left=TRIES-used();$('miss').hidden=!used();
-  $('miss').innerHTML=b.map(n=>`<li><b class="ok">✓</b><span>${n}</span><span>${worth(n).p} points</span></li>`).join('')+w.map(n=>`<li><b>✗</b><span>${n}</span><span>${offBy(by[n])} of the line</span></li>`).join('')+
-    (used()?`<li class="left">${guesses(left)}. ${b.length?`A miss takes ${MISS}% off`:`Worth ${100-w.length*MISS}%`}</li>`:'');
-  $('stick').hidden=!b.length;if(b.length)$('stick').textContent=`Stick with ${worth(best()).p} points`}
+const guesses=n=>`${n} guess${n===1?'':'es'} left`, STAKES=`−${AGAIN} if you're right, −${MISS} if you miss`;
+// the most another guess could add, once its own cost is paid
+const upside=()=>100-(S.w||[]).length*MISS-S.b.length*AGAIN-worth(best()).p;
+function misses(){const w=S.w||[],b=S.b||[],cost=w.length*MISS+Math.max(0,b.length-1)*AGAIN;$('miss').hidden=!used();
+  $('miss').innerHTML=b.map((n,i)=>`<li><b class="ok">✓</b><span>${n}</span><span>${mark(T.L2,by[n]).p} points</span></li>`).join('')+w.map(n=>`<li><b>✗</b><span>${n}</span><span>${offBy(by[n])}</span></li>`).join('')+
+    (used()?`<li class="left">${guesses(TRIES-used())}${b.length?cost?`, −${cost} so far`:'':`, worth up to ${100-cost} points`}</li>`:'');
+  $('stick').hidden=$('stake').hidden=!b.length;if(b.length){$('stick').textContent=`Stick with ${worth(best()).p} points`;$('stake').textContent=STAKES}}
 const tried=c=>(S.w||[]).includes(c.name)||(S.b||[]).includes(c.name);
 // the best right answer is the one that counts
 function settle(){if(S.a==null&&S.b?.length){S.a=best();save();update()}}
@@ -569,24 +568,25 @@ $('more').onclick=()=>{clear();ask();$('guess').focus({preventScroll:true})};
 function answer(g){const line=T.L2,hit=line.hits.some(h=>h[0]===g.name),last=used()===TRIES-1,miss=!hit&&(!last||S.b?.length)?g:null;
   if(hit)S.b=[...S.b||[],g.name];else if(miss)S.w=[...S.w||[],g.name];else S.a=g.name;
   save();
-  if(miss&&!last){$('guess').value='';misses();hints();return fly(line,g.c[0],900)}
-  if(hit&&!last&&!mark(line,g).b){reveal(g,worth(g.name));const left=TRIES-used(),top=best();
-    if(top!==g.name)$('why').textContent+=` ${nm(by[top],1)} is still your best.`;
-    $('next').textContent=`Stick with ${worth(top).p} points`;$('more').hidden=false;$('more').textContent=`Try to beat it (${guesses(left)})`;$('mnote').hidden=false;return}
+  if(miss&&!last&&!(S.b&&upside()<=0)){$('guess').value='';misses();return fly(line,g.c[0],900)}
+  const more=hit&&!last&&!mark(line,g).b&&upside()>0;
+  if(more){reveal(g,worth(g.name));const top=best(),n=ranked(line).filter(x=>x.p>mark(line,by[top]).p).length;
+    $('why').textContent+=(top!==g.name?` ${nm(by[top],1)} is still your best.`:'')+` ${n} better answer${n===1?'':'s'}, worth up to ${upside()} more.`;
+    $('next').textContent=`Stick with ${worth(top).p} points`;$('more').hidden=false;$('more').textContent=`Try again (${guesses(TRIES-used())})`;$('mnote').hidden=false;$('mnote').textContent=STAKES;return}
   settle();update();const mine=by[S.a];reveal(miss||!hit?mine:g,miss||!hit?T.m2:worth(g.name));
-  if(miss)$('why').textContent=`${nm(g,1)} is ${offBy(g)} of the line, so that takes ${MISS}% off. You keep ${nm(mine)}.`;
+  if(miss)$('why').textContent=`${nm(g,1)} is ${offBy(g)} of the line. You keep ${nm(mine)}.`;
   else if(hit&&S.a!==g.name)$('why').textContent+=` ${nm(mine,1)} is still your best, so you keep ${T.m2.p} points.`}
 // flies to a guess and shows what it scored
+const costNote=m=>[m.w&&`−${m.w*MISS} for ${m.w===1?'a miss':m.w+' misses'}`,m.again&&`−${m.again*AGAIN} for ${m.again===1?'an extra guess':m.again+' extra guesses'}`].filter(Boolean).join(', ');
 function reveal(g,m){const line=T.L2;L=line;
   shown={g,m};show('res');const rows=ranked(line),me=rows.find(x=>x.n===g.name);
   $('pts').textContent=m.p;$('bonus').hidden=true;
-  $('why').textContent=(me?`${nm(g,1)} ranks ${nth(me.r)} of the ${rows.length} countries on the line.`
-    :m.near?`So close. ${nm(g,1)} is about ${offBy(g)} of the line, so you get half points.`:`${nm(g,1)} is about ${offBy(g)} of the line.`)+hintNote(m);
+  $('why').textContent=me?`${nm(g,1)} is ${nth(me.r)} of ${rows.length} on the line.`:m.near?`So close. ${nm(g,1)} is about ${offBy(g)} of the line.`:`${nm(g,1)} is about ${offBy(g)} of the line.`;
   // no kilometres here, as round 4 asks for a distance between the same two countries
-  $('split').hidden=!m.hit&&!m.near;$('sd').textContent=m.pd;const far=Math.max(...line.hits.map(h=>Math.abs(round(line.at,h[1])))),q=Math.round(100*Math.abs(m.d)/far);
-  $('sdk').textContent=q>=100?'As far as it gets':q+'% of the farthest';
+  $('split').hidden=!m.hit;$('sl').textContent=m.on;$('sd').textContent=m.pd;const far=Math.max(...line.hits.map(h=>Math.abs(round(line.at,h[1])))),q=Math.round(100*Math.abs(m.d)/far);
+  $('sdk').textContent=q>=100?'The farthest':q+'% of the way';
   $('ss').textContent=m.ps;$('ssk').textContent=gb(g.km2<1000?g.km2:Number(g.km2.toPrecision(3)))+' km²';
-  nextIs('Next round');
+  nextIs('Next round');const c=m.hit||m.near?costNote(m):'';$('cost').hidden=!c;$('cost').textContent=c;
   anim(1100+Math.abs(m.d)*11,k=>{G.trail=k;look(L,L.at+m.d*k)},()=>m.b&&win(m))}
 // ---------- round 3: head to head ----------
 let qi=0;
@@ -603,12 +603,10 @@ function drawDuel(){const Q=T.qs[qi],two=[T.home,T.far],pick=S.q[qi],w=winner(Q,
 $('two').onclick=e=>{const b=e.target.closest('button');if(!b||S.q[qi]!=null)return;S.q[qi]=+b.dataset.i;save();drawDuel();$('dnext').focus({preventScroll:true})};
 $('dnext').onclick=()=>{if(qi<T.qs.length-1){qi++;return drawDuel()}duelDone()};
 const duelRows=()=>T.qs.map((Q,i)=>{const w=winner(Q,T.home,T.far),ok=w===S.q[i];return`<li class="${ok?'':'no'}"><b>${ok?'✓':'✗'}</b><span>${Q.s}</span>${[T.home,T.far].map((c,j)=>`<small class="${w!==1-j?'top':''}">${Q.cap?c.city:c.name}: ${Q.t(c)}</small>`).join('')}</li>`}).join('');
-function duelDone(){update();const m=T.m3;L=T.L2;cur=T.home;show('res');both=true;
+function duelDone(){update();const m=T.m3;L=T.L2;cur=T.home;show('res');document.body.dataset.flat=1;
   $('split').hidden=$('bonus').hidden=true;$('pts').textContent=m.pre;$('why').textContent=m.n===3?'All three right.':`You got ${m.n} of the 3 right.`;
   $('truth').hidden=false;$('truth').innerHTML=duelRows();nextIs('Next round');
-  const F={ax:'gc',a:T.home.cap,brg:bearing(T.home.cap,T.far.cap)};
-  if(m.b){stamp('Clean sweep','+'+m.b);$('pts').textContent=m.p;if(!still)confetti()}
-  anim(900+T.deg*16,k=>{const q=at(F,T.deg*k);G.lon=q[0];G.lat=q[1]*.8})}
+  if(m.b){stamp('Clean sweep','+'+m.b);$('pts').textContent=m.p;if(!still)confetti()}}
 // ---------- round 4: fly home ----------
 function askHome(){L=null;cur=T.far;show('home');$('hq').textContent=`How far is ${T.far.city} from ${T.home.city}?`;
   $('hp').textContent=`${nm(T.far,1)} home to ${nm(T.home)}, in a straight line.`;
@@ -637,19 +635,6 @@ function latSvg(v,mine){const a=v*RAD,y=LY-LR*Math.sin(a),x=LR*Math.cos(a),px=la
     `<circle cx="${LX}" cy="${LY}" r="47" fill="${CORE}"/>${words(LX,LY+9,degs(v),v%1?22:27)}`+
     (mine==null?'':dotAt([latX(mine),LY-LR*Math.sin(mine*RAD)],'#fff'))+dotAt([LX+x,y],'#ffc72e')+grip(px,y)}
 
-// The explainer's close-up of a country, with a guess against its middle.
-// w is how much of the line has been drawn, from left to right
-function closeUp(M,v,w=1){const c=M.c,mid=c.c[1],y=M.y(v),m=M.y(mid),off=degOff(Math.abs(v-mid)),x=296,tall=Math.abs(y-m)>=36;
-  return`<rect width="360" height="300" fill="var(--sea)"/><path d="${M.land}" fill="#3f7185" stroke="var(--sea)"/>`+(M.it&&c.km2>1500?`<path d="${M.it}" fill="#fff"/>`:`<path d="${M.it}" fill="#fff"/><circle cx="180" cy="${m}" r="6" fill="#fff"/>`)+
-    `<path d="M0 ${m}H360" stroke="${INK}" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>${plate('Middle of '+nm(c),()=>10,M.up?m+8:m-38,INK,'#fff')}`+
-    (w>0?`<path d="M0 ${y}H${360*w}" stroke="${DEEP}" stroke-width="6"/>${grip(334*w,y)}`:'')+(w<1?'':(off?`<path d="M${x} ${y}V${m}M${x-7} ${m}h14" stroke="${DEEP}" stroke-width="4" stroke-linecap="round"/>`:'')+
-    plate(off?`${off}° off`:'Spot on',w=>x-w-12,tall?(y+m)/2-15:M.up?Math.min(y,m)-40:Math.max(y,m)+10,DEEP,'#fff')+
-    `<rect x="116" y="${M.up?14:236}" width="128" height="50" rx="14" fill="#ffc72e" stroke="${INK}" stroke-width="3"/>${words(180,M.up?48:270,`+${markLat(c,v).p}`,31,INK)}`)}
-// the Earth swells towards the line, then hands over to the close-up
-function dive(id,v,z,close,extra=''){const y=LY-LR*Math.sin(v*RAD);
-  return(z<1?`<g opacity="${1-z}" transform="translate(${180*z} ${150*z}) scale(${1+z*3.2}) translate(${-LX*z} ${-y*z})">${latSvg(v)}${extra}</g>`:'')+
-    (z>0?`<svg width="360" height="300" viewBox="0 0 360 300" opacity="${z}"><defs><clipPath id="${id}"><rect width="360" height="300" rx="20"/></clipPath></defs><g clip-path="url(#${id})"><g transform="translate(180 150) scale(${.35+.65*z}) translate(-180 -150)">${close}</g></g></svg>`:'')}
-
 // Round 4: the plane goes round the edge, and the bottom is the far side, 20,000 km away
 const MAXKM=20000, CX=180, CY=172, RE=104, RP=129;
 const rim=(t,r)=>[CX+r*Math.sin(t),CY-r*Math.cos(t)];
@@ -659,6 +644,7 @@ function rimSvg(km,mine,from,to){const t=km/MAXKM*Math.PI,p=rim(t,RP),u=t+.5,[lx
     (t>.001?`<path d="M${CX} ${CY}L${rim(0,RE)}${rimArc(0,t,RE).replace(/^M[^A]*/,'')}Z" fill="${DEEP}"/>`:'')+grid(CX,CY,RE)+
     `<circle cx="${CX}" cy="${CY}" r="66" fill="${CORE}"/>${words(CX,CY+8,gb(km),32)}${words(CX,CY+32,'km',17,'#c9d9e0')}`+
     (t>.001?`<path d="${rimArc(0,t,RP)}" fill="none" stroke="${DEEP}" stroke-width="6" stroke-linecap="round"/>`:'')+
+    [[10000,CX+RE-7,CY+4,'end'],[20000,CX,CY+RE-9,'middle']].map(([v,x,y,a])=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="11.5" font-weight="700" fill="#fff" fill-opacity=".75">${gb(v)}</text>`).join('')+
     dotAt([CX,CY-RE],'#fff')+(mine==null?'':dotAt(rim(mine/MAXKM*Math.PI,RP),'#fff'))+dotAt(rim(t,RE),'#ffc72e')+
     plate(from,w=>CX-18-w,6,'#fff',INK)+plate(to,w=>u<1?Math.max(CX+22,lx-8):lx+Math.sin(u)*30-w/2+(u<2.8?w*.18:0),Math.max(4,Math.min(310,ly-Math.cos(u)*40-15)),'var(--solid)','var(--onsolid)')+
     dart(p[0],p[1],t/RAD)}
@@ -672,8 +658,8 @@ $('km').oninput=()=>{if(!locked)setKm()};
 for(const[i,d]of[['kd',-50],['ku',50]])$(i).onclick=()=>{if(locked)return;$('km').value=+$('km').value+d;setKm()};
 $('hl').onclick=()=>{if(locked)return;locked=true;const mine=+$('km').value;S.h=mine;save();update();landed()};
 // the plane flies as far as the guess, then carries on or doubles back to the capital
-function landed(){const m=T.m4,F={ax:'gc',a:T.far.cap,brg:bearing(T.far.cap,T.home.cap)},g=S.h/KM,all=Math.max(T.deg,g),pill=$('dots').children[3];
-  show('res');$('split').hidden=$('bonus').hidden=true;$('pts').textContent=0;pill.textContent='';
+function landed(){const m=T.m4,F={ax:'gc',a:T.far.cap,brg:bearing(T.far.cap,T.home.cap)},g=S.h/KM,all=Math.max(T.deg,g);
+  show('res');const pill=$('dots').children[3];$('split').hidden=$('bonus').hidden=true;$('pts').textContent=0;pill.textContent='';
   const e=Math.round(m.err/10)*10,at4=p=>dest(F.a,F.brg,p),a=G.lon,b=G.lat,s=at4(0);
   $('why').textContent=`You said ${gb(S.h)} km.`;
   nextIs('Next round');flight={L:F,d:0,g,s:1};
@@ -700,7 +686,7 @@ function confetti(){const id=++party,fx=$('fx'),c=fx.getContext('2d'),r=Math.min
       else{c.rotate(p.a);c.scale(1,Math.cos(age*8+p.f));c.fillRect(-5,-8,10,16)}c.restore()}
     age<3.4?requestAnimationFrame(step):fx.hidden=true};requestAnimationFrame(step)}
 // ---------- round 5: name them all ----------
-let ends=0, order=[], tick4=0, wait=0;
+let ends=0, full=SECS, order=[], tick4=0, wait=0;
 const freebies=()=>S.b||(T.m2.hit?[S.a]:[]); // every right answer from round 2
 function ready(){L=T.L2;goals=targets(T);show('ready');const n=goals.length,f=freebies();$('rq').textContent='Name them all';
   $('rp').textContent=`${n} other countries on ${degs(L.v)}. `+(f.length?`You already have ${f.map(n=>nm(by[n])).join(' and ').replace(/ and (?=.* and )/,', ')}. `:'')+`${SECS} seconds, plus ${EXTRA}s for each one you name.`;look(L,L.at);draw()}
@@ -708,11 +694,11 @@ $('go').onclick=()=>{goals=targets(T);const f=freebies();S.t=1;S.f=f;save();L=T.
   // eastwards round the line
   const way=t=>((t.p-t.J.at)%360+360)%360;order=[...goals].sort((a,b)=>way(a)-way(b)).map(t=>t.c);
   $('name').value='';shut();$('hint').textContent='';$('name').focus({preventScroll:true});scrollTo(0,0);tally();
-  ends=Date.now()+SECS*1e3;look(L,L.at);aim(order.find(c=>!found.has(c.name)));if(view!=='play')return;clearInterval(tick4);tick4=setInterval(clock,50);clock()};
+  ends=Date.now()+SECS*1e3;full=SECS;look(L,L.at);aim(order.find(c=>!found.has(c.name)));if(view!=='play')return;clearInterval(tick4);tick4=setInterval(clock,50);clock()};
 const tally=()=>$('tally').textContent=`${found.size}/${goals.length}`;
 function aim(c){focus=c||null;if(!c)return finish();const t=goal(c);fly(t.J,t.p,550)}
 function clock(){if(view!=='play')return clearInterval(tick4);const s=(ends-Date.now())/1e3;
-  $('clock').textContent=Math.max(0,Math.ceil(s));$('bar').firstElementChild.style.width=Math.max(0,Math.min(100,s/SECS*100))+'%';$('bar').classList.toggle('low',s<8);
+  $('clock').textContent=Math.max(0,Math.ceil(s));$('bar').firstElementChild.style.width=Math.max(0,Math.min(100,s/full*100))+'%';$('bar').classList.toggle('low',s<8);
   if(s<=0)return finish();draw()}
 const after=c=>{const i=order.indexOf(c);for(let k=1;k<=order.length;k++){const n=order[(i+k)%order.length];if(!found.has(n.name))return n}return null};
 $('skip').onclick=()=>{if(focus){peek=null;aim(after(focus))}$('name').focus({preventScroll:true})};
@@ -727,7 +713,7 @@ function tryIt(c){clearTimeout(wait);if(goal(c)&&!found.has(c.name))return got(c
 $('opts').onpointerdown=$('opts').onmousedown=e=>e.preventDefault(); // keeps the keyboard up
 $('opts').onclick=e=>{const li=e.target.closest('li');if(li)tryIt(menu[+li.id.slice(1)])};
 $('name').onkeydown=e=>{if(!menu.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();pickAt=(pickAt+(e.key==='ArrowDown'?1:menu.length-1))%menu.length;drawMenu()}if(e.key==='Escape')shut()};
-function got(c){clearTimeout(wait);shut();found.add(c.name);S.f=[...found];save();ends+=EXTRA*1e3;$('name').value='';peek=c;tally();
+function got(c){clearTimeout(wait);shut();found.add(c.name);S.f=[...found];save();ends+=EXTRA*1e3;full=Math.max(SECS,(ends-Date.now())/1e3);$('name').value='';peek=c;tally();
   const p=$('plus');p.hidden=false;p.style.animation='none';p.offsetWidth;p.style.animation='stamp .35s';clearTimeout(got.t);got.t=setTimeout(()=>p.hidden=true,700);
   $('hint').textContent=c.name;
   if(found.size===goals.length)return finish();
@@ -745,8 +731,10 @@ $('pf').onsubmit=e=>{e.preventDefault();const v=norm($('name').value);if(!v)retu
 function finish(){clearInterval(tick4);clearTimeout(wait);S.x=1;goals=targets(T);const f=(S.f||[]).filter(n=>goals.some(t=>t.c.name===n));S.f=f;save();update();$('name').blur();shut();
   clear();L=T.L2;cur=T.home;found=new Set(f);show('res');const n=f.length,all=goals.length;
   $('split').hidden=$('bonus').hidden=true;$('pts').textContent=T.p[4];$('why').textContent=`You got ${n} of the ${all} countries on the line.`;
-  $('tags').hidden=false;$('tags').innerHTML=goals.map(t=>`<li class="${found.has(t.c.name)?'ok':''}">${t.c.name}</li>`).join('');
-  G.land=1;look(L,L.at);nextIs('See your score');$('tip').textContent='Tap a country to name it';
+  $('tags').hidden=false;$('tags').innerHTML=goals.map(t=>`<li class="${found.has(t.c.name)?'ok':''}"><button data-n="${t.c.name}">${t.c.name}</button></li>`).join('');
+  G.land=1;look(L,L.at);nextIs('See your score');fresh=true;
+  // Enter may still be on its way from typing, so it mustn't land on the button
+  $('res').focus({preventScroll:true});$('tip').textContent='Tap a country to name it';
   if(n===all){stamp('Every single one','');if(!still)confetti()}
   const a=L.at;anim(4000,k=>look(L,a+360*k));busy=false}
 
@@ -757,21 +745,29 @@ const squares=t=>[0,1,2,3,4].map(i=>sq(t.p[i],100,perfect(t,i))).join('')+'\n'+
     .map(([n,h,x],i)=>`${n}: ${t.p[i]}/100${h||x?' '+'❌'.repeat(x||0)+'💡'.repeat(h||0):''}`).join('\n');
 function listFor(L,mine){const rows=ranked(L);return`<section class="line"><h3>Top ${Math.min(3,rows.length)} on ${degs(L.v)}</h3>`+
   `<ol class="podium">${rows.slice(0,3).map(x=>`<li class="${x.n===mine?'me':''}"><b><span>${nth(x.r)}</span><span>${x.p}</span></b>${x.n}</li>`).join('')}</ol>`+
-  `<details><summary>See all ${rows.length}</summary><p class="key"><span>Distance</span><span>Size</span></p>`+
-  rows.map(x=>`<button data-n="${x.n}" class="${x.n===mine?'me':''}"><span>${x.r}. ${x.n}${x.n===mine?' (you)':''}</span><span>${x.p}</span><i>${[x.pd,x.ps].map(v=>`<u style="width:${v}%"></u>`).join('')}</i></button>`).join('')+'</details></section>'}
-function end(){show('end');const t=sum(T.p);$('total').textContent=`${t} out of 500`;$('again').hidden=true;tick();
+  `<details><summary>See all ${rows.length}</summary><p class="key"><span>On the line</span><span>Distance</span><span>Size</span></p>`+
+  rows.map(x=>`<button data-n="${x.n}" class="${x.n===mine?'me':''}"><span>${x.r}. ${x.n}${x.n===mine?' (you)':''}</span><span>${x.p}</span><i>${[x.on,x.pd,x.ps].map(v=>`<u style="width:${v}%"></u>`).join('')}</i></button>`).join('')+'</details></section>'}
+// one thing worth saying about the day, best first
+function highlight(t,total){const others=Object.keys(saved).filter(d=>+d!==day&&saved[d]?.x).map(d=>scoreOf(+d)),all=T.L2.hits.length,p=T.p;
+  return total===500?'A perfect trip.':others.length&&total>Math.max(...others)?'Your best score yet.':p[4]===100?`You named all ${all} countries on the line.`:p[1]===100?'You found the best answer on the line.':p[0]===100?'You found the line exactly.':p[3]===100?'Your flight home was spot on.':p[2]===100?'You won every head to head.':`Your best round was ${ROUNDS[p.indexOf(Math.max(...p))].n}.`}
+const scoreOf=d=>sum(work(saved[d],pick(d),d).p);
+function end(){show('end');const t=sum(T.p),m=T.m2;$('again').hidden=true;tick();$('card').hidden=true;
   $('card').textContent=`Round Trip #${day+1}  ${t}/500\n${squares(T)}\n${LINK}`;$('copy').textContent='Copy score';
-  const extras=[T.m2.x&&`${T.m2.x} miss${T.m2.x>1?'es':''}`,T.m2.h&&`${T.m2.h} hint${T.m2.h>1?'s':''}`].filter(Boolean).join(', ');
-  const rows=[`Latitude of ${nm(T.home)}<small>You said ${degs(S.l)}, it's ${degs(T.home.c[1])}</small>`,`Round to ${S.a}${extras?` (${extras})`:''}`,`Head to head: ${T.m3.n} of 3`,`${T.far.city} to ${T.home.city}<small>You said ${gb(S.h)} km, it's ${gb(Math.round(T.km/10)*10)} km</small>`,`Named ${S.f.length} of ${T.L2.hits.length}`];
-  $('rounds').innerHTML=rows.map((r,i)=>`<div><span>${r}</span><b>${T.p[i]}</b></div>`).join('');
+  $('said').textContent=highlight(T,t);
+  // fresh from round 5, the score counts up
+  if(fresh&&!still){const t0=performance.now(),id=spin,go=now=>{if(view!=='end')return;const k=Math.min(1,Math.max(0,(now-t0)/1300));$('total').textContent=Math.round(t*(1-(1-k)**3));if(k<1)requestAnimationFrame(go);else if(t>=400)confetti()};$('total').textContent=0;requestAnimationFrame(go)}else $('total').textContent=t;fresh=false;
+  const me=ranked(T.L2).find(x=>x.n===S.a),notes=[me?`${S.a}, ${nth(me.r)} of ${T.L2.hits.length}`:`${S.a}, not on the line`,m.x&&me&&`${m.x} miss${m.x>1?'es':''}`,m.h&&`${m.h} hint${m.h>1?'s':''}`].filter(Boolean).join(', ');
+  const rows=[`You said ${degs(S.l)}, it's ${degs(T.home.c[1])}`,notes,`${T.m3.n} of 3 right`,`You said ${gb(S.h)} km, it's ${gb(Math.round(T.km/10)*10)} km`,`${S.f.length} of ${T.L2.hits.length} countries`];
+  $('rounds').innerHTML=rows.map((x,i)=>`<div>${icon(ROUNDS[i])}<span>${ROUNDS[i].n}<small>${x}</small></span><b class="${perfect(T,i)?'gold':''}">${T.p[i]}</b></div>`).join('');
   $('lists').innerHTML=listFor(T.L2,S.a)+`<section class="line"><h3>${T.home.name} v ${T.far.name}</h3><ol class="truth">${duelRows()}</ol></section>`;$('tip').textContent='Drag to spin, pinch to zoom, tap a country to name it';
   L=T.L2;cur=T.home;journey=[T.L2];G.land=1;const c=part(T.far).p;G.lon=c[0]-10;G.lat=c[1]*.6;draw()}
-$('lists').onclick=e=>{const b=e.target.closest('button');if(!b)return;peek=by[b.dataset.n];peekAt=part(peek).p;cv.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});fly({ax:'lat',v:peekAt[1]},peekAt[0],800)};
+let fresh=false;
+$('lists').onclick=$('tags').onclick=e=>{const b=e.target.closest('button');if(!b)return;peek=by[b.dataset.n];peekAt=part(peek).p;cv.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});fly({ax:'lat',v:peekAt[1]},peekAt[0],800)};
 function tick(){if(view!=='end')return;if(today()!==day){$('sub').textContent='A new country is ready.';$('again').hidden=false;return}
   const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n;$('sub').textContent=`Next country in ${Math.floor(m/36e5)}h ${Math.floor(m/6e4)%60}m`}
 setInterval(tick,2e4);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('card').textContent);$('copy').textContent='Copied'}
-  catch{getSelection().selectAllChildren($('card'));$('copy').textContent='Selected, now copy it'}};
+  catch{$('card').hidden=false;getSelection().selectAllChildren($('card'));$('copy').textContent='Selected, now copy it'}};
 $('again').onclick=()=>daily();
 function daily(){day=today();const s=saved[day];S=s&&typeof s==='object'?s:{};route()}
 
@@ -803,7 +799,7 @@ const ROUNDS=[
   {n:'Find the line',p:100,i:'<circle cx="12" cy="12" r="9"/><path d="M4 8.5h16"/>',t:'Move the line to the latitude you think the country is on. Closer to its middle scores more.',
     d:[`You start on 100 and lose ${PER} for each degree you're off.`,`Touching the country always gets at least ${TOUCH}.`,'Round two uses the line through its middle, wherever you guessed.']},
   {n:'Go round',p:100,i:'<ellipse cx="12" cy="12" rx="9.5" ry="4"/><circle cx="6" cy="15" r="1.6" fill="var(--onsolid)"/><circle cx="19" cy="9.6" r="1.6" fill="var(--onsolid)"/>',t:'Name another country on the line. Farther and smaller scores more. You get three guesses, and your best one counts.',
-    d:['Distance and size count equally. The best answer on the line always gets 100.','You get three guesses. After a right one you can stick, or use another to try to beat it. Your best one counts.','Only a miss costs points. Each takes 20% off, shows how far you were from the line, and appears as ❌ when you share.','Territories count too, such as Greenland and Puerto Rico.',"There are two hints: how many countries are on each continent, then the top 3's initials. Each costs 25% and shows as 💡 when you share.",'If none are right but your last guess is within about 220 km of the line, it gets half points.',"If you miss all three, you carry on with the best answer's country."]},
+    d:[`Any country on the line gets ${HOME}. Distance and size share the other ${100-HOME} equally, and the best answer always gets 100.`,'You get three guesses. After a right one you can stick, or try to beat it. Your best one counts.',`A miss costs ${MISS} points and shows how far off you were. It appears as ❌ when you share.`,`Each extra right answer costs ${AGAIN}.`,'Territories count too, such as Greenland and Puerto Rico.',`If all three miss but the last is within about 220 km of the line, it gets up to ${HOME}, less the cost of your misses.`,"If you miss all three, you carry on with the best answer's country."]},
   {n:'Head to head',p:100,i:'<path d="M9 5H3v14h6M15 5h6v14h-6M12 3v18"/>',t:'Tap the winner. Get all three right for a bonus.',
     d:['30 points each, plus 10 for all three.','Some will be close, but none are ties.']},
   {n:'Fly home',p:100,i:'<path d="M21 12 4 4l4 8-4 8zM8 12h13"/>',t:'Guess the distance between the two capitals. Within 100 km gets full marks.',
@@ -812,30 +808,28 @@ const ROUNDS=[
     d:[`You start with ${SECS} seconds, and get ${EXTRA}s more for each one you name.`,'Your right answers from round two are filled in.','Your score is the share of countries you get.']}];
 const icon=R=>`<svg viewBox="0 0 24 24" aria-hidden="true">${R.i}</svg>`, TURN={lat:0,ask:1,duel:2,home:3,ready:4};
 $('rl5').innerHTML=ROUNDS.map(R=>`<details name="r"><summary>${icon(R)}<span>${R.n}</span><small>${R.p} points</small></summary><ul>${R.d.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('');
-// each tip opens by itself until it has been read once, then waits behind the ? button
-let read=new Set();try{read=new Set(JSON.parse(localStorage.getItem('roundtrip-tips'))||[])}catch{}
-const learnt=i=>{if(i==null||read.has(i))return;read.add(i);try{localStorage.setItem('roundtrip-tips',JSON.stringify([...read]))}catch{}};
-const tipOpen=on=>{$('tipbox').hidden=!on};
 let turn=null;
-function tips(v){const i=TURN[v]??null;if(turn!=null&&i!==turn)learnt(turn);turn=i;$('now').hidden=i==null;
-  if(i==null)return tipOpen(false);$('rname').textContent=`Round ${i+1}: ${ROUNDS[i].n}`;$('tiptext').textContent=ROUNDS[i].t;tipOpen(!read.has(i))}
-$('tipok').onclick=()=>{learnt(turn);tipOpen(false)};
-$('bTip').onclick=()=>{learnt(turn);tipOpen(false);openDemo(turn,false)};
+function turnTo(v){turn=TURN[v]??null;$('now').hidden=turn==null;if(turn!=null)$('rname').textContent=`Round ${turn+1}: ${ROUNDS[turn].n}`}
+$('bTip').onclick=()=>openDemo(turn,false);
 
 // ---------- demos: a few seconds of each round, drawn with the game's own pieces ----------
 const ease=(t,a,b)=>{const k=Math.max(0,Math.min(1,(t-a)/(b-a)));return k<.5?4*k**3:1-((-2*k+2)**3)/2}, mix=(a,b,k)=>a+(b-a)*k;
 const pop=(t,at,x,y,text)=>{if(t<at)return'';const k=Math.min(1,(t-at)/.05),z=k<1?.4+.75*k:1;return`<g transform="translate(${x} ${y}) scale(${z})"><rect x="-44" y="-22" width="88" height="44" rx="12" fill="#ffc72e" stroke="${INK}" stroke-width="3"/>${words(0,9,text,25,INK)}</g>`};
 const finger=(x,y,down)=>`<circle cx="${x}" cy="${y}" r="${down?15:20}" fill="#fff" fill-opacity="${down?.95:.6}" stroke="${INK}" stroke-width="3"/>`;
 const fit=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${inner}</svg>`;
-let demoMap=null, zoomMap=null, trips=null;
-// Spain close up, with the guessed line sliding towards and away from its middle
-const spain=()=>{const c=by.Spain,pr=d3.geoMercator().center([-3.2,40.1]).scale(1010).translate([180,150]).clipExtent([[0,0],[360,300]]),path=d3.geoPath(pr);
-  return zoomMap??={c,up:true,y:l=>pr([0,l])[1],land:C.filter(x=>x!==c&&d3.geoDistance(x.c,c.c)<.35).map(x=>path(x.shape)||'').join(''),it:path(c.shape)}};
+let demoMap=null, wide=null, trips=null;
+// a globe for the demos, drawn where the side-on Earth was so one can fade into the other
+const ball=(x,y,R,lon,lat)=>{const pr=d3.geoOrthographic().translate([x,y]).scale(R).clipAngle(90).precision(.6).rotate([-lon,-lat]),path=d3.geoPath(pr);path.digits?.(1);
+  return{pr,sea:`<circle cx="${x}" cy="${y}" r="${R}" fill="var(--sea)"/>`,d:o=>path(o)||'',ring:l=>path({type:'LineString',coordinates:Array.from({length:91},(_,i)=>[i*4-180,l])})||''}};
+const framed=(id,h,inner,o=1)=>`<g opacity="${o}"><defs><clipPath id="${id}"><rect width="360" height="${h}" rx="20"/></clipPath></defs><g clip-path="url(#${id})">${inner}</g></g>`;
 const DEMOS=[
-  t=>{const v=Math.round(mix(0,43,ease(t,.05,.27))),y=LY-LR*Math.sin(v*RAD),z=ease(t,.36,.47);
-    // a line draws across the middle for full marks, then rises to the guess as the points fall
-    const at=mix(40.3,43,ease(t,.71,.88));
-    return fit(360,300,dive('dz',v,z,closeUp(spain(),at,ease(t,.49,.61)),t>.02&&t<.33?finger(latX(v)+4,y+26,t>.045&&t<.29):''))},
+  t=>{const v=Math.round(mix(0,43,ease(t,.05,.26))),c=by.Spain,mid=c.c[1],fade=ease(t,.32,.37),z=ease(t,.38,.6);
+    // the same Earth turns to face Spain and grows, with the line already across its middle, then the line moves up to the guess
+    const earth=fade<1?`<g opacity="${1-fade}">${latSvg(v)}${t>.02&&t<.31?finger(latX(v)+4,LY-LR*Math.sin(v*RAD)+26,t>.045&&t<.28):''}</g>`:'';if(!fade)return fit(360,300,earth);
+    const x=mix(LX,180,z),b=ball(x,150,LR*8**z,c.c[0],mid*z),at=mix(mid,43,ease(t,.68,.84)),off=degOff(at-mid),q=b.pr([c.c[0]-7.5,at]),p=b.pr([c.c[0]-7.5,mid]),n=b.pr([c.c[0],mid]);
+    return fit(360,300,earth+framed('dz',300,b.sea+`<path d="${b.d(c.shape)}" fill="#fff"/><path d="${b.ring(mid)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/><path d="${b.ring(at)}" fill="none" stroke="#ff3355" stroke-width="5"/>`+
+      dotAt(n,'#fff')+plate('Spain',w=>n[0]-w/2,n[1]+13,'#fff',INK)+(z<1?'':(off?`<path d="M${q}L${p}" stroke="#ff3355" stroke-width="4"/>`:'')+plate(off?`${off}° off`:'Spot on',w=>off>1?q[0]+10:q[0]-w/2,off>1?(p[1]+q[1])/2-15:q[1]-40,'#ff3355',INK)+
+      `<rect x="116" y="14" width="128" height="50" rx="14" fill="#ffc72e" stroke="${INK}" stroke-width="3"/>${words(180,48,`+${markLat(c,at).p}`,31,INK)}`),fade))},
   t=>{const A=by.Spain,LN={ax:'lat',v:A.c[1],from:A,at:A.at,hits:A.hits};
     trips??=[['Italy','Near'],['China','Far, but huge'],['Japan','Far and small']].map(([n,why])=>({c:by[n],why,to:A.at+round(A.at,A.hits.find(h=>h[0]===n)[1]),...mark(LN,by[n])}));
     const legs=[[.06,.2],[.32,.5],[.62,.76]],n=legs.filter(l=>t>=l[1]).length;let lon=A.at;legs.forEach(([a,b],i)=>{if(t>a)lon=mix(lon,trips[i].to,ease(t,a,b))});
@@ -845,14 +839,22 @@ const DEMOS=[
     return fit(360,330,`<circle cx="180" cy="104" r="98" fill="var(--sea)"/><path d="${path(A.shape)||''}" fill="#fff"/>${trips.slice(0,n).map(x=>`<path d="${path(x.c.shape)||''}" fill="var(--zone)"/>`).join('')}<path d="${line(-180,180)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>${lon>A.at?`<path d="${line(A.at,lon)}" fill="none" stroke="#ff3355" stroke-width="5" stroke-linecap="round"/>`:''}`+
       (see([A.at,lat0])&&!(here&&here.why==='Near')?plate('Spain',w=>pa[0]-w/2,pa[1]-42,'#fff',INK):'')+(fly?dart(X[0],X[1],0,.85):'')+(here?dotAt(X,'#ff3355')+plate(here.c.name,w=>X[0]-w/2,X[1]-44,'#ff3355',INK):'')+
       trips.map((x,i)=>{const cx=62+i*118,on=i<n,k=on?ease(t,legs[i][1],legs[i][1]+.06):0;return`<g opacity="${on?1:.35}"><rect x="${cx-56}" y="210" width="112" height="119" rx="14" fill="${here===x?'var(--solid)':'var(--card)'}"/>${on?[[x.c.name,234,17],[`+${Math.round(x.p*k)}`,267,30]].map(([a,b,f])=>words(cx,b,a,f,here===x?'var(--onsolid)':'var(--fg)')).join('')+
-        `<text x="${cx}" y="285" font-size="13.5" font-weight="700" text-anchor="middle" fill="${here===x?'var(--onsolid)':'var(--fg)'}">${x.why}</text>`+[['Far',x.pd,'#ff3355',298],['Small',x.ps,'#ffc72e',315]].map(([l,p,f,y])=>`<text x="${cx-48}" y="${y+7}" font-size="13" font-weight="700" fill="${here===x?'var(--onsolid)':'var(--fg)'}">${l}</text><rect x="${cx-8}" y="${y-1}" width="56" height="8" rx="4" fill="${here===x?'var(--onsolid)':'#8aa0ab'}" fill-opacity="${here===x?.22:.35}"/><rect x="${cx-8}" y="${y-1}" width="${56*Math.min(1,p/65)*k}" height="8" rx="4" fill="${here===x?'var(--onsolid)':f}"/>`).join(''):''}</g>`}).join(''))},
-  t=>{const two=[by.Spain,by.Japan],half=t<.5?0:1,u=(t*2)%1,Q=QS.find(q=>q.s===['More people','Higher highest point'][half]),w=winner(Q,...two),done=u>.5,xs=[92,268];
+        `<text x="${cx}" y="285" font-size="13.5" font-weight="700" text-anchor="middle" fill="${here===x?'var(--onsolid)':'var(--fg)'}">${x.why}</text>`+[['Far',x.pd,'#ff3355',298],['Small',x.ps,'#ffc72e',315]].map(([l,p,f,y])=>`<text x="${cx-48}" y="${y+7}" font-size="13" font-weight="700" fill="${here===x?'var(--onsolid)':'var(--fg)'}">${l}</text><rect x="${cx-8}" y="${y-1}" width="56" height="8" rx="4" fill="${here===x?'var(--onsolid)':'#8aa0ab'}" fill-opacity="${here===x?.22:.35}"/><rect x="${cx-8}" y="${y-1}" width="${56*Math.min(1,p/42)*k}" height="8" rx="4" fill="${here===x?'var(--onsolid)':f}"/>`).join(''):''}</g>`}).join(''))},
+  t=>{const two=[by.Spain,by.Japan],half=t<.5?0:1,u=(t*2)%1,Q=QS.find(q=>q.s===['More people','Highest point'][half]),w=winner(Q,...two),done=u>.5,xs=[92,268];
     const card=(c,i)=>{const on=done&&i===w;return`<rect x="${xs[i]-82}" y="50" width="164" height="160" rx="18" fill="${on?'var(--solid)':'var(--card)'}"/><svg x="${xs[i]-60}" y="58" width="120" height="86" viewBox="0 0 140 100" fill="${on?'var(--fig)':'var(--fg)'}">${demoOutline(c)}</svg>${words(xs[i],171,c.name,20,on?'var(--onsolid)':'var(--fg)')}${done?words(xs[i],196,Q.t(c),17,on?'var(--onsolid)':'var(--fg)'):''}`};
     const to=[xs[w]+34,186],m=ease(u,.12,.42);
     return fit(360,300,words(180,42,Q.q,Q.q.length>26?18.5:23,'var(--fg)')+`<g transform="translate(0 24)">${two.map(card).join('')}`+
       (u>.12&&u<.7?finger(mix(180,to[0],m),mix(270,to[1],m),u>.44&&u<.62):'')+(done&&u>.68?pop(u,.68,180,130,half?'+60':'+30'):'')+'</g>')},
-  t=>{const k=ease(t,.1,.55),km=Math.round(mix(3000,11400,k)/50)*50,q=ease(t,.68,.8),truth=10770,a=km/MAXKM*Math.PI,f=rim(a,RP);
-    return fit(360,340,rimSvg(q>0?Math.round(mix(11400,truth,q)/10)*10:km,q>0?11400:null,'Tokyo','Madrid')+(t>.05&&t<.62?finger(f[0]+10,f[1]+12,t>.09&&t<.57):'')+pop(t,.82,58,304,'+89'))},
+  t=>{const k=ease(t,.06,.36),km=Math.round(mix(3000,11400,k)/50)*50,a=km/MAXKM*Math.PI,f=rim(a,RP),fade=ease(t,.45,.5);
+    const dial=fade<1?`<g opacity="${1-fade}">${rimSvg(km,null,'Tokyo','Madrid')}${t>.02&&t<.43?finger(f[0]+10,f[1]+12,t>.045&&t<.39):''}</g>`:'';if(!fade)return fit(360,340,dial);
+    // the same globe the round ends on: out to the guess, then back to Madrid
+    if(!wide){const A=by.Japan.cap,Z=by.Spain.cap,F={ax:'gc',a:A,brg:bearing(A,Z)},deg=d3.geoDistance(A,Z)/RAD,g=11400/KM,m=at(F,g/2),b=ball(CX,CY,RE,m[0],m[1]);
+      const land={type:'MultiPolygon',coordinates:C.flatMap(c=>c.geo).filter(p=>d3.geoArea({type:'Polygon',coordinates:p})>.0012).map(p=>[p[0].filter((q,i)=>i%2===0||i===p[0].length-1)])};
+      wide={F,deg,g,b,land:b.d(land),two:b.d(by.Japan.shape)+b.d(by.Spain.shape),A:b.pr(A),Z:b.pr(Z),G:b.pr(at(F,g))}}
+    const w=wide,out=ease(t,.51,.7),back=ease(t,.76,.86),d=back>0?mix(w.g,w.deg,back):w.g*out,q=w.b.pr(at(w.F,d)),q2=w.b.pr(at(w.F,d+(back>0?-.8:.8))),leg=(u,v)=>w.b.d(arc(w.F,u,v));
+    return fit(360,340,dial+`<g opacity="${fade}">${w.b.sea}<path d="${w.land}" fill="#4b8399"/><path d="${w.two}" fill="#fff"/><path d="${leg(0,d)}" fill="none" stroke="#ff3355" stroke-width="5" stroke-linecap="round"/>`+
+      (back>0?`<path d="${leg(d,w.g)}" fill="none" stroke="var(--zone)" stroke-width="4" stroke-dasharray="1 8" stroke-linecap="round"/>`:'')+dotAt(w.A,'#fff')+plate('Tokyo',v=>w.A[0]-v/2+16,w.A[1]-44,'#fff',INK)+
+      (out>=1?dotAt(w.G,'var(--zone)')+plate('You: 11,400 km',()=>12,w.G[1]+16,'var(--zone)',INK):'')+(back>=1?dotAt(w.Z,'#ff3355')+plate('Madrid',v=>w.Z[0]-v/2-8,w.Z[1]-44,'#ff3355',INK):dart(q[0],q[1],Math.atan2(q2[1]-q[1],q2[0]-q[0])/RAD,.85))+'</g>'+pop(t,.87,180,312,'+89'))},
   t=>{const names=['Italy','Greece','Turkey'];
     if(!demoMap){const pr=d3.geoOrthographic().translate([180,176]).scale(520).rotate([-20,-39]).clipExtent([[8,70],[352,292]]).precision(.8),path=d3.geoPath(pr);
       demoMap={land:C.filter(c=>d3.geoDistance(c.c,[20,39])<.5).map(c=>[c.name,path(c.shape)||'']),at:names.map(n=>pr(by[n].c)),line:path({type:'LineString',coordinates:Array.from({length:41},(_,i)=>[-10+i*1.5,40.3])})}}
@@ -862,7 +864,7 @@ const DEMOS=[
       `${words(38,42,secs,32,'var(--fg)')}<rect x="76" y="10" width="276" height="48" rx="12" fill="var(--card)"/><text x="92" y="41" font-size="19" font-weight="700" fill="var(--fg)">${typed}${(t*14|0)%2?'|':''}</text>`+(got.length&&t-(.29*(got.length-1)+.23)<.09?`<rect x="294" y="17" width="50" height="34" rx="9" fill="${DEEP}"/>${words(319,40,'+'+EXTRA+'s',19)}`:''))}];
 const outlines={}, demoOutline=c=>outlines[c.name]??=outline(c);
 // plays demo i in el, calling end() each time it finishes; returns a function that stops it
-function playDemo(el,i,end){let live=true,t0=null,ms=[9500,10500,6400,5400,7000][i];
+function playDemo(el,i,end){let live=true,t0=null,ms=[8500,10500,6400,8200,7000][i];
   if(still){el.innerHTML=DEMOS[i](.95);return()=>{}}
   const f=now=>{if(!live)return;t0??=now;const t=(now-t0)/ms;el.innerHTML=DEMOS[i](Math.min(.9999,Math.max(0,t)));
     if(t>=1.12){t0=now;if(end?.()===false)return}requestAnimationFrame(f)};requestAnimationFrame(f);return()=>{live=false}}
@@ -871,7 +873,7 @@ let stopDemo=()=>{}, at5=0, tour=false, auto=true;
 function step5(i){stopDemo();at5=i;const R=ROUNDS[i];$('dt').textContent=R.n;$('dp').textContent=`${R.p} points`;$('dc').textContent=R.t;
   $('dd').innerHTML=tour?ROUNDS.map((x,j)=>`<i class="${j===i?'on':''}"></i>`).join(''):'';$('dback').hidden=!tour||!i;$('dskip').hidden=!tour||i===4;$('dgo').textContent=!tour?'Got it':i<4?'Next':'Play';
   stopDemo=playDemo($('ds5'),i,()=>{if(tour&&auto&&i<4){step5(i+1);return false}})}
-function openDemo(i,all){tour=all;auto=true;if(all&&turn===0){learnt(0);tipOpen(false)}$('dw').hidden=!all;$('demo').showModal();step5(i)}
+function openDemo(i,all){tour=all;auto=true;$('dw').hidden=!all;$('demo').showModal();step5(i)}
 $('dgo').onclick=()=>{if(tour&&at5<4){auto=false;return step5(at5+1)}$('demo').close()};
 $('dback').onclick=()=>{auto=false;step5(at5-1)};$('dskip').onclick=()=>$('demo').close();
 $('demo').onclose=()=>{stopDemo();$('ds5').innerHTML=''};
@@ -879,10 +881,11 @@ $('bWatch').onclick=()=>{$('help').close();openDemo(0,true)};
 
 // ---------- dialogs ----------
 $('bHelp').onclick=()=>$('help').showModal();
-$('bStats').onclick=()=>{const done=Object.keys(saved).map(Number).filter(d=>saved[d]?.x).sort((a,b)=>a-b),pts=done.map(d=>sum(work(saved[d],pick(d)).p));
+$('bStats').onclick=()=>{const done=Object.keys(saved).map(Number).filter(d=>saved[d]?.x).sort((a,b)=>a-b),pts=done.map(scoreOf);
   let s=0,d=today();if(!done.includes(d))d--;while(done.includes(d)){s++;d--}
   const n=[[done.length,'Played'],[s,'Streak'],[pts.length?Math.round(sum(pts)/pts.length):0,'Average'],[pts.length?Math.max(...pts):0,'Best']];
-  $('nums').innerHTML=n.map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');$('stats').showModal()};
+  $('nums').innerHTML=n.map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');
+  const top=Math.max(...pts);$('recent').hidden=done.length<2;$('recent').innerHTML=done.slice(-7).map((d,i)=>{const p=pts.slice(-7)[i];return`<div><b>${p}</b><i class="${p===top?'gold':''}" style="height:${6+p/500*84}px"></i>#${d+1}</div>`}).join('');$('stats').showModal()};
 
 // ---------- start ----------
 async function start(){try{

@@ -5,7 +5,7 @@
 A daily geography game. Everyone gets the same country each day, and plays five rounds for up to 500 points.
 
 1. **Find the line (100).** Drag a line to the country's latitude.
-2. **Go round (100).** Name another country on that line. Farther and smaller scores more. You get three guesses: stick after a right one or try to beat it. Your best counts, and each miss takes 20% off.
+2. **Go round (100).** Name another country on that line. Farther and smaller scores more. You get three guesses: stick after a right one or try to beat it. Your best counts. A miss costs 15 points and an extra right answer costs 5.
 3. **Head to head (100).** Three quick comparisons between the two countries.
 4. **Fly home (100).** Guess the distance between their capitals.
 5. **Name them all (100).** Name every country on the line against the clock.
