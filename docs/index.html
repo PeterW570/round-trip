@@ -46,7 +46,7 @@ body[data-view=play] main{padding-top:10px}
 #tipbox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--ink);color:#fff;border-radius:14px;padding:12px 12px 12px 16px;margin:0 0 12px;line-height:1.35}
 #tipbox button{background:#fff;color:var(--ink);padding:0 14px}
 </style>
-<div id="now" hidden><span id="rname"></span><button id="bTip" aria-label="How this round works" aria-expanded="false" aria-controls="tipbox"></button></div>
+<div id="now" hidden><span id="rname"></span><button id="bTip" aria-label="How this round works"></button></div>
 <div id="tipbox" hidden><span id="tiptext"></span><button id="tipok">Got it</button></div>
 
 <style>
@@ -66,14 +66,13 @@ form button{height:52px}
 #hints li+li{margin-top:4px}
 #help2 button{text-decoration:underline;text-underline-offset:3px;padding:0;margin-top:4px}
 .big{width:100%;height:52px;margin-top:14px}
-#pick{display:grid;grid-template-columns:52px minmax(0,1fr) 52px auto;gap:8px;align-items:center;margin-top:14px}
-#pick button{height:52px;padding:0 14px}
-#pick button.step{background:#fff;color:var(--ink);padding:0;font-size:15px}
-#pick output{text-align:center;font-weight:900;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
 </style>
 <section id="lat" hidden>
  <h2 id="lq"></h2>
- <div id="pick"><button class="step" id="dn" aria-label="One degree south">South</button><output id="lv" aria-live="polite"></output><button class="step" id="up" aria-label="One degree north">North</button><button id="lock">Lock in</button></div>
+ <input type="range" id="latr" class="ghost" min="-55" max="83" step="1" value="0" aria-label="Latitude">
+ <svg id="latsvg" class="earth" viewBox="0 0 360 300" aria-hidden="true"></svg>
+ <div class="lockrow"><button id="dn" class="step" aria-label="One degree south">↓</button><button id="lock">Lock in</button><button id="up" class="step" aria-label="One degree north">↑</button></div>
+ <p id="lhint" class="under" role="status"></p>
 </section>
 <section id="ask">
  <h2 id="q">Loading the world…</h2>
@@ -97,13 +96,12 @@ form button{height:52px}
 #two .win span,#two .lose span,#two .rest span{font-weight:700;font-size:18px}
 #two .same{grid-column:1/3;padding:12px;gap:0}#two .same b{font-size:19px}#two .same span{font-size:15px!important;font-weight:500!important}
 #two button:disabled{cursor:default}
-#km{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-#km:focus-visible+#path{outline:3px solid var(--ink);outline-offset:2px;border-radius:12px}
+.ghost{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.ghost:focus-visible+.earth{outline:3px solid var(--ink);outline-offset:2px;border-radius:12px}
 .lockrow{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;margin-top:10px}
 .lockrow button{height:52px}.lockrow .step{padding:0;background:#fff;color:var(--ink);font-size:24px}
-#path{display:block;width:100%;max-width:440px;margin:12px auto 0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#path text{font-weight:900;text-anchor:middle}
-#ktip{text-align:center;font-weight:700;margin-top:8px;min-height:1.45em}
+.earth{display:block;width:100%;max-width:440px;margin:12px auto 0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.under{text-align:center;font-weight:700;margin-top:8px;min-height:1.45em}
 </style>
 <section id="duel" hidden>
  <p id="dnum"></p><h2 id="dq"></h2><p id="ds" role="status"></p><p id="dn3"></p>
@@ -112,10 +110,10 @@ form button{height:52px}
 </section>
 <section id="home" hidden>
  <h2 id="hq"></h2><p id="hp"></p>
- <input type="range" id="km" min="0" max="20000" step="50" value="5000" aria-label="Distance in km">
- <svg id="path" viewBox="0 0 360 340" aria-hidden="true"></svg>
+ <input type="range" id="km" class="ghost" min="0" max="20000" step="50" value="5000" aria-label="Distance in km">
+ <svg id="path" class="earth" viewBox="0 0 360 340" aria-hidden="true"></svg>
  <div class="lockrow"><button id="kd" class="step" aria-label="50 km less">−</button><button id="hl">Lock in</button><button id="ku" class="step" aria-label="50 km more">+</button></div>
- <p id="ktip" role="status"></p>
+ <p id="ktip" class="under" role="status"></p>
 </section>
 
 <style>
@@ -187,7 +185,7 @@ form button{height:52px}
 
 <style>
 #globe{display:block;width:100%;height:min(92vw,520px);margin-top:14px;touch-action:pan-y;cursor:grab}
-body[data-view=lat] #globe{touch-action:none;cursor:ns-resize}
+#latsvg{cursor:ns-resize}
 body[data-view=res] #globe{height:min(72vw,440px)}
 body:is([data-view=duel],[data-view=home]) #globe{display:none}
 body[data-view=play] #globe{height:min(62vw,360px);margin-top:4px;border-radius:16px;touch-action:none}
@@ -195,7 +193,7 @@ body[data-view=play] #globe{height:min(62vw,360px);margin-top:4px;border-radius:
 #zoom{position:absolute;right:8px;bottom:8px;display:grid;gap:6px}
 #zoom button{width:44px;height:44px;padding:0;background:#fff;color:var(--ink);font-size:24px;line-height:1;box-shadow:0 2px 0 #0d273333}
 #zoom button:disabled{opacity:.45;cursor:default}
-body:is([data-view=duel],[data-view=home]) #gw{display:none}
+body:is([data-view=lat],[data-view=duel],[data-view=home]) #gw{display:none}
 #tip{text-align:center;font-size:15px;margin-top:4px}
 .line{margin:14px 0 26px}
 .line summary{font-weight:700;padding:12px 0;min-height:44px;cursor:pointer}
@@ -230,20 +228,25 @@ dialog button{width:100%;margin-top:8px}
 #nums b{display:block;font-weight:900;font-size:30px;line-height:1.1}
 </style>
 <style>
-#hello{background:var(--gold,#ffc72e);text-align:center}
-#hello h2{font-size:44px}#hello p{text-wrap:balance;font-size:18px;font-weight:700;margin:6px 0 16px}
-#hello ul{list-style:none;margin:0 0 16px;padding:0;text-align:left}
-#hello li,#help summary{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center}
-#hello li{padding:7px 0;font-weight:700;font-size:19px}
-#hello svg,#help summary svg{width:40px;height:40px;padding:8px;border-radius:12px;background:var(--ink);fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-#hello small,#help summary small{font-size:16px;font-weight:500}
-#hello button{height:56px;font-size:20px;font-weight:900}
+#help summary{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center}
+#help summary svg{width:40px;height:40px;padding:8px;border-radius:12px;background:var(--ink);fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#help summary small{font-size:16px;font-weight:500}
+#demo{background:var(--zone);padding:18px;transition:background .6s;overflow:hidden auto}
+#dw{text-align:center;font-weight:700;font-size:16px;text-wrap:balance;margin:0 0 6px!important}
+#ds5{height:min(66vw,290px)}#ds5>svg{display:block;width:100%;height:100%}
+#demo .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:10px}#demo .hd h2{font-size:30px}#demo .hd span{font-weight:700;white-space:nowrap}
+#dc{min-height:4.2em;margin:4px 0 8px!important}
+#dd{display:flex;gap:6px}#dd i{flex:1;height:6px;border-radius:3px;background:#0d273326}#dd i.on{background:var(--ink)}
+#demo .row{display:flex;gap:8px;margin-top:12px}#demo .row button{margin:0;height:54px}#dback{flex:0 0 54px;padding:0;background:#fff;color:var(--ink);font-size:22px}#dgo{flex:1}
+#dskip{display:block;background:none!important;color:var(--ink)!important;height:44px;margin:4px 0 -8px!important}
 #help details{border-top:2px solid #0d27331f}#help details:first-of-type{margin-top:14px}
 #help summary{list-style:none;cursor:pointer;padding:9px 0;font-weight:700;font-size:18px;border-radius:8px}
 #help summary::-webkit-details-marker{display:none}
 #help details ul{margin:0 0 14px;padding-left:18px}#help details li{margin:5px 0}
 </style>
-<dialog id="hello"><h2>Round Trip</h2><p>One country. Five rounds. 500 points.</p><ul id="hl5"></ul><form method="dialog" style="display:block;margin:0"><button>Play</button></form></dialog>
+<dialog id="demo" aria-labelledby="dt"><p id="dw">One country. Five rounds. 500 points.</p><div id="ds5" aria-hidden="true"></div>
+<div class="hd"><h2 id="dt"></h2><span id="dp"></span></div><p id="dc"></p><div id="dd" aria-hidden="true"></div>
+<div class="row"><button id="dback" aria-label="Back">←</button><button id="dgo"></button></div><button id="dskip">Skip</button></dialog>
 <dialog id="help"><h2>Rules</h2><div id="rl5"></div>
 <details name="r"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 11h14M5 16h9"/></svg>Fine print</summary><ul>
 <li>One country a day, the same for everyone. A new one arrives at midnight.</li>
@@ -253,6 +256,7 @@ dialog button{width:100%;margin-top:8px}
 <li>"About" marks a rougher estimate.</li>
 <li>Facts come from the CIA World Factbook. Climate averages come from Wikipedia, WMO weather stations and GeoRank.place (CC BY 4.0). Capital locations come from GeoNames (CC BY 4.0).</li>
 </ul></details>
+<button id="bWatch" class="quiet" style="text-decoration:underline;text-underline-offset:3px">Watch the intro</button>
 <form method="dialog" style="display:block"><button>Close</button></form></dialog>
 <dialog id="stats"><h2>Your stats</h2><div id="nums"></div><p>Saved in this browser only.</p><form method="dialog" style="display:block"><button>Close</button></form></dialog>
 
@@ -387,13 +391,6 @@ function draw(){if(!proj||W<20||H<20)return;cx.clearRect(0,0,W,H);proj.scale((Ma
   const dotFor=(c,col)=>{if(c.km2<12000&&front(c.c)){const[x,y]=proj(c.c);cx.beginPath();cx.arc(x,y,4,0,7);cx.fillStyle=col;cx.fill()}};
   cx.beginPath();cx.arc(W/2,H/2,r,0,7);cx.fillStyle='#12384a';cx.fill();
   if(!cur)return;
-  if(view==='lat'){ // blank globe with only the named circles to go by
-    cx.font='500 13px Gabarito,sans-serif';cx.textAlign='center';cx.textBaseline='bottom';
-    for(const[v,n]of[[66.5,'Arctic Circle'],[23.4,'Tropic of Cancer'],[0,'Equator'],[-23.4,'Tropic of Capricorn'],[-66.5,'Antarctic Circle']]){
-      line(arc(lat(v),-180,180),v?'#ffffff66':'#ffffffaa',v?1.2:2,v?[3,6]:[]);const q=proj([0,v]);cx.fillStyle='#ffffffcc';cx.fillText(n,q[0],q[1]-3)}
-    line(arc(lat(guess),-180,180),RED,6);const y=proj([0,guess])[1],x=W/2+r*Math.cos(guess*Math.PI/180);
-    cx.beginPath();cx.arc(x,y,13,0,7);cx.fillStyle='#fff';cx.fill();cx.lineWidth=3;cx.strokeStyle=INK;cx.stroke();
-    cx.beginPath();for(const s of[-1,1]){cx.moveTo(x-4,y+s*3);cx.lineTo(x,y+s*7);cx.lineTo(x+4,y+s*3)}cx.lineWidth=2;cx.stroke();return}
   const lit=(journey||[L]).filter(Boolean);
   if(G.land>0){cx.globalAlpha=G.land;fill(land,'#3f7185');
     for(const J of lit)for(const h of J.hits)fill(by[h[0]].shape,found.has(h[0])?'#fff':G.z);
@@ -432,7 +429,11 @@ function fly(L,p,ms=650,done){const e=eye(L,p),a=G.lon,b=G.lat,d=round(a,e[0]),q
 // ---------- dragging and zooming ----------
 let drag=null, pinch=null;
 const fingers=new Map();
-const setLat=v=>{guess=Math.max(-55,Math.min(83,Math.round(v)));$('lv').textContent=degs(guess);G.z=zone(guess);tint();draw()};
+const setLat=v=>{guess=Math.max(-55,Math.min(83,Math.round(v)));$('latr').value=guess;$('latr').setAttribute('aria-valuetext',degs(guess));$('latsvg').innerHTML=latSvg(guess);G.z=zone(guess);tint()};
+let latDone=false;
+{let on=false;const p=$('latsvg'),go=e=>{const b=p.getBoundingClientRect(),y=(e.clientY-b.top)/b.height*300;setLat(Math.asin(Math.max(-1,Math.min(1,(LY-y)/LR)))/RAD)};
+  p.onpointerdown=e=>{if(latDone)return;on=true;p.setPointerCapture(e.pointerId);go(e)};p.onpointermove=e=>{if(on&&!latDone)go(e)};p.onpointerup=p.onpointercancel=()=>{on=false}}
+$('latr').oninput=()=>{if(!latDone)setLat(+$('latr').value)};
 // free to move once any scored animation has played out
 const free=()=>['play','end','ready'].includes(view)||(['ask','res'].includes(view)&&!busy);
 const spot=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
@@ -449,16 +450,15 @@ $('zin').onclick=()=>step(1.7);$('zout').onclick=()=>step(1/1.7);
 $('zin').onmousedown=$('zout').onmousedown=e=>e.preventDefault();
 cv.addEventListener('wheel',e=>{if(!free()||!(e.ctrlKey||e.metaKey||view==='play'||G.user*G.zoom>1.01||view==='end'))return;e.preventDefault();zoomRun++;zoomTo(G.user*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0022)),spot(e))},{passive:false});
 for(const t of['touchstart','touchmove'])cv.addEventListener(t,e=>{if(e.touches.length>1)e.preventDefault()},{passive:false}); // two fingers zoom the globe, not the page
-cv.onpointerdown=e=>{fingers.set(e.pointerId,[e.clientX,e.clientY]);if(view!=='lat'&&!free())return;cv.setPointerCapture(e.pointerId);
-  if(view!=='lat'&&fingers.size===2){const[a,b]=[...fingers.values()];zoomRun++;pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),u:G.user,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2};drag=null;return}
-  if(fingers.size>1)return;drag={x:e.clientX,y:e.clientY,moved:0};if(view==='lat')cv.onpointermove(e)};
+cv.onpointerdown=e=>{fingers.set(e.pointerId,[e.clientX,e.clientY]);if(!free())return;cv.setPointerCapture(e.pointerId);
+  if(fingers.size===2){const[a,b]=[...fingers.values()];zoomRun++;pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),u:G.user,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2};drag=null;return}
+  if(fingers.size>1)return;drag={x:e.clientX,y:e.clientY,moved:0}};
 cv.onmousedown=e=>e.preventDefault(); // keeps the keyboard up while spinning the globe
 const turnBy=(dx,dy)=>{const k=57/proj.scale();G.lon-=dx*k/Math.max(.3,Math.cos(wrap(G.lat)*RAD));G.lat=Math.max(-85,Math.min(85,wrap(G.lat)+dy*k))};
 cv.onpointermove=e=>{if(fingers.has(e.pointerId))fingers.set(e.pointerId,[e.clientX,e.clientY]);
   if(pinch&&fingers.size>1){const[a,b]=[...fingers.values()],x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;turnBy(x-pinch.x,y-pinch.y);pinch.x=x;pinch.y=y;
     return zoomTo(pinch.u*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d,spot({clientX:x,clientY:y}))}
   if(!drag)return;
-  if(view==='lat'){const s=(H/2-spot(e)[1])/proj.scale();return setLat(Math.asin(Math.max(-1,Math.min(1,s)))/RAD)}
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=e.clientX;drag.y=e.clientY;if(drag.moved<5)return;
   spin++;busy=false;turnBy(dx,dy);draw()};
 const lift=e=>{fingers.delete(e.pointerId);if(fingers.size<2&&pinch){pinch=null;drag=null}};
@@ -466,7 +466,7 @@ cv.onpointercancel=e=>{lift(e);drag=null};
 cv.onpointerup=e=>{const d=drag,two=!!pinch;lift(e);drag=null;if(two||!d||d.moved>=5||!['play','end'].includes(view))return;const p=proj.invert(spot(e));
   if(!p||isNaN(p[0]))return;const c=C.find(c=>d3.geoContains(c.shape,p));
   if(view==='end'){peek=c||null;draw()}else if(c&&goal(c)&&!found.has(c.name)){focus=c;peek=null}};
-$('up').onclick=()=>setLat(guess+1);$('dn').onclick=()=>setLat(guess-1);
+$('up').onclick=()=>{if(!latDone)setLat(guess+1)};$('dn').onclick=()=>{if(!latDone)setLat(guess-1)};
 
 // ---------- screens ----------
 const tint=()=>document.documentElement.style.setProperty('--zone',G.z);
@@ -483,11 +483,14 @@ function route(){update();clear();cur=T.home;const n=T.p.length;scrollTo(0,0);
   if(n===3)return askHome();
   if(n===4)return S.t?finish():ready();
   end()}
-function askLat(){L=null;show('lat');$('lq').textContent=`What latitude is ${nm(cur)} on?`;$('tip').textContent='Drag the line up or down';G.lon=G.lat=0;setLat(0)}
-$('lock').onclick=()=>{S.l=guess;save();update();const m=T.m1,c=T.home,mid=degs(c.c[1]);L={...T.L2,hits:[]};cur=c;G.z=zone(c.c[1]);tint();show('res');r1=true;
+function askLat(){L=null;show('lat');latDone=false;$('lq').textContent=`What latitude is ${nm(cur)} on?`;$('lhint').textContent='Drag the plane up or down';setLat(0)}
+$('lock').onclick=()=>{if(latDone)return;latDone=true;S.l=guess;save();update();const from=guess,to=T.home.c[1];$('lhint').textContent='';
+  // the line slides to the real middle before the globe takes over
+  anim(600+Math.abs(to-from)*14,k=>{const v=k===1?to:Math.round((from+(to-from)*k)*10)/10;$('latsvg').innerHTML=latSvg(v,from);G.z=zone(v);tint()},()=>{$('lhint').textContent=`${nm(T.home,1)} is on ${degs(to)}`;setTimeout(()=>view==='lat'&&lineSet(),still?0:900)})};
+function lineSet(){const m=T.m1,c=T.home,mid=degs(c.c[1]);L={...T.L2,hits:[]};cur=c;G.z=zone(c.c[1]);tint();show('res');r1=true;
   $('split').hidden=$('bonus').hidden=true;$('pts').textContent=m.p;
   $('why').textContent=(m.off<.5?`Spot on. ${nm(c,1)} is on ${mid}.`:m.own?`${degs(S.l)} touches ${nm(c)}. Its middle is on ${mid}.`:m.off<=1?`Within a degree. ${nm(c,1)} is on ${mid}.`:`${nm(c,1)} is on ${mid}.`)+" That's today's line.";
-  nextIs('Go round');const a=G.lon,b=G.lat,e=eye(T.L2,c.at);anim(1300,k=>{G.lon=a+round(a,e[0])*k;G.lat=b+(e[1]-b)*k})};
+  nextIs('Go round');G.lon=c.at-60;G.lat=0;const a=G.lon,b=G.lat,e=eye(T.L2,c.at);anim(1300,k=>{G.lon=a+round(a,e[0])*k;G.lat=b+(e[1]-b)*k})}
 const nextIs=t=>{$('next').textContent=t;$('next').focus({preventScroll:true});scrollTo(0,0)};
 $('next').onclick=()=>route();
 function ask(){L=T.L2;cur=T.home;show('ask');$('q').textContent=`Which country is level with ${nm(cur)}?`;$('tip').textContent=`Today's line: ${degs(L.v)}. The map stays blank until round four`;
@@ -539,22 +542,42 @@ function duelDone(){update();const m=T.m3;L=T.L2;cur=T.home;show('res');both=tru
 function askHome(){L=null;cur=T.far;show('home');$('hq').textContent=`How far is ${T.far.city} from ${T.home.city}?`;
   $('hp').textContent=`${nm(T.far,1)} home to ${nm(T.home)}, in a straight line.`;
   locked=false;$('ktip').textContent='Drag the plane round the Earth';$('km').value=5000;setKm()}
-// The Earth from the side, true to scale: the plane goes round the edge, and the bottom is the far side, 20,000 km away
+// ---------- the Earth from the side, shared by rounds 1 and 4 and the demos ----------
+const DART=`<path d="M26 0L-18 -17L-9 0Z" fill="#fff"/><path d="M26 0L-18 17L-9 0Z" fill="#cfdbe0"/><path d="M26 0L-18 -17L-9 0L-18 17Z" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+const dart=(x,y,deg,k=1.15)=>`<g transform="translate(${x} ${y}) rotate(${deg}) scale(${k})">${DART}</g>`;
+const words=(x,y,t,size,fill='#fff',o='')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-weight="900" text-anchor="middle" ${o}>${t}</text>`;
+const plate=(n,at,y,bg,fg)=>{const f=Math.min(17,320/n.length),w=n.length*f*.565+22,x=Math.max(2,Math.min(358-w,at(w)));return`<rect x="${x}" y="${y}" width="${w}" height="30" rx="9" fill="${bg}"/>${words(x+w/2,y+21,n,f,fg)}`};
+const grid=(cx,cy,R)=>`<g fill="none" stroke="#fff" stroke-opacity=".17" stroke-width="1.5">${[.25,.6,.865].map(r=>`<ellipse cx="${cx}" cy="${cy}" rx="${R*r}" ry="${R}"/>`).join('')}${[-.6,-.31,0,.31,.6].map(k=>{const y=R*k,x=Math.sqrt(R*R-y*y);return`<path d="M${cx-x} ${cy+y}H${cx+x}"/>`}).join('')}</g>`;
+const track=(cx,cy,R)=>`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${INK}" stroke-opacity=".25" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>`;
+const dotAt=([x,y],fill)=>`<circle cx="${x}" cy="${y}" r="8" fill="${fill}" stroke="${INK}" stroke-width="3"/>`;
+const DEEP='#d8173a', EARTH='#1b5068', CORE='#12384a';
+
+// Round 1: how far up or down the Earth the line sits. The band fills from the equator.
+const LX=196, LY=150, LR=108, LP=132;
+const latX=v=>LX+Math.sqrt(LP**2-(LR*Math.sin(v*RAD))**2); // where the plane sits, level with the line
+function latSvg(v,mine){const a=v*RAD,y=LY-LR*Math.sin(a),x=LR*Math.cos(a),px=latX(v);
+  return track(LX,LY,LP)+`<circle cx="${LX}" cy="${LY}" r="${LR}" fill="${EARTH}"/>`+
+    (Math.abs(v)>.2?`<path d="M${LX-LR} ${LY}A${LR} ${LR} 0 0 ${v>0?1:0} ${LX-x} ${y}H${LX+x}A${LR} ${LR} 0 0 ${v>0?1:0} ${LX+LR} ${LY}Z" fill="${DEEP}"/>`:'')+
+    `<g stroke="#fff" stroke-opacity=".17" stroke-width="1.5" fill="none">${[.25,.6,.865].map(r=>`<ellipse cx="${LX}" cy="${LY}" rx="${LR*r}" ry="${LR}"/>`).join('')}</g>`+
+    [[66.5,'Arctic','Circle'],[23.4,'Tropic of','Cancer'],[0,'Equator'],[-23.4,'Tropic of','Capricorn'],[-66.5,'Antarctic','Circle']].map(([l,...n])=>{const X=LR*Math.cos(l*RAD),Y=LY-LR*Math.sin(l*RAD);
+      return`<path d="M${LX-X} ${Y}H${LX+X}" stroke="#fff" stroke-opacity="${l?.45:.8}" stroke-width="${l?1.5:2}" ${l?'stroke-dasharray="3 6"':''}/>`+n.map((t,i)=>`<text x="${LX-Math.sqrt(LR**2-Math.max(0,Math.abs(LY-Y)-(n.length>1?17:0))**2)-9}" y="${Y+5+(i-(n.length-1)/2)*15}" font-size="13.5" font-weight="700" fill="${INK}" text-anchor="end">${t}</text>`).join('')}).join('')+
+    `<path d="M${LX-x} ${y}H${px-12}" stroke="${DEEP}" stroke-width="6" stroke-linecap="round"/><path d="M${LX-x} ${y}H${LX+x}" stroke="#fff" stroke-width="2"/>`+
+    `<circle cx="${LX}" cy="${LY}" r="47" fill="${CORE}"/>${words(LX,LY+9,degs(v),v%1?22:27)}`+
+    (mine==null?'':dotAt([latX(mine),LY-LR*Math.sin(mine*RAD)],'#fff'))+dotAt([LX+x,y],'#ffc72e')+dart(px,y,0)}
+
+// Round 4: the plane goes round the edge, and the bottom is the far side, 20,000 km away
 const MAXKM=20000, CX=180, CY=172, RE=104, RP=129;
 const rim=(t,r)=>[CX+r*Math.sin(t),CY-r*Math.cos(t)];
 const rimArc=(a,b,r)=>{const p=rim(a,r),q=rim(b,r);return`M${p}A${r} ${r} 0 ${b-a>Math.PI?1:0} 1 ${q}`};
-function drawRim(km,mine){const t=km/MAXKM*Math.PI,[px,py]=rim(t,RP),e=rim(t,RE);
-  const label=(n,x,y,bg,fg)=>{const f=Math.min(17,320/n.length),w=n.length*f*.565+22,bx=Math.max(2,Math.min(358-w,x(w)));return`<rect x="${bx}" y="${y}" width="${w}" height="30" rx="9" fill="${bg}"/><text x="${bx+w/2}" y="${y+21}" font-size="${f}" fill="${fg}">${n}</text>`};
-  const u=t+.5,[lx,ly]=rim(u,RP);
-  $('path').innerHTML=`<circle cx="${CX}" cy="${CY}" r="${RP}" fill="none" stroke="${INK}" stroke-opacity=".25" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
-    <circle cx="${CX}" cy="${CY}" r="${RE}" fill="#1b5068"/>
-    ${t>.001?`<path d="M${CX} ${CY}L${rim(0,RE)}${rimArc(0,t,RE).replace(/^M[^A]*/,'')}Z" fill="#d8173a"/>`:''}
-    <g fill="none" stroke="#fff" stroke-opacity=".17" stroke-width="1.5">${[26,62,90].map(r=>`<ellipse cx="${CX}" cy="${CY}" rx="${r}" ry="${RE}"/>`).join('')}${[-62,-32,0,32,62].map(y=>{const x=Math.sqrt(RE*RE-y*y);return`<path d="M${CX-x} ${CY+y}H${CX+x}"/>`}).join('')}</g>
-    <circle cx="${CX}" cy="${CY}" r="66" fill="#12384a"/><text x="${CX}" y="${CY+8}" font-size="32" fill="#fff">${gb(km)}</text><text x="${CX}" y="${CY+32}" font-size="17" fill="#c9d9e0">km</text>
-    ${t>.001?`<path d="${rimArc(0,t,RP)}" fill="none" stroke="#d8173a" stroke-width="6" stroke-linecap="round"/>`:''}
-    <g stroke="${INK}" stroke-width="3"><circle cx="${CX}" cy="${CY-RE}" r="8" fill="#fff"/>${mine==null?'':(m=>`<circle cx="${m[0]}" cy="${m[1]}" r="8" fill="#fff"/>`)(rim(mine/MAXKM*Math.PI,RP))}<circle cx="${e[0]}" cy="${e[1]}" r="8" fill="#ffc72e"/></g>
-    ${label(T.far.city,w=>CX-18-w,6,'#fff',INK)}${label(T.home.city,w=>u<1?Math.max(CX+22,lx-8):lx+Math.sin(u)*30-w/2+(u<2.8?w*.18:0),Math.max(4,Math.min(310,ly-Math.cos(u)*40-15)),INK,'#fff')}
-    <g transform="translate(${px} ${py}) rotate(${t/RAD}) scale(1.15)"><path d="M26 0L-18 -17L-9 0Z" fill="#fff"/><path d="M26 0L-18 17L-9 0Z" fill="#cfdbe0"/><path d="M26 0L-18 -17L-9 0L-18 17Z" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/></g>`}
+function rimSvg(km,mine,from,to){const t=km/MAXKM*Math.PI,p=rim(t,RP),u=t+.5,[lx,ly]=rim(u,RP);
+  return track(CX,CY,RP)+`<circle cx="${CX}" cy="${CY}" r="${RE}" fill="${EARTH}"/>`+
+    (t>.001?`<path d="M${CX} ${CY}L${rim(0,RE)}${rimArc(0,t,RE).replace(/^M[^A]*/,'')}Z" fill="${DEEP}"/>`:'')+grid(CX,CY,RE)+
+    `<circle cx="${CX}" cy="${CY}" r="66" fill="${CORE}"/>${words(CX,CY+8,gb(km),32)}${words(CX,CY+32,'km',17,'#c9d9e0')}`+
+    (t>.001?`<path d="${rimArc(0,t,RP)}" fill="none" stroke="${DEEP}" stroke-width="6" stroke-linecap="round"/>`:'')+
+    dotAt([CX,CY-RE],'#fff')+(mine==null?'':dotAt(rim(mine/MAXKM*Math.PI,RP),'#fff'))+dotAt(rim(t,RE),'#ffc72e')+
+    plate(from,w=>CX-18-w,6,'#fff',INK)+plate(to,w=>u<1?Math.max(CX+22,lx-8):lx+Math.sin(u)*30-w/2+(u<2.8?w*.18:0),Math.max(4,Math.min(310,ly-Math.cos(u)*40-15)),INK,'#fff')+
+    dart(p[0],p[1],t/RAD)}
+const drawRim=(km,mine)=>$('path').innerHTML=rimSvg(km,mine,T.far.city,T.home.city);
 let locked=false;
 const setKm=()=>{const k=+$('km').value;$('km').setAttribute('aria-valuetext',gb(k)+' km');drawRim(k)};
 {let on=false;const p=$('path'),go=e=>{const b=p.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*360-CX,y=(e.clientY-b.top)/b.height*340-CY;
@@ -690,7 +713,7 @@ $('f').onsubmit=e=>{e.preventDefault();const v=norm($('guess').value);if(!v)retu
 
 // ---------- how each round works ----------
 const ROUNDS=[
-  {n:'Find the line',p:50,i:'<circle cx="12" cy="12" r="9"/><path d="M4 8.5h16"/>',t:"Drag the line to where you think the country is. Closer to its middle scores more.",
+  {n:'Find the line',p:50,i:'<circle cx="12" cy="12" r="9"/><path d="M4 8.5h16"/>',t:'Move the line to the latitude you think the country is on. Closer to its middle scores more.',
     d:["You lose 3 points for each degree you're off.",'Touching the country always gets at least 25.','Round two uses the line through its middle, wherever you guessed.']},
   {n:'Go round',p:125,i:'<ellipse cx="12" cy="12" rx="9.5" ry="4"/><circle cx="6" cy="15" r="1.6" fill="#fff"/><circle cx="19" cy="9.6" r="1.6" fill="#fff"/>',t:'Name another country on the line. Farther and smaller scores more. You get three tries.',
     d:['Distance and size count equally, up to 100 points.','The best answer on the line gets 25 extra.','You get three tries. Each miss shows how far you were from the line, and takes 20% off. It shows as ❌ when you share.',"There are two hints: how many countries are on each continent, then the top 3's initials. Each costs 25% and shows as 💡 when you share.",'If your last try is within about 220 km of the line, it gets half points.',"If you miss all three, you carry on with the best answer's country."]},
@@ -701,17 +724,60 @@ const ROUNDS=[
   {n:'Name them all',p:100,i:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6"/>',t:'Name any lit country, in any order. Skip moves the globe to the next one.',
     d:[`You start with ${SECS} seconds, and get ${EXTRA} more for each one you name.`,'Your round two answer is filled in if it was right.','Your score is the share of countries you get.']}];
 const icon=R=>`<svg viewBox="0 0 24 24" aria-hidden="true">${R.i}</svg>`, TURN={lat:0,ask:1,duel:2,home:3,ready:4};
-$('hl5').innerHTML=ROUNDS.map(R=>`<li>${icon(R)}<span>${R.n}</span><small>${R.p}</small></li>`).join('');
 $('rl5').innerHTML=ROUNDS.map(R=>`<details name="r"><summary>${icon(R)}<span>${R.n}</span><small>${R.p} points</small></summary><ul>${R.d.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('');
 // each tip opens by itself until it has been read once, then waits behind the ? button
 let read=new Set();try{read=new Set(JSON.parse(localStorage.getItem('roundtrip-tips'))||[])}catch{}
 const learnt=i=>{if(i==null||read.has(i))return;read.add(i);try{localStorage.setItem('roundtrip-tips',JSON.stringify([...read]))}catch{}};
-const tipOpen=on=>{$('tipbox').hidden=!on;$('bTip').setAttribute('aria-expanded',on)};
+const tipOpen=on=>{$('tipbox').hidden=!on};
 let turn=null;
 function tips(v){const i=TURN[v]??null;if(turn!=null&&i!==turn)learnt(turn);turn=i;$('now').hidden=i==null;
   if(i==null)return tipOpen(false);$('rname').textContent=`Round ${i+1}: ${ROUNDS[i].n}`;$('tiptext').textContent=ROUNDS[i].t;tipOpen(!read.has(i))}
 $('tipok').onclick=()=>{learnt(turn);tipOpen(false)};
-$('bTip').onclick=()=>{const on=$('tipbox').hidden;if(!on)learnt(turn);tipOpen(on)};
+$('bTip').onclick=()=>{learnt(turn);tipOpen(false);openDemo(turn,false)};
+
+// ---------- demos: a few seconds of each round, drawn with the game's own pieces ----------
+const ease=(t,a,b)=>{const k=Math.max(0,Math.min(1,(t-a)/(b-a)));return k<.5?4*k**3:1-((-2*k+2)**3)/2}, mix=(a,b,k)=>a+(b-a)*k;
+const pop=(t,at,x,y,text)=>{if(t<at)return'';const k=Math.min(1,(t-at)/.05),z=k<1?.4+.75*k:1;return`<g transform="translate(${x} ${y}) scale(${z})"><rect x="-44" y="-22" width="88" height="44" rx="12" fill="#ffc72e" stroke="${INK}" stroke-width="3"/>${words(0,9,text,25,INK)}</g>`};
+const finger=(x,y,down)=>`<circle cx="${x}" cy="${y}" r="${down?15:20}" fill="#fff" fill-opacity="${down?.95:.6}" stroke="${INK}" stroke-width="3"/>`;
+const fit=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${inner}</svg>`;
+let demoMap=null;
+const DEMOS=[
+  t=>{const v=Math.round(mix(0,43,ease(t,.1,.5))),q=ease(t,.66,.78),y=LY-LR*Math.sin(v*RAD);
+    return fit(360,300,latSvg(q>0?Math.round(mix(43,40.3,q)*10)/10:v,q>0?43:null)+(t>.05&&t<.6?finger(latX(v)+8,y+18,t>.09&&t<.54):'')+pop(t,.8,306,262,'+41'))},
+  t=>{const A=by.Spain,B=by.Japan,to=B.at,k=ease(t,.2,.72),lat0=A.c[1],lon=mix(A.at,to,k),pr=d3.geoOrthographic().translate([180,150]).scale(136).clipAngle(90).precision(.8).rotate([-lon,-lat0*.55]),path=d3.geoPath(pr);
+    const line=(a,b)=>path({type:'LineString',coordinates:Array.from({length:61},(_,i)=>[a+(b-a)*i/60,lat0])})||'',see=p=>d3.geoDistance(p,[lon,lat0*.55])<1.4,X=pr([lon,lat0]),pa=pr([A.at,lat0]),pb=pr([to,lat0]);
+    return fit(360,300,`<circle cx="180" cy="150" r="136" fill="${CORE}"/><path d="${path(A.shape)||''}" fill="#fff"/>${t>.7?`<path d="${path(B.shape)||''}" fill="var(--zone)"/>`:''}<path d="${line(-180,180)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>${k>0?`<path d="${line(A.at,lon)}" fill="none" stroke="#ff3355" stroke-width="6" stroke-linecap="round"/>`:''}`+
+      (see([A.at,lat0])?plate('Spain',w=>pa[0]-w/2,pa[1]-44,'#fff',INK):'')+(k>0&&k<1?dart(X[0],X[1],0,1):'')+(k===1?dotAt(X,'#ff3355')+plate('Japan',w=>X[0]-w/2,X[1]-46,'#ff3355',INK):'')+(t>.76?plate('Far: more points',w=>14,214,'#fff',INK):'')+(t>.84?plate('Small: more points',w=>346-w,252,'#fff',INK):''))},
+  t=>{const two=[by.Spain,by.Japan],half=t<.5?0:1,u=(t*2)%1,Q=QS.find(q=>q.s===['More people','Higher highest point'][half]),w=winner(Q,...two),done=u>.5,xs=[92,268];
+    const card=(c,i)=>{const on=done&&i===w;return`<rect x="${xs[i]-82}" y="50" width="164" height="160" rx="18" fill="${on?INK:'#fff'}"/><svg x="${xs[i]-60}" y="58" width="120" height="86" viewBox="0 0 140 100" fill="${on?'var(--zone)':INK}">${demoOutline(c)}</svg>${words(xs[i],171,c.name,20,on?'#fff':INK)}${done?words(xs[i],196,Q.t(c),17,on?'#fff':INK):''}`};
+    const same=done&&w===2,to=w===2?[290,262]:[xs[w]+34,186],m=ease(u,.12,.42);
+    return fit(360,300,words(180,32,Q.q,Q.q.length>26?18.5:23,INK)+two.map(card).join('')+`<rect x="10" y="220" width="340" height="50" rx="16" fill="${same?INK:'#fff'}"/>${words(180,252,'About the same',19,same?'#fff':INK)}`+
+      (u>.12&&u<.7?finger(mix(180,to[0],m),mix(292,to[1],m),u>.44&&u<.62):'')+(done&&u>.68?pop(u,.68,180,130,half?'+40':'+20'):''))},
+  t=>{const k=ease(t,.1,.55),km=Math.round(mix(3000,11400,k)/50)*50,q=ease(t,.68,.8),truth=10770,a=km/MAXKM*Math.PI,f=rim(a,RP);
+    return fit(360,340,rimSvg(q>0?Math.round(mix(11400,truth,q)/10)*10:km,q>0?11400:null,'Tokyo','Madrid')+(t>.05&&t<.62?finger(f[0]+10,f[1]+12,t>.09&&t<.57):'')+pop(t,.82,58,304,'+89'))},
+  t=>{const names=['Italy','Greece','Turkey'];
+    if(!demoMap){const pr=d3.geoOrthographic().translate([180,176]).scale(520).rotate([-20,-39]).clipExtent([[8,70],[352,292]]).precision(.8),path=d3.geoPath(pr);
+      demoMap={land:C.filter(c=>d3.geoDistance(c.c,[20,39])<.5).map(c=>[c.name,path(c.shape)||'']),at:names.map(n=>pr(by[n].c)),line:path({type:'LineString',coordinates:Array.from({length:41},(_,i)=>[-10+i*1.5,40.3])})}}
+    const lit=['Italy','Greece','Turkey','Spain','Portugal','Albania','North Macedonia'],step=Math.min(2,Math.floor(t/.29)),u=t/.29-step,word=names[step],got=names.filter((_,i)=>t>.29*i+.23),typed=u<.75?word.slice(0,Math.max(0,Math.floor((u-.12)/.55*word.length)+1)*(u>.12?1:0)):'',secs=Math.max(0,Math.ceil(30-t*9+got.length*EXTRA));
+    return fit(360,300,`<rect x="8" y="70" width="344" height="222" rx="18" fill="${CORE}"/><g stroke="${CORE}" stroke-width="1">${demoMap.land.map(([n,d])=>`<path d="${d}" fill="${got.includes(n)?'#fff':lit.includes(n)?'var(--zone)':'#3f7185'}"/>`).join('')}</g><path d="${demoMap.line}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>`+
+      names.map((n,i)=>got.includes(n)?plate(n,w=>demoMap.at[i][0]-w/2,demoMap.at[i][1]-15,INK,'#fff'):'').join('')+
+      `${words(38,42,secs,32,INK)}<rect x="76" y="10" width="276" height="48" rx="12" fill="#fff"/><text x="92" y="41" font-size="19" font-weight="700" fill="${INK}">${typed}${(t*14|0)%2?'|':''}</text>`+(got.length&&t-(.29*(got.length-1)+.23)<.09?`<rect x="294" y="17" width="50" height="34" rx="9" fill="${DEEP}"/>${words(319,40,'+'+EXTRA+'s',19)}`:''))}];
+const outlines={}, demoOutline=c=>outlines[c.name]??=outline(c);
+// plays demo i in el, calling end() each time it finishes; returns a function that stops it
+function playDemo(el,i,end){let live=true,t0=null,ms=[5200,5600,6400,5400,7000][i];
+  if(still){el.innerHTML=DEMOS[i](.95);return()=>{}}
+  const f=now=>{if(!live)return;t0??=now;const t=(now-t0)/ms;el.innerHTML=DEMOS[i](Math.min(.9999,Math.max(0,t)));
+    if(t>=1.12){t0=now;if(end?.()===false)return}requestAnimationFrame(f)};requestAnimationFrame(f);return()=>{live=false}}
+// one dialog for both: the intro steps through all five, the ? button shows one
+let stopDemo=()=>{}, at5=0, tour=false, auto=true;
+function step5(i){stopDemo();at5=i;const R=ROUNDS[i];$('dt').textContent=R.n;$('dp').textContent=`${R.p} points`;$('dc').textContent=R.t;
+  $('dd').innerHTML=tour?ROUNDS.map((x,j)=>`<i class="${j===i?'on':''}"></i>`).join(''):'';$('dback').hidden=!tour||!i;$('dskip').hidden=!tour||i===4;$('dgo').textContent=!tour?'Got it':i<4?'Next':'Play';
+  stopDemo=playDemo($('ds5'),i,()=>{if(tour&&auto&&i<4){step5(i+1);return false}})}
+function openDemo(i,all){tour=all;auto=true;if(all&&turn===0){learnt(0);tipOpen(false)}$('dw').hidden=!all;$('demo').showModal();step5(i)}
+$('dgo').onclick=()=>{if(tour&&at5<4){auto=false;return step5(at5+1)}$('demo').close()};
+$('dback').onclick=()=>{auto=false;step5(at5-1)};$('dskip').onclick=()=>$('demo').close();
+$('demo').onclose=()=>{stopDemo();$('ds5').innerHTML=''};
+$('bWatch').onclick=()=>{$('help').close();openDemo(0,true)};
 
 // ---------- dialogs ----------
 $('bHelp').onclick=()=>$('help').showModal();
@@ -729,7 +795,7 @@ async function start(){try{
   }catch{$('q').textContent="The map didn't load. Reload to try again.";return}
   new ResizeObserver(size).observe(cv);document.fonts?.ready.then(draw);
   daily();
-  try{if(!localStorage.getItem(KEY+'-seen')){localStorage.setItem(KEY+'-seen','1');$('hello').showModal()}}catch{}}
+  try{if(!localStorage.getItem('roundtrip-intro')){localStorage.setItem('roundtrip-intro','1');openDemo(0,true)}}catch{}}
 start();
 }</script>
 </body></html>
