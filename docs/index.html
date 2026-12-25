@@ -274,7 +274,9 @@ const dark=()=>root.dataset.theme?root.dataset.theme==='dark':night.matches;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v7', BONUS=25, FLOOR=1000, SECS=30, EXTRA=3, CUT=25, TRIES=3, MISS=20, LINK='https://peterw570.github.io/round-trip/';
 let C=[], by={}, land;  // countries, lookup by name, all land
-let deck=[], day=0;
+// From day 1 territories count as answers and Western Sahara is whole. Day 0 keeps the list it was played with.
+const SWAP=1, fileFor=d=>d<SWAP?'countries.json':'places.json';
+let deck=[], day=0, file='';
 let S={};                         // today's answers: l latitude, a round 2 country, w earlier misses in round 2, q round 3 picks (0 today's country, 1 the round 2 country, 2 about the same), h km, ha hints used in round 2, t clock started, f names found, x finished
 let T=null;                       // everything worked out from S
 let view='';
@@ -289,8 +291,9 @@ const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t
 const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const today=()=>{const d=new Date();return Math.max(0,Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5-LAUNCH)};
 // Every country comes up once before any repeats. The last 60 of one deck can't open the next.
-function pick(n){const play=C.filter(c=>c.km2>1000&&c.hits.length>5);
-  const thin=C.filter(c=>c.km2>1000&&c.hits.length>0&&c.hits.length<=5);
+// Territories never open a day, and don't count here, so adding them left the order alone.
+function pick(n){const peers=c=>c.hits.filter(h=>!by[h[0]].terr).length, big=C.filter(c=>c.km2>1000&&!c.terr);
+  const play=big.filter(c=>peers(c)>5), thin=big.filter(c=>peers(c)>0&&peers(c)<=5);
   while(deck.length<=n){const r=rng(8419*(deck.length+1)),d=shuffle(play,r),late=new Set(deck.slice(-60));
     for(const c of thin)d.splice(1+Math.floor(r()*d.length),0,c); // lines with few countries, spread through the deck
     deck.push(...d.filter(c=>!late.has(c)),...d.filter(c=>late.has(c)))}
@@ -696,7 +699,8 @@ setInterval(tick,2e4);
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('card').textContent);$('copy').textContent='Copied'}
   catch{getSelection().selectAllChildren($('card'));$('copy').textContent='Selected, now copy it'}};
 $('again').onclick=()=>daily();
-function daily(){day=today();const s=saved[day];S=s&&typeof s==='object'?s:{};route()}
+async function daily(){const d=today();if(file!==fileFor(d))try{await use(fileFor(d))}catch{return $('sub').textContent="The map didn't load. Reload to try again."}
+  day=d;const s=saved[day];S=s&&typeof s==='object'?s:{};route()}
 
 // ---------- typing a country ----------
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/-/g,' ').replace(/&/g,' and ').replace(/[^a-z ]/g,'').replace(/\bsaint\b/g,'st').replace(/\s+/g,' ').trim().replace(/^the /,'');
@@ -726,7 +730,7 @@ const ROUNDS=[
   {n:'Find the line',p:50,i:'<circle cx="12" cy="12" r="9"/><path d="M4 8.5h16"/>',t:'Move the line to the latitude you think the country is on. Closer to its middle scores more.',
     d:["You lose 3 points for each degree you're off.",'Touching the country always gets at least 25.','Round two uses the line through its middle, wherever you guessed.']},
   {n:'Go round',p:125,i:'<ellipse cx="12" cy="12" rx="9.5" ry="4"/><circle cx="6" cy="15" r="1.6" fill="var(--onsolid)"/><circle cx="19" cy="9.6" r="1.6" fill="var(--onsolid)"/>',t:'Name another country on the line. Farther and smaller scores more. You get three tries.',
-    d:['Distance and size count equally, up to 100 points.','The best answer on the line gets 25 extra.','You get three tries. Each miss shows how far you were from the line, and takes 20% off. It shows as ❌ when you share.',"There are two hints: how many countries are on each continent, then the top 3's initials. Each costs 25% and shows as 💡 when you share.",'If your last try is within about 220 km of the line, it gets half points.',"If you miss all three, you carry on with the best answer's country."]},
+    d:['Distance and size count equally, up to 100 points.','The best answer on the line gets 25 extra.','You get three tries. Each miss shows how far you were from the line, and takes 20% off. It shows as ❌ when you share.',...(today()>=SWAP?['Territories count too, such as Greenland and Puerto Rico.']:[]),"There are two hints: how many countries are on each continent, then the top 3's initials. Each costs 25% and shows as 💡 when you share.",'If your last try is within about 220 km of the line, it gets half points.',"If you miss all three, you carry on with the best answer's country."]},
   {n:'Head to head',p:125,i:'<path d="M9 5H3v14h6M15 5h6v14h-6M12 3v18"/>',t:'Tap the winner, or "About the same". Get all five right for a bonus.',
     d:['20 points each, plus 25 for all five.','"About the same" means within 5%, or within 1 degree for latitude and temperature.']},
   {n:'Fly home',p:100,i:'<path d="M21 12 4 4l4 8-4 8zM8 12h13"/>',t:'Guess the distance between the two capitals. Within 100 km gets full marks.',
@@ -811,20 +815,24 @@ $('bWatch').onclick=()=>{$('help').close();openDemo(0,true)};
 
 // ---------- dialogs ----------
 $('bHelp').onclick=()=>$('help').showModal();
-$('bStats').onclick=()=>{const done=Object.keys(saved).map(Number).filter(d=>saved[d]?.x).sort((a,b)=>a-b),pts=done.map(d=>sum(work(saved[d],pick(d)).p));
+$('bStats').onclick=()=>{const done=Object.keys(saved).map(Number).filter(d=>saved[d]?.x).sort((a,b)=>a-b),pts=done.map(d=>saved[d].pt??sum(work(saved[d],pick(d)).p));
   let s=0,d=today();if(!done.includes(d))d--;while(done.includes(d)){s++;d--}
   const n=[[done.length,'Played'],[s,'Streak'],[pts.length?Math.round(sum(pts)/pts.length):0,'Average'],[pts.length?Math.max(...pts):0,'Best']];
   $('nums').innerHTML=n.map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('');$('stats').showModal()};
 
 // ---------- start ----------
+async function use(f){const all=await(await fetch(f)).json();
+  for(const c of all)c.shape={type:'MultiPolygon',coordinates:c.geo};
+  C=all.filter(c=>c.name);by={};deck=[];land={type:'GeometryCollection',geometries:all.map(c=>c.shape)};
+  for(const c of C){by[c.name]=c;c.key=norm(c.name);c.al=(c.alias||'').split('|').map(norm).filter(Boolean)}file=f}
 async function start(){try{
-    const all=await(await fetch('countries.json')).json();
-    for(const c of all)c.shape={type:'MultiPolygon',coordinates:c.geo};
-    C=all.filter(c=>c.name);land={type:'GeometryCollection',geometries:all.map(c=>c.shape)};
-    for(const c of C){by[c.name]=c;c.key=norm(c.name);c.al=(c.alias||'').split('|').map(norm).filter(Boolean)}
+    // scores are worked out from the list of countries, so fix any from the old list before moving to the new one
+    const old=Object.keys(saved).filter(d=>d<SWAP&&saved[d]?.x&&saved[d].pt==null);
+    if(old.length&&today()>=SWAP){await use(fileFor(0));for(const d of old){day=+d;saved[d].pt=sum(work(saved[d],pick(+d)).p)}try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}}
+    await use(fileFor(today()));
   }catch{$('q').textContent="The map didn't load. Reload to try again.";return}
   new ResizeObserver(size).observe(cv);document.fonts?.ready.then(draw);
-  daily();
+  await daily();
   try{if(!localStorage.getItem('roundtrip-intro')){localStorage.setItem('roundtrip-intro','1');openDemo(0,true)}}catch{}}
 start();
 }</script>

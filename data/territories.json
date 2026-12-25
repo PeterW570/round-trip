@@ -1,0 +1,204 @@
+{
+"N. Mariana Is.": {
+"name": "Northern Mariana Islands",
+"cont": "Oceania",
+"alias": "northern marianas|marianas",
+"the": 1
+},
+"U.S. Virgin Is.": {
+"name": "US Virgin Islands",
+"cont": "North America",
+"alias": "virgin islands|united states virgin islands|usvi",
+"the": 1
+},
+"Guam": {
+"name": "Guam",
+"cont": "Oceania"
+},
+"American Samoa": {
+"name": "American Samoa",
+"cont": "Oceania"
+},
+"Puerto Rico": {
+"name": "Puerto Rico",
+"cont": "North America"
+},
+"S. Geo. and the Is.": {
+"name": "South Georgia and the South Sandwich Islands",
+"cont": "South America",
+"alias": "south georgia|south sandwich islands"
+},
+"Br. Indian Ocean Ter.": {
+"name": "British Indian Ocean Territory",
+"cont": "Asia",
+"alias": "chagos|chagos islands|chagos archipelago|diego garcia|biot",
+"the": 1
+},
+"Saint Helena": {
+"name": "St Helena",
+"cont": "Africa"
+},
+"Pitcairn Is.": {
+"name": "Pitcairn Islands",
+"cont": "Oceania",
+"alias": "pitcairn",
+"the": 1
+},
+"Anguilla": {
+"name": "Anguilla",
+"cont": "North America"
+},
+"Falkland Is.": {
+"name": "Falkland Islands",
+"cont": "South America",
+"alias": "falklands|malvinas|islas malvinas",
+"the": 1
+},
+"Cayman Is.": {
+"name": "Cayman Islands",
+"cont": "North America",
+"alias": "caymans",
+"the": 1
+},
+"Bermuda": {
+"name": "Bermuda",
+"cont": "North America"
+},
+"British Virgin Is.": {
+"name": "British Virgin Islands",
+"cont": "North America",
+"alias": "virgin islands|bvi",
+"the": 1
+},
+"Turks and Caicos Is.": {
+"name": "Turks and Caicos Islands",
+"cont": "North America",
+"alias": "turks and caicos",
+"the": 1
+},
+"Montserrat": {
+"name": "Montserrat",
+"cont": "North America"
+},
+"Jersey": {
+"name": "Jersey",
+"cont": "Europe"
+},
+"Guernsey": {
+"name": "Guernsey",
+"cont": "Europe"
+},
+"Isle of Man": {
+"name": "Isle of Man",
+"cont": "Europe",
+"the": 1
+},
+"Niue": {
+"name": "Niue",
+"cont": "Oceania"
+},
+"Cook Is.": {
+"name": "Cook Islands",
+"cont": "Oceania",
+"alias": "cooks",
+"the": 1
+},
+"Aruba": {
+"name": "Aruba",
+"cont": "North America"
+},
+"Curaçao": {
+"name": "Curaçao",
+"cont": "North America"
+},
+"Sint Maarten": {
+"name": "Sint Maarten",
+"cont": "North America"
+},
+"W. Sahara": {
+"name": "Western Sahara",
+"cont": "Africa",
+"alias": "sahrawi|sahrawi arab democratic republic"
+},
+"St. Pierre and Miquelon": {
+"name": "St Pierre and Miquelon",
+"cont": "North America",
+"alias": "st pierre"
+},
+"Wallis and Futuna Is.": {
+"name": "Wallis and Futuna",
+"cont": "Oceania"
+},
+"St-Martin": {
+"name": "St Martin",
+"cont": "North America"
+},
+"St-Barthélemy": {
+"name": "St Barthélemy",
+"cont": "North America",
+"alias": "st barts|st barths"
+},
+"Fr. Polynesia": {
+"name": "French Polynesia",
+"cont": "Oceania",
+"alias": "tahiti"
+},
+"New Caledonia": {
+"name": "New Caledonia",
+"cont": "Oceania"
+},
+"Fr. S. Antarctic Lands": {
+"name": "French Southern and Antarctic Lands",
+"cont": "Africa",
+"alias": "kerguelen|french southern territories|crozet",
+"the": 1
+},
+"Åland": {
+"name": "Åland",
+"cont": "Europe",
+"alias": "aland islands"
+},
+"Greenland": {
+"name": "Greenland",
+"cont": "North America"
+},
+"Faeroe Is.": {
+"name": "Faroe Islands",
+"cont": "Europe",
+"alias": "faroes|faeroe islands|faroe",
+"the": 1
+},
+"Macao": {
+"name": "Macau",
+"cont": "Asia",
+"alias": "macao"
+},
+"Hong Kong": {
+"name": "Hong Kong",
+"cont": "Asia"
+},
+"Christmas Island": {
+"name": "Christmas Island",
+"cont": "Asia"
+},
+"Cocos Islands": {
+"name": "Cocos (Keeling) Islands",
+"cont": "Asia",
+"alias": "cocos islands|keeling islands|cocos",
+"the": 1
+},
+"Heard I. and McDonald Is.": {
+"name": "Heard and McDonald Islands",
+"cont": "Oceania",
+"alias": "heard island"
+},
+"Norfolk Island": {
+"name": "Norfolk Island",
+"cont": "Oceania"
+},
+"Ashmore and Cartier Is.": {
+"name": "Ashmore and Cartier Islands",
+"cont": "Oceania",
+"the": 1
+}
+}
