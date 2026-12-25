@@ -12,17 +12,21 @@ Scores and streaks are kept in the player's browser.
 
 ## Run it
 
-There is no build step for the game itself. Serve the folder and open it:
+There is no build step for the game itself. Serve the `public` folder and open it:
 
 ```sh
-python3 -m http.server
+python3 -m http.server -d public
 ```
 
-- `index.html` is the whole game: styles, markup and script.
-- `countries.json` holds the outlines, latitude lines and facts for each country.
+- `public/index.html` is the whole game: styles, markup and script.
+- `public/countries.json` holds the outlines, latitude lines and facts for each country.
 - `data/` builds `countries.json`. Run `npm install && npm run build` there after changing `capitals.json` or `facts.json`.
 
-In `index.html`, changing the number in `rng(…)` inside `pick()` reshuffles the order of countries. Changing `KEY` clears everyone's saved games.
+In `public/index.html`, changing the number in `rng(…)` inside `pick()` reshuffles the order of countries. Changing `KEY` clears everyone's saved games.
+
+## Deploy it
+
+`wrangler.jsonc` tells Cloudflare Workers to serve `public` as a static site. Connect the repo in the Cloudflare dashboard with no build command and `npx wrangler deploy` as the deploy command, and each push to `main` goes live.
 
 ## Data sources
 

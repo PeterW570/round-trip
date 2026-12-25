@@ -1,4 +1,4 @@
-// Builds ../countries.json: outlines, latitude lines, capitals, continents and facts for each country.
+// Builds ../public/countries.json: outlines, latitude lines, capitals, continents and facts for each country.
 // Run with: npm install && npm run build
 import fs from'fs';import*as T from'topojson-client';import*as S from'topojson-simplify';import*as G from'd3-geo';
 const raw=JSON.parse(fs.readFileSync('node_modules/world-atlas/countries-50m.json'));
@@ -44,5 +44,5 @@ for(const[n,city,x,y]of JSON.parse(fs.readFileSync('capitals.json'))){const r=ro
 for(const r of rows){if(!facts[r.name])throw Error('no facts: '+r.name);const ps=full[r.name],big=ps.reduce((a,b)=>area(b)>area(a)?b:a);r.facts={...facts[r.name],ns:span(ps),nsMain:span([big])}}}
 for(const r of rows){if(!r.cap)throw Error('no capital: '+r.name)}
 rows.push({name:'',geo:oth.flatMap(o=>geo(o[1]))});
-fs.writeFileSync('../countries.json','[\n'+rows.map(r=>JSON.stringify(r)).join(',\n')+'\n]\n');
-console.log(fs.statSync('../countries.json').size/1e3,'KB');
+fs.writeFileSync('../public/countries.json','[\n'+rows.map(r=>JSON.stringify(r)).join(',\n')+'\n]\n');
+console.log(fs.statSync('../public/countries.json').size/1e3,'KB');
