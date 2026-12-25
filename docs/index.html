@@ -386,9 +386,10 @@ function size(){const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;c
 const arc=(L,a,b)=>{const n=Math.max(2,Math.ceil(Math.abs(b-a)/2)),p=[];for(let i=0;i<=n;i++)p.push(at(L,a+(b-a)*i/n));return{type:'LineString',coordinates:p}};
 const lat=v=>({ax:'lat',v});
 const front=p=>d3.geoDistance(p,proj.invert([W/2,H/2]))<1.45;
-function tag(p,text,bg,fg,dot=true){if(!front(p))return;const[x,y]=proj(p);
+function tag(p,text,bg,fg,dot=true,below=false){if(!front(p))return;const[x,y]=proj(p);
   if(dot){cx.fillStyle=bg;cx.beginPath();cx.arc(x,y,5,0,7);cx.fill();cx.strokeStyle=INK;cx.lineWidth=2;cx.stroke()}
-  cx.font='700 15px Gabarito,sans-serif';const w=cx.measureText(text).width+16,l=Math.max(2,Math.min(W-w-2,x-w/2)),t=y<42?y+12:y-39;
+  box(x,below||y<42?y+12:y-39,text,bg,fg)}
+function box(x,t,text,bg,fg){cx.font='700 15px Gabarito,sans-serif';const w=cx.measureText(text).width+16,l=Math.max(2,Math.min(W-w-2,x-w/2));
   cx.fillStyle=bg;cx.beginPath();cx.roundRect(l,t,w,27,8);cx.fill();cx.fillStyle=fg;cx.textBaseline='middle';cx.textAlign='left';cx.fillText(text,l+8,t+14)}
 function planePath(c){c.beginPath();c.moveTo(24,0);c.lineTo(-16,-15);c.lineTo(-8,0);c.lineTo(-16,15);c.closePath()}
 function plane(L,p,s,k){const a=proj(at(L,p)),b=proj(at(L,p+s*.6));cx.save();cx.translate(a[0],a[1]);cx.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));cx.scale(k,k);
@@ -414,8 +415,10 @@ function draw(){if(!proj||W<20||H<20)return;cx.clearRect(0,0,W,H);proj.scale((Ma
   dotFor(cur,view==='play'?RED:'#fff');
   if(G.land>.5)for(const J of lit)for(const h of J.hits)dotFor(by[h[0]],found.has(h[0])?'#fff':G.z);
   if(flight){dotFor(T.home,'#fff');line(arc(flight.L,0,flight.d),RED,6);if(flight.d<T.deg)plane(flight.L,flight.d,1,1)}
-  if(r1){ // round 1 result: their line against the country's middle
-    line(arc(lat(S.l),-180,180),RED,5)}
+  if(r1&&r1.w){line(arc(lat(r1.v),G.lon-90,G.lon-90+180*r1.w),RED,5);
+    // a bracket from the middle to the guess, with the gap in degrees
+    const off=Math.round(Math.abs(r1.v-cur.c[1]));if(r1.w===1){const e=proj.invert([W*.2,proj([G.lon,cur.c[1]])[1]]),o=e&&isFinite(e[0])?e[0]:G.lon-40,p=proj([o,cur.c[1]]),q=proj([o,r1.v]),up=q[1]<=p[1],tall=Math.abs(p[1]-q[1])>44;
+      if(off)line({type:'LineString',coordinates:[[o,cur.c[1]],[o,r1.v]]},RED,4);box(q[0]+(tall?46:0),tall?(p[1]+q[1])/2-13:up?q[1]-36:q[1]+10,off?`${off}° off`:'Spot on',RED,INK)}}
   if(shown&&G.trail){const s=Math.sign(shown.m.d)||1,e=L.at+shown.m.d*G.trail;line(arc(L,L.at,e),RED,6);if(G.trail<1)plane(L,e,s,1);
     if(G.lap){const o=L.at+shown.m.d,h=o+360*s*G.lap;line(arc(L,o,h),'#fff',6);if(G.lap<1)plane(L,h,s,1.35)}}
   if(both){for(const c of[T.home,T.far]){fill(c.shape,'#fff');dotFor(c,'#fff')}for(const c of[T.home,T.far])tag(c.cap,c.city,RED,INK);return}
@@ -423,7 +426,7 @@ function draw(){if(!proj||W<20||H<20)return;cx.clearRect(0,0,W,H);proj.scale((Ma
     for(const c of new Set([T.home,by[S.a],T.far]))tag(c.c,c.name,c===T.home?'#fff':RED,INK)}
   else if(view==='play'){if(focus){const t=goal(focus);tag(at(t.J,t.p),'?','#fff',INK,false)}
     if(peek){const t=goal(peek);tag(at(t.J,t.p),peek.name,'#fff',INK)}}
-  else{if(flight)tag(cur.cap,cur.city,'#fff',INK);else tag(L?at(L,L.at):cur.c,cur.name,'#fff',INK);if(flight&&flight.d>=T.deg)tag(T.home.cap,T.home.city,RED,INK);
+  else{if(flight)tag(cur.cap,cur.city,'#fff',INK);else tag(L?at(L,L.at):cur.c,cur.name,'#fff',INK,true,r1&&S.l>=cur.c[1]);if(flight&&flight.d>=T.deg)tag(T.home.cap,T.home.city,RED,INK);
     if(shown&&G.trail>=1)tag(shown.m.hit?at(L,L.at+shown.m.d):shown.g.c,shown.g.name,RED,INK)}
   if(view==='end'&&peek)tag(peek.c,peek.name,G.z,INK)}
 let busy=false;
@@ -495,15 +498,19 @@ function route(){update();clear();cur=T.home;const n=T.p.length;scrollTo(0,0);
   if(n===3)return askHome();
   if(n===4)return S.t?finish():ready();
   end()}
-function askLat(){L=null;show('lat');latDone=false;$('lock').parentNode.style.opacity='';$('lq').textContent=`What latitude is ${nm(cur)} on?`;$('lhint').textContent='Drag the line up or down';setLat(0)}
-$('lock').onclick=()=>{if(latDone)return;latDone=true;$('lock').parentNode.style.opacity=.35;S.l=guess;save();update();const mine=guess,c=T.home,mid=c.c[1],M=closeOn(c,mine),put=(z,v,w)=>$('latsvg').innerHTML=dive('lz',mine,z,closeUp(M,v,w)),on=()=>view==='lat';$('lhint').textContent='';$('lhint').scrollIntoView({block:'nearest'});
-  // zoom in on the country, draw a line across its middle for full marks, then move it out to the guess
-  anim(900,k=>put(k,mid,0),()=>{if(!on())return;$('lhint').textContent=`${nm(c,1)} is on ${degs(mid)}`;G.z=zone(mid);tint();
-    anim(800,k=>put(1,mid,k),()=>setTimeout(()=>on()&&anim(Math.abs(mine-mid)<.5?0:700+Math.min(900,Math.abs(mine-mid)*30),k=>put(1,mid+(mine-mid)*k,1),()=>setTimeout(()=>on()&&lineSet(),1500)),still?0:600))})};
-function lineSet(){const m=T.m1,c=T.home,mid=degs(c.c[1]);L={...T.L2,hits:[]};cur=c;G.z=zone(c.c[1]);tint();show('res');r1=true;
-  $('split').hidden=$('bonus').hidden=true;$('pts').textContent=m.p;
+function askLat(){L=null;show('lat');latDone=false;$('lq').textContent=`What latitude is ${nm(cur)} on?`;$('lhint').textContent='Drag the line up or down';setLat(0)}
+$('lock').onclick=()=>{if(latDone)return;latDone=true;S.l=guess;save();update();lineSet()};
+// The globe zooms in on the country, a line draws across its middle for full marks, then moves out to the guess
+function lineSet(){const m=T.m1,c=T.home,v=c.c[1],mid=degs(v);L={...T.L2,hits:[]};cur=c;G.z=zone(v);tint();show('res');
+  const ys=nearParts(c).coordinates.flatMap(p=>p[0].map(q=>q[1])).concat(v,S.l),lo=ys.reduce((a,b)=>Math.min(a,b)),hi=ys.reduce((a,b)=>Math.max(a,b)),
+    wide=Math.sqrt(c.km2)/111,to=Math.max(1.15,Math.min(9,.62/Math.sin(Math.min(90,Math.max((hi-lo)/2,wide*.6,1))*RAD))),pill=$('dots').firstElementChild;
+  r1={v,w:0};pill.textContent='';$('pts').textContent=0;
+  $('split').hidden=$('bonus').hidden=true;
   $('why').textContent=(m.off<.5?`Spot on. ${nm(c,1)} is on ${mid}.`:m.own?`${degs(S.l)} touches ${nm(c)}. Its middle is on ${mid}.`:m.off<=1?`Within a degree. ${nm(c,1)} is on ${mid}.`:`${nm(c,1)} is on ${mid}.`)+" That's today's line.";
-  nextIs('Go round');G.lon=c.at-60;G.lat=0;const a=G.lon,b=G.lat,e=eye(T.L2,c.at);anim(1300,k=>{G.lon=a+round(a,e[0])*k;G.lat=b+(e[1]-b)*k})}
+  nextIs('Next round');G.lon=c.at-60;G.lat=0;const a=G.lon,gone=Math.abs(S.l-v);
+  anim(1500,k=>{G.lon=a+round(a,c.c[0])*k;G.lat=(lo+hi)/2*k;G.zoom=to**k;zoomUI()},()=>
+    anim(800,k=>{r1.w=k;$('pts').textContent=Math.round(50*k)},()=>anim(450,()=>{},()=>
+      anim(gone<.5?0:700+Math.min(900,gone*30),k=>{r1.v=v+(S.l-v)*k;$('pts').textContent=markLat(c,r1.v).p},()=>{$('pts').textContent=pill.textContent=m.p}))))}
 const nextIs=t=>{$('more').hidden=$('mnote').hidden=true;$('next').textContent=t;$('next').focus({preventScroll:true});scrollTo(0,0)};
 $('next').onclick=()=>{settle();route()};
 function ask(){L=T.L2;cur=T.home;show('ask');$('q').textContent=`Which country is level with ${nm(cur)}?`;$('tip').textContent=`Today's line: ${degs(L.v)}. The map stays blank until round four`;
@@ -547,7 +554,7 @@ function reveal(g,m){const line=T.L2;L=line;
   $('split').hidden=!m.hit&&!m.near;$('sd').textContent=m.pd;const far=Math.max(...line.hits.map(h=>Math.abs(round(line.at,h[1])))),q=Math.round(100*Math.abs(m.d)/far);
   $('sdk').textContent=q>=100?'As far as it gets':q+'% of the farthest';
   $('ss').textContent=m.ps;$('ssk').textContent=gb(g.km2<1000?g.km2:Number(g.km2.toPrecision(3)))+' km²';
-  nextIs('Head to head');
+  nextIs('Next round');
   anim(1100+Math.abs(m.d)*11,k=>{G.trail=k;look(L,L.at+m.d*k)},()=>m.b&&win(m))}
 // ---------- round 3: head to head ----------
 let qi=0;
@@ -567,7 +574,7 @@ $('dnext').onclick=()=>{if(qi<4){qi++;return drawDuel()}duelDone()};
 const duelRows=()=>T.qs.map((Q,i)=>{const w=winner(Q,T.home,T.far),ok=w===S.q[i];return`<li class="${ok?'':'no'}"><b>${ok?'✓':'✗'}</b><span>${Q.s}</span>${[T.home,T.far].map((c,j)=>`<small class="${w!==1-j?'top':''}">${Q.cap?c.city:c.name}: ${Q.t(c)}</small>`).join('')}</li>`}).join('');
 function duelDone(){update();const m=T.m3;L=T.L2;cur=T.home;show('res');both=true;
   $('split').hidden=$('bonus').hidden=true;$('pts').textContent=m.pre;$('why').textContent=m.n===5?'All five right.':`You got ${m.n} of the 5 right.`;
-  $('truth').hidden=false;$('truth').innerHTML=duelRows();nextIs('Fly home');
+  $('truth').hidden=false;$('truth').innerHTML=duelRows();nextIs('Next round');
   const F={ax:'gc',a:T.home.cap,brg:bearing(T.home.cap,T.far.cap)};
   if(m.b){stamp('Clean sweep','+'+m.b);$('pts').textContent=m.p;if(!still)confetti()}
   anim(900+T.deg*16,k=>{const q=at(F,T.deg*k);G.lon=q[0];G.lat=q[1]*.8})}
@@ -599,12 +606,7 @@ function latSvg(v,mine){const a=v*RAD,y=LY-LR*Math.sin(a),x=LR*Math.cos(a),px=la
     `<circle cx="${LX}" cy="${LY}" r="47" fill="${CORE}"/>${words(LX,LY+9,degs(v),v%1?22:27)}`+
     (mine==null?'':dotAt([latX(mine),LY-LR*Math.sin(mine*RAD)],'#fff'))+dotAt([LX+x,y],'#ffc72e')+grip(px,y)}
 
-// A country close up, with a guess against its middle. Room is left for the points on the side away from the guess.
-function closeOn(c,v){const mid=c.c[1],up=v>=mid,near=nearParts(c),pr=d3.geoMercator().rotate([-c.c[0],0]).scale(1).translate([0,0]),path=d3.geoPath(pr),Y=l=>pr([c.c[0],l])[1];
-  const[[x0,y0],[x1,y1]]=path.bounds(near),hi=Math.min(y0,Y(v),Y(mid)),lo=Math.max(y1,Y(v),Y(mid)),mx=x1>x0?(x0+x1)/2:0,k=Math.min(172/(lo-hi),x1>x0?300/(x1-x0):1300,1300),cy=up?176:124;
-  pr.scale(k).translate([180-mx*k,cy-(hi+lo)/2*k]);
-  // nothing but the country itself, as its neighbours would help with later rounds
-  return{c,up,y:Y,land:'',it:near.coordinates.length?path(near):''}}
+// The explainer's close-up of a country, with a guess against its middle.
 // w is how much of the line has been drawn, from left to right
 function closeUp(M,v,w=1){const c=M.c,mid=c.c[1],y=M.y(v),m=M.y(mid),off=Math.round(Math.abs(v-mid)),x=296,tall=Math.abs(y-m)>=36;
   return`<rect width="360" height="300" fill="var(--sea)"/><path d="${M.land}" fill="#3f7185" stroke="var(--sea)"/>`+(M.it&&c.km2>1500?`<path d="${M.it}" fill="#fff"/>`:`<path d="${M.it}" fill="#fff"/><circle cx="180" cy="${m}" r="6" fill="#fff"/>`)+
@@ -644,7 +646,7 @@ function landed(){const m=T.m4,F={ax:'gc',a:T.far.cap,brg:bearing(T.far.cap,T.ho
   show('res');$('split').hidden=$('bonus').hidden=true;$('pts').textContent=m.p;
   const e=Math.round(m.err/10)*10;
   $('why').textContent=`It's ${gb(Math.round(T.km/10)*10)} km. `+(e?`You were ${gb(e)} km ${S.h>T.km?'over':'under'}.`:'Spot on.');
-  nextIs('Last round');flight={L:F,d:0};G.lon=T.far.cap[0];G.lat=T.far.cap[1]*.8;
+  nextIs('Next round');flight={L:F,d:0};G.lon=T.far.cap[0];G.lat=T.far.cap[1]*.8;
   const eyeAt=p=>{const q=dest(F.a,F.brg,p);return[q[0],q[1]*.8]},a=G.lon,b=G.lat,s=eyeAt(0);
   anim(500,k=>{G.lon=a+round(a,s[0])*k;G.lat=b+(s[1]-b)*k;G.land=k},()=>
     anim(900+T.deg*14,k=>{flight.d=T.deg*k;const q=eyeAt(flight.d);G.lon=q[0];G.lat=q[1]},()=>{if(m.p===100){stamp('Bullseye','');if(!still)confetti()}}))}
