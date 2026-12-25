@@ -160,7 +160,7 @@ form button{height:52px}
 #end .share{display:flex;gap:8px;margin-top:14px}
 #end .share button{flex:1;height:52px}
 #again{background:#fff;color:var(--ink)}
-#card{white-space:pre-wrap;user-select:all;-webkit-user-select:all;background:#fff;border-radius:12px;padding:14px 16px;margin-top:14px}
+#card{white-space:pre-wrap;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;background:#fff;border-radius:12px;padding:14px 16px;margin-top:14px}
 #rounds div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:2px solid #0d273322}
 #rounds{margin-top:18px}
 </style>
@@ -232,7 +232,7 @@ dialog button{width:100%;margin-top:8px}
 <script>{
 const $=i=>document.getElementById(i), INK='#0d2733', RED='#ff3355';
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v7', BONUS=25, FLOOR=1000, SECS=30, EXTRA=3, CUT=25;
+const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v7', BONUS=25, FLOOR=1000, SECS=30, EXTRA=3, CUT=25, LINK='https://peterw570.github.io/round-trip/';
 let C=[], by={}, land;  // countries, lookup by name, all land
 let deck=[], day=0;
 let S={};                         // today's answers: l latitude, a round 2 country, q round 3 picks (0 today's country, 1 the round 2 country, 2 about the same), h km, ha hints used in round 2, t clock started, f names found, x finished
@@ -588,7 +588,7 @@ function listFor(L,mine){const rows=ranked(L);return`<section class="line"><h3>T
   `<details><summary>See all ${rows.length}</summary><p class="key"><span>Distance</span><span>Size</span><span>Best answer</span></p>`+
   rows.map(x=>`<button data-n="${x.n}" class="${x.n===mine?'me':''}"><span>${x.r}. ${x.n}${x.n===mine?' (you)':''}</span><span>${x.p}</span><i>${[x.pd,x.ps,x.b].map(v=>`<u style="width:${v*.8}%"></u>`).join('')}</i></button>`).join('')+'</details></section>'}
 function end(){show('end');const t=sum(T.p);$('total').textContent=`${t} out of 500`;$('again').hidden=true;tick();
-  $('card').textContent=`Round Trip #${day+1}  ${t}/500\n${squares(T)}`;$('copy').textContent='Copy score';
+  $('card').textContent=`Round Trip #${day+1}  ${t}/500\n${squares(T)}\n${LINK}`;$('copy').textContent='Copy score';
   const hn=h=>h?` (${h} hint${h>1?'s':''})`:'';
   const rows=[`${T.home.name}: ${degs(S.l)}`,`Round to ${S.a}${hn(T.m2.h)}`,`Head to head: ${T.m3.n} of 5`,`${T.far.city} to ${T.home.city}: ${gb(S.h)} km`,`Named ${S.f.length} of ${T.L2.hits.length}`];
   $('rounds').innerHTML=rows.map((r,i)=>`<div><span>${r}</span><b>${T.p[i]}</b></div>`).join('');
