@@ -272,7 +272,7 @@ const $=i=>document.getElementById(i), INK='#0d2733', RED='#ff3355';
 const night=matchMedia('(prefers-color-scheme:dark)'), root=document.documentElement;
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':night.matches;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v8', BONUS=25, FLOOR=1000, SECS=30, EXTRA=3, CUT=25, TRIES=3, MISS=20, LINK='https://peterw570.github.io/round-trip/';
+const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v9', BONUS=25, FLOOR=1000, SECS=30, EXTRA=3, CUT=25, TRIES=3, MISS=20, LINK='https://peterw570.github.io/round-trip/';
 let C=[], by={}, land;  // countries, lookup by name, all land
 let deck=[], day=0;
 let S={};                         // today's answers: l latitude, a round 2 country, w earlier misses in round 2, q round 3 picks (0 today's country, 1 the round 2 country, 2 about the same), h km, ha hints used in round 2, t clock started, f names found, x finished
@@ -292,7 +292,7 @@ const today=()=>{const d=new Date();return Math.max(0,Date.UTC(d.getFullYear(),d
 // Territories never open a day, and don't count here, so adding them left the order alone.
 function pick(n){const peers=c=>c.hits.filter(h=>!by[h[0]].terr).length, big=C.filter(c=>c.km2>1000&&!c.terr);
   const play=big.filter(c=>peers(c)>5), thin=big.filter(c=>peers(c)>0&&peers(c)<=5);
-  while(deck.length<=n){const r=rng(8419*(deck.length+1)),d=shuffle(play,r),late=new Set(deck.slice(-60));
+  while(deck.length<=n){const r=rng(5237*(deck.length+1)),d=shuffle(play,r),late=new Set(deck.slice(-60));
     for(const c of thin)d.splice(1+Math.floor(r()*d.length),0,c); // lines with few countries, spread through the deck
     deck.push(...d.filter(c=>!late.has(c)),...d.filter(c=>late.has(c)))}
   return deck[n]}
