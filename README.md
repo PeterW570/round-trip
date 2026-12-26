@@ -1,6 +1,6 @@
 # Round Trip
 
-**Play it: https://peterw570.github.io/round-trip/**
+**Play it: https://round-trip.peterweightman.com/**
 
 A daily geography game. Everyone gets the same country each day, and plays five rounds for up to 500 points.
 

@@ -5,8 +5,9 @@
 <title>Round Trip</title>
 <meta name="description" content="A daily geography game. One country, five rounds: find its latitude, go round the line, go head to head, fly home and name them all.">
 <meta property="og:title" content="Round Trip"><meta property="og:description" content="A daily geography game. One country, five rounds.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://peterw570.github.io/round-trip/">
-<meta property="og:image" content="https://peterw570.github.io/round-trip/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A paper plane flying round a globe, with the words Round Trip, a daily geography game">
+<link rel="canonical" href="https://round-trip.peterweightman.com/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://round-trip.peterweightman.com/">
+<meta property="og:image" content="https://round-trip.peterweightman.com/preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A paper plane flying round a globe, with the words Round Trip, a daily geography game">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffc72e">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -299,7 +300,7 @@ const $=i=>document.getElementById(i), INK='#0d2733', RED='#ff3355';
 const night=matchMedia('(prefers-color-scheme:dark)'), root=document.documentElement;
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':night.matches;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v11', PER=4, TOUCH=50, FLOOR=1000, SECS=30, EXTRA=2.5, TRIES=3, HOME=40, MISS=15, AGAIN=5, LINK='https://peterw570.github.io/round-trip/';
+const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v11', PER=4, TOUCH=50, FLOOR=1000, SECS=30, EXTRA=2.5, TRIES=3, HOME=40, MISS=15, AGAIN=5, LINK='https://round-trip.peterweightman.com/';
 let C=[], by={}, land;  // countries, lookup by name, all land
 let deck=[], day=0;
 let S={};                         // today's answers: l latitude, a round 2 answer once settled, b right answers, w misses, q round 3 picks (0 today's country, 1 the round 2 country), h km, t clock started, f names found, x finished
