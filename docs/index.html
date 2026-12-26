@@ -166,9 +166,9 @@ form button{height:52px}
 #play .top{position:relative}
 #plus{position:absolute;left:64px;top:2px;background:#7fdcb4;color:var(--ink);box-shadow:0 0 0 2px var(--ink);border-radius:8px;padding:2px 10px;pointer-events:none}
 #play form{margin-top:8px}
-#hint{min-height:48px;font-size:15px;font-weight:700;padding-top:4px}
+#hint{min-height:61px;font-size:15px;font-weight:700;padding-top:8px}
 /* one row of matches, so the map stays in view */
-#opts{top:56px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0;background:none;box-shadow:none;border-radius:0}
+#opts{top:64px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0;background:none;box-shadow:none;border-radius:0}
 #opts li{flex:none;white-space:nowrap;background:var(--card);padding:10px 14px;font-weight:700}#opts li[aria-selected=true]{background:var(--solid);color:var(--onsolid)}
 #skip{background:var(--card);color:var(--fg)}
 </style>
@@ -207,7 +207,7 @@ body[data-view=end] #dots{display:none}
 body[data-view=res] #globe{height:min(72vw,440px)}
 body:is([data-view=duel],[data-view=home]) #globe{display:none}
 body[data-view=play] #globe{margin-top:4px;border-radius:16px;touch-action:none}
-body[data-view=play] #globe{height:min(62vw,360px,max(150px,calc(var(--vv,100vh) - 160px)))}
+body[data-view=play] #globe{height:min(62vw,360px,max(150px,calc(var(--vv,100vh) - 173px)))}
 @media (pointer:coarse){body.typing[data-view=ask] :is(header,#dots,#now,#qs){display:none}body.typing[data-view=ask] main{padding-top:10px}}
 /* with a real keyboard there's room to spare */
 @media (hover:hover) and (pointer:fine) and (min-height:640px){body[data-view=play] #globe{height:min(640px,calc(100vh - 180px))}}
