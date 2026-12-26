@@ -631,6 +631,7 @@ $('stick').onclick=()=>{settle();route()};
 $('more').onclick=()=>{again();$('guess').focus({preventScroll:true})};
 function answer(g){const line=T.L2,hit=line.hits.some(h=>h[0]===g.name),last=used()===TRIES-1,miss=!hit&&(!last||S.b?.length)?g:null;
   if(hit)S.b=[...S.b||[],g.name];else if(miss)S.w=[...S.w||[],g.name];else S.a=g.name;
+  S.g=(S.g||'')+(hit?'✅':'❌'); // in the order they were made, for sharing
   save();
   if(miss&&!last&&!(S.b&&upside()<=0)){$('guess').value='';misses();return toMiss(g)}
   const more=hit&&!last&&!mark(line,g).b&&upside()>0;
@@ -820,9 +821,11 @@ function finish(){clearInterval(tick4);clearTimeout(wait);S.x=1;goals=targets(T)
 
 // ---------- final score ----------
 const sq=(p,max,star)=>star?'⭐':p>=max*.9?'🟩':p>=max*.5?'🟨':p>0?'🟧':'⬛';
+// round 2's guesses in order. Games saved before the order was kept show the misses first.
+const guessed=t=>{const n=(S.b||[]).length;return[...S.g||''].length===t.m2.x+n?S.g:'❌'.repeat(t.m2.x)+'✅'.repeat(n)};
 const squares=t=>[0,1,2,3,4].map(i=>sq(t.p[i],100,perfect(t,i))).join('')+'\n'+
-  [['Find the line'],['Go round',t.m2.x],['Head to head'],['Fly home'],['Name them all']]
-    .map(([n,x],i)=>`${n}: ${t.p[i]}/100${x?' '+'❌'.repeat(x):''}`).join('\n');
+  [['Find the line'],['Go round',guessed(t)],['Head to head'],['Fly home'],['Name them all']]
+    .map(([n,x],i)=>`${n}: ${t.p[i]}/100${x?' '+x:''}`).join('\n');
 function listFor(L,mine){const rows=ranked(L);return`<section class="line"><h2>Top ${Math.min(3,rows.length)} on ${degs(L.v)}</h2>`+
   `<ol class="podium">${rows.slice(0,3).map(x=>`<li><button data-n="${x.n}" class="${x.n===mine?'me':''}"><b><span>${nth(x.r)}</span><span>${x.p}</span></b>${x.n}</button></li>`).join('')}</ol>`+
   `<details><summary><span>See all ${rows.length}</span><span>Hide rankings</span></summary><p class="key"><span>On the line</span><span>Distance</span><span>Size</span></p><p class="note">${CLICK} a country to see it on the globe</p>`+
@@ -902,7 +905,7 @@ const ROUNDS=[
     d:[`You start on 100 and lose ${PER} for each degree you're off.`,`Touching the country always gets at least ${TOUCH}.`,'Round two uses the line through its middle, wherever you guessed.']},
   {n:'Go round',p:100,i:'<ellipse cx="12" cy="12" rx="9.5" ry="4"/><circle cx="6" cy="15" r="1.6" fill="var(--onsolid)"/><circle cx="19" cy="9.6" r="1.6" fill="var(--onsolid)"/>',t:'Name a country on the line. Farther and smaller scores more. Then stick, or risk points to beat it.',
     tab:[['On the line',HOME],['Distance and size together',`up to ${100-HOME}`],['Each extra right answer',`−${AGAIN}`],['Each miss',`−${MISS}`]],
-    d:['The best answer on the line starts at 100, before any costs.','You get three guesses. After a right one you can stick, or try to beat it. Your best one counts.','A miss tells you how far off you were. It appears as ❌ when you share.','Territories count too, such as Greenland and Puerto Rico.',"Miss all three and you score 0, and carry on with the best answer's country."]},
+    d:['The best answer on the line starts at 100, before any costs.','You get three guesses. After a right one you can stick, or try to beat it. Your best one counts.','A miss tells you how far off you were. When you share, your guesses show as ✅ and ❌ in order.','Territories count too, such as Greenland and Puerto Rico.',"Miss all three and you score 0, and carry on with the best answer's country."]},
   {n:'Head to head',p:100,i:'<path d="M9 5H3v14h6M15 5h6v14h-6M12 3v18"/>',t:'Tap the winner. Get all three right for a bonus.',
     d:['30 points each, plus 10 for all three.','Some will be close, but none are ties.']},
   {n:'Fly home',p:100,i:'<path d="M21 12 4 4l4 8-4 8zM8 12h13"/>',t:'Guess the distance between the two capitals. Within 100 km gets full marks.',
