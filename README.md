@@ -41,3 +41,7 @@ GitHub Pages serves the `docs` folder on `main`, so each push goes live. To set 
 - Climate averages: Wikipedia's lists of cities by [temperature](https://en.wikipedia.org/wiki/List_of_cities_by_average_temperature) and [precipitation](https://en.wikipedia.org/wiki/List_of_cities_by_average_precipitation) (CC BY-SA 4.0), WMO 1991–2020 normals, and [GeoRank.place](https://georank.place) (CC BY 4.0)
 
 Values listed under `est` in `facts.json` are rough estimates, and the game shows them as "about".
+
+## Replaying a day
+
+Add `?debug` to the address to replay today, or `?debug=5` for day 5. Nothing played there is saved, so real scores are safe.

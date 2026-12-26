@@ -35,6 +35,7 @@ main,header{max-width:640px;margin:auto;padding-inline:16px}
 </style></head><body>
 
 <style>
+#debug{display:flex;align-items:center;gap:6px;padding:6px 16px;background:var(--ink);color:#fff;font-weight:700;font-size:15px}#debug span{margin-right:auto}#debug button{min-height:36px;padding:0 12px;background:#fff;color:var(--ink)}#debug button:disabled{opacity:.4}body[data-view=play] #debug{display:none}
 header{display:flex;align-items:center;gap:4px;padding-top:8px}
 header h1{font-weight:900;font-size:22px;margin-right:auto}
 header h1 span{font-weight:500}
@@ -46,6 +47,7 @@ header h1 span{font-weight:500}
 body[data-view=play] :is(header,#dots){display:none}
 body[data-view=play] main{padding-top:10px}
 </style>
+<div id="debug" hidden><span id="dbgday"></span><button id="dbgback" aria-label="Previous day">←</button><button id="dbgon" aria-label="Next day">→</button><button id="dbgagain">Start again</button></div>
 <header><h1>Round Trip <span id="day"></span></h1><button class="quiet" id="bStats">Stats</button><button class="quiet" id="bHelp">Rules</button></header>
 <main>
 <div id="dots" aria-hidden="true"></div>
@@ -305,7 +307,9 @@ let view='';
 // ---------- saved games ----------
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
 let saved=load();
-const save=()=>{saved[day]=S;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
+// ?debug replays a day as often as you like, and ?debug=5 opens day 5. Nothing played there is saved, so real scores are safe.
+const replayOf=new URLSearchParams(location.search).get('debug'), DEBUG=replayOf!==null;
+const save=()=>{saved[day]=S;if(!DEBUG)try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
 // ---------- choosing the country ----------
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -819,7 +823,7 @@ function highlight(t,total){const others=Object.keys(saved).filter(d=>+d!==day&&
   return total===500?'A perfect trip.':others.length&&total>Math.max(...others)?'Your best score yet.':p[4]===100?`You named all ${all} countries on the line.`:p[1]===100?'You found the best answer on the line.':p[0]===100?'You found the line exactly.':p[3]===100?'Your flight home was spot on.':p[2]===100?'You won every head to head.':`Your best round was ${ROUNDS[p.indexOf(Math.max(...p))].n}.`}
 const scoreOf=d=>sum(work(saved[d],pick(d),d).p);
 function end(){show('end');const t=sum(T.p),m=T.m2;$('again').hidden=true;tick();$('card').hidden=true;
-  $('card').textContent=`Round Trip #${day+1}  ${t}/500\n${squares(T)}\n${LINK}`;$('copy').textContent=SHARE;
+  $('card').textContent=`Round Trip #${day+1}${DEBUG?' (replay)':''}  ${t}/500\n${squares(T)}\n${LINK}`;$('copy').textContent=SHARE;
   $('said').textContent=highlight(T,t);
   // fresh from round 5, the score counts up
   if(fresh&&!still){const t0=performance.now(),id=spin,go=now=>{if(view!=='end')return;const k=Math.min(1,Math.max(0,(now-t0)/1300));$('total').textContent=Math.round(t*(1-(1-k)**3));if(k<1)requestAnimationFrame(go);else if(t>=400)confetti()};$('total').textContent=0;requestAnimationFrame(go)}else $('total').textContent=t;fresh=false;
@@ -837,7 +841,7 @@ function chosen(){if(view!=='end')return;const rows=ranked(T.L2),x=peek&&rows.fi
 $('back').onclick=()=>{const b=from?.offsetParent?from:$('lists').querySelector('button');b.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});b.focus({preventScroll:true})};
 $('lists').onclick=$('tags').onclick=e=>{const b=e.target.closest('button');if(!b)return;peek=by[b.dataset.n];peekAt=part(peek).p;if(view==='end'){from=b;chosen();$('back').focus({preventScroll:true})}cv.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});fly({ax:'lat',v:peekAt[1]},peekAt[0],800)};
 let copied=0;
-function tick(){if(view!=='end')return;if(today()!==day){$('sub').textContent='A new country is ready.';$('again').hidden=false;return}
+function tick(){if(view!=='end')return;if(DEBUG){$('sub').textContent='';return}if(today()!==day){$('sub').textContent='A new country is ready.';$('again').hidden=false;return}
   const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n;$('sub').textContent=`Next country in ${Math.floor(m/36e5)}h ${Math.floor(m/6e4)%60}m`}
 setInterval(tick,2e4);
 // phones open their share menu, everything else copies
@@ -846,7 +850,10 @@ $('copy').onclick=async()=>{if(CAN)try{return await navigator.share({text:$('car
   clearTimeout(copied);copied=setTimeout(()=>{if($('card').hidden)$('copy').textContent=SHARE},2000);try{await navigator.clipboard.writeText($('card').textContent);$('copy').textContent='Copied'}
   catch{$('card').hidden=false;getSelection().selectAllChildren($('card'));$('copy').textContent='Selected, now copy it'}};
 $('again').onclick=()=>daily();
-function daily(){day=today();const s=saved[day];S=s&&typeof s==='object'?s:{};route()}
+function replay(d){day=Math.max(0,d);delete saved[day];S={};clearInterval(tick4);clearTimeout(wait);history.replaceState(null,'',`?debug=${day+1}`);
+  $('debug').hidden=false;$('dbgday').textContent=`Replaying #${day+1}, not saved`;$('dbgback').disabled=!day;route()}
+$('dbgback').onclick=()=>replay(day-1);$('dbgon').onclick=()=>replay(day+1);$('dbgagain').onclick=()=>replay(day);
+function daily(){if(DEBUG)return replay(/^\d+$/.test(replayOf)?replayOf-1:today());day=today();const s=saved[day];S=s&&typeof s==='object'?s:{};route()}
 
 // ---------- typing a country ----------
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/-/g,' ').replace(/&/g,' and ').replace(/[^a-z ]/g,'').replace(/\bsaint\b/g,'st').replace(/\s+/g,' ').trim().replace(/^the /,'');
@@ -984,7 +991,7 @@ async function start(){try{
   }catch{$('q').textContent="The map didn't load. Reload to try again.";return}
   new ResizeObserver(size).observe(cv);document.fonts?.ready.then(draw);
   daily();
-  try{if(!localStorage.getItem('roundtrip-intro')){localStorage.setItem('roundtrip-intro','1');openDemo(0,true)}}catch{}}
+  try{if(!DEBUG&&!localStorage.getItem('roundtrip-intro')){localStorage.setItem('roundtrip-intro','1');openDemo(0,true)}}catch{}}
 start();
 }</script>
 </body></html>
