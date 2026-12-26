@@ -433,14 +433,14 @@ function draw(){if(!proj||W<20||H<20)return;tagged=[];cx.clearRect(0,0,W,H);proj
   if(shown&&(shown.m.hit||G.trail>=1)){const c=shown.m.hit?G.z:'#ff8fa3';const P=part(shown.g);fill(P.shape,c);dotFor(shown.g,c,P)}
   const own=cur===T.home&&!flight?part(cur).shape:cur.shape;fill(own,view==='play'||view==='ready'?RED:'#fff');
   if(focus){const w=still?2.5:2.5+Math.sin(performance.now()/160);line(part(focus).shape,'#fff',w)}
-  for(const J of lit)line(arc(J,-180,180),'#ffffffcc',2);
+  for(const J of lit)if(!r1)line(arc(J,-180,180),'#ffffffcc',2);else if(r1.on)line(arc(lat(r1.m),-180,180),'#fff',3);
   dotFor(cur,view==='play'?RED:'#fff');
   if(G.land>.5)for(const J of lit)for(const h of J.hits)dotFor(by[h[0]],found.has(h[0])?'#fff':G.z,part(by[h[0]]));
   if(flight){dotFor(T.home,'#fff');line(arc(flight.L,0,flight.d),RED,6);if(flight.on&&flight.g>flight.d)line(arc(flight.L,flight.d,flight.g),G.z,5,[2,10])}
   if(r1){line(arc(lat(r1.v),-180,180),RED,5);
     // a bracket from the middle to the guess, with the gap in degrees
-    const off=degOff(Math.abs(r1.v-cur.c[1]));if(r1.on){const e=proj.invert([W*.2,proj([G.lon,cur.c[1]])[1]]),o=e&&isFinite(e[0])?e[0]:G.lon-40,p=proj([o,cur.c[1]]),q=proj([o,r1.v]),up=q[1]<=p[1],tall=Math.abs(p[1]-q[1])>44;
-      if(off)line({type:'LineString',coordinates:[[o,cur.c[1]],[o,r1.v]]},RED,4);box(q[0]+(tall?46:0),tall?(p[1]+q[1])/2-13:up?q[1]-36:q[1]+10,off?`${off}° off`:'Spot on',RED,INK)}}
+    const off=degOff(Math.abs(r1.v-r1.m));if(r1.on){const e=proj.invert([W*.2,proj([G.lon,r1.m])[1]]),o=e&&isFinite(e[0])?e[0]:G.lon-40,p=proj([o,r1.m]),q=proj([o,r1.v]),up=q[1]<=p[1],tall=Math.abs(p[1]-q[1])>44;
+      if(off)line({type:'LineString',coordinates:[[o,r1.m],[o,r1.v]]},RED,4);if(off||r1.done)box(q[0]+(tall?46:0),tall?(p[1]+q[1])/2-13:up?q[1]-36:q[1]+10,off?`${off}° off`:'Spot on',RED,INK)}}
   if(shown&&G.trail){const s=Math.sign(shown.m.d)||1,e=L.at+shown.m.d*G.trail;line(arc(L,L.at,e),RED,6);if(G.trail<1)plane(L,e,s,1);
     if(G.lap){const o=L.at+shown.m.d,h=o+360*s*G.lap;line(arc(L,o,h),'#fff',6);if(G.lap<1)plane(L,h,s,1.35)}}
   if(journey){line(arc(T.L2,T.L2.at,T.L2.at+T.m2.d),RED,6);line({type:'LineString',coordinates:[T.far.cap,T.home.cap]},RED,4,[3,9]);
@@ -453,7 +453,7 @@ function draw(){if(!proj||W<20||H<20)return;tagged=[];cx.clearRect(0,0,W,H);proj
     if(spots[0])tag(spots[0],`You: ${degs(S.l)}`,INK,G.z,false,S.l<T.L2.v,true);tag(p,`You: ${gb(S.h)} km`,INK,G.z,true,true,true);guessTags(T.far.name)}
   else if(view==='play'){if(focus){const t=goal(focus);tag(at(t.J,t.p),'?','#fff',INK,false)}
     if(peek){const t=goal(peek);tag(at(t.J,t.p),label(peek,at(t.J,t.p)),'#fff',INK)}}
-  else{if(flight)tag(cur.cap,cur.city,'#fff',INK);else tag(L?at(L,L.at):cur.c,cur.name,'#fff',INK,true,r1&&S.l>=cur.c[1]);if(flight?.on)tag(at(flight.L,flight.g),`You: ${gb(S.h)} km`,G.z,INK,true,true);if(flight?.home)tag(T.home.cap,T.home.city,RED,INK);else if(flight)plane(flight.L,flight.d,flight.s,1);
+  else{if(flight)tag(cur.cap,cur.city,'#fff',INK);else tag(L?at(L,L.at):cur.c,cur.name,'#fff',INK,!r1||!!r1.done,r1&&S.l>=cur.c[1]);if(flight?.on)tag(at(flight.L,flight.g),`You: ${gb(S.h)} km`,G.z,INK,true,true);if(flight?.home)tag(T.home.cap,T.home.city,RED,INK);else if(flight)plane(flight.L,flight.d,flight.s,1);
     if(shown&&G.trail>=1){const p=shown.m.hit?at(L,L.at+shown.m.d):shown.g.c;tag(p,label(shown.g,p),RED,INK)}}
   if(picks)guessTags(shown?.g.name);
   if((view==='end'||view==='res')&&peek)tag(peekAt,label(peek,peekAt),view==='res'&&found.has(peek.name)?'#fff':G.z,INK)}
@@ -533,17 +533,17 @@ function route(){update();clear();cur=T.home;const n=T.p.length;scrollTo(0,0);
   end()}
 function askLat(){L=null;show('lat');latDone=false;$('lq').textContent=`What latitude is ${nm(cur)} on?`;$('lhint').textContent='Drag the line up or down';setLat(0)}
 $('lock').onclick=()=>{if(latDone)return;latDone=true;S.l=guess;save();update();lineSet()};
-// The globe zooms in on the country, with the line across its middle for full marks, then the line moves out to the guess
+// The globe zooms in on the country with the guess across it, then a second line travels from the guess to the country's middle as the points fall
 function lineSet(){const m=T.m1,c=T.home,v=c.c[1],mid=degs(v);L={...T.L2,hits:[]};cur=c;G.z=zone(v);tint();show('res');
   const ys=nearParts(c).coordinates.flatMap(p=>p[0].map(q=>q[1])).concat(v,S.l),lo=ys.reduce((a,b)=>Math.min(a,b)),hi=ys.reduce((a,b)=>Math.max(a,b)),
     wide=Math.sqrt(c.km2)/111,to=Math.max(1.15,Math.min(9,.62/Math.sin(Math.min(90,Math.max((hi-lo)/2,wide*.6,1))*RAD))),pill=$('dots').firstElementChild;
-  r1={v};pill.textContent='';$('pts').textContent=0;
+  r1={v:S.l,m:S.l};pill.textContent='';$('pts').textContent=0;
   $('split').hidden=$('bonus').hidden=true;
   $('why').textContent=`You said ${degs(S.l)}.`;
   nextIs('Next round');G.lon=c.c[0];G.lat=0;const gone=Math.abs(S.l-v);
-  anim(1500,k=>{G.lat=(lo+hi)/2*k;G.zoom=to**k;zoomUI();$('pts').textContent=Math.round(100*k)},()=>{r1.on=true;anim(550,()=>{},()=>
-    anim(gone<.5?0:700+Math.min(900,gone*30),k=>{r1.v=v+(S.l-v)*k;$('pts').textContent=markLat(c,r1.v).p},()=>{$('pts').textContent=pill.textContent=m.p;
-      $('why').textContent=(!degOff(m.off)?`Spot on. ${nm(c,1)} is on ${mid}.`:m.own?`${degs(S.l)} touches ${nm(c)}. Its middle is on ${mid}.`:m.off<=1?`Within a degree. ${nm(c,1)} is on ${mid}.`:`${nm(c,1)} is on ${mid}.`)+" That's today's line."}))})}
+  anim(1500,k=>{G.lat=(lo+hi)/2*k;G.zoom=to**k;zoomUI();$('pts').textContent=Math.round(100*k)},()=>anim(450,()=>{},()=>{r1.on=true;
+    anim(gone<.5?0:800+Math.min(1000,gone*35),k=>{r1.m=S.l+(v-S.l)*k;$('pts').textContent=markLat(c,v+S.l-r1.m).p},()=>{r1.done=true;draw();$('pts').textContent=pill.textContent=m.p;
+      $('why').textContent=(!degOff(m.off)?`Spot on. ${nm(c,1)} is on ${mid}.`:m.own?`${degs(S.l)} touches ${nm(c)}. Its middle is on ${mid}.`:m.off<=1?`Within a degree. ${nm(c,1)} is on ${mid}.`:`${nm(c,1)} is on ${mid}.`)+" That's today's line."})}))}
 const nextIs=t=>{$('more').hidden=$('mnote').hidden=$('cost').hidden=true;$('next').textContent=t;$('next').focus({preventScroll:true});scrollTo(0,0)};
 $('next').onclick=()=>{settle();route()};
 function ask(){L=T.L2;cur=T.home;show('ask');$('q').textContent=`Which country is level with ${nm(cur)}?`;$('tip').textContent='The map stays blank until round four';$('qs').textContent=`Today's line is ${degs(L.v)}.`;
@@ -824,12 +824,12 @@ const ball=(x,y,R,lon,lat)=>{const pr=d3.geoOrthographic().translate([x,y]).scal
 const framed=(id,h,inner,o=1)=>`<g opacity="${o}"><defs><clipPath id="${id}"><rect width="360" height="${h}" rx="20"/></clipPath></defs><g clip-path="url(#${id})">${inner}</g></g>`;
 const DEMOS=[
   t=>{const v=Math.round(mix(0,43,ease(t,.05,.26))),c=by.Spain,mid=c.c[1],fade=ease(t,.32,.37),z=ease(t,.38,.6);
-    // the same Earth turns to face Spain and grows, with the line already across its middle, then the line moves up to the guess
+    // the same Earth turns to face Spain and grows, with the guess across it, then a second line travels from the guess to its middle
     const earth=fade<1?`<g opacity="${1-fade}">${latSvg(v)}${t>.02&&t<.31?finger(latX(v)+4,LY-LR*Math.sin(v*RAD)+26,t>.045&&t<.28):''}</g>`:'';if(!fade)return fit(360,300,earth);
-    const x=mix(LX,180,z),b=ball(x,150,LR*8**z,c.c[0],mid*z),at=mix(mid,43,ease(t,.68,.84)),off=degOff(at-mid),q=b.pr([c.c[0]-7.5,at]),p=b.pr([c.c[0]-7.5,mid]),n=b.pr([c.c[0],mid]);
-    return fit(360,300,earth+framed('dz',300,b.sea+`<path d="${b.d(c.shape)}" fill="#fff"/><path d="${b.ring(mid)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/><path d="${b.ring(at)}" fill="none" stroke="#ff3355" stroke-width="5"/>`+
-      dotAt(n,'#fff')+plate('Spain',w=>n[0]-w/2,n[1]+13,'#fff',INK)+(z<1?'':(off?`<path d="M${q}L${p}" stroke="#ff3355" stroke-width="4"/>`:'')+plate(off?`${off}° off`:'Spot on',w=>off>1?q[0]+10:q[0]-w/2,off>1?(p[1]+q[1])/2-15:q[1]-40,'#ff3355',INK)+
-      `<rect x="116" y="14" width="128" height="50" rx="14" fill="#ffc72e" stroke="${INK}" stroke-width="3"/>${words(180,48,`+${markLat(c,at).p}`,31,INK)}`),fade))},
+    const x=mix(LX,180,z),b=ball(x,150,LR*8**z,c.c[0],mid*z),go=ease(t,.68,.86),at=mix(43,mid,go),off=degOff(43-at),q=b.pr([c.c[0]-7.5,43]),p=b.pr([c.c[0]-7.5,at]),n=b.pr([c.c[0],mid]);
+    return fit(360,300,earth+framed('dz',300,b.sea+`<path d="${b.d(c.shape)}" fill="#fff"/>${go?`<path d="${b.ring(at)}" fill="none" stroke="#fff" stroke-width="3"/>`:''}<path d="${b.ring(43)}" fill="none" stroke="#ff3355" stroke-width="5"/>`+
+      (go<1?'':dotAt(n,'#fff'))+plate('Spain',w=>n[0]-w/2,n[1]+13,'#fff',INK)+(off?`<path d="M${q}L${p}" stroke="#ff3355" stroke-width="4"/>${plate(`${off}° off`,w=>off>1?q[0]+10:q[0]-w/2,off>1?(p[1]+q[1])/2-15:q[1]-40,'#ff3355',INK)}`:'')+(z<1?'':
+      `<rect x="116" y="14" width="128" height="50" rx="14" fill="#ffc72e" stroke="${INK}" stroke-width="3"/>${words(180,48,`+${markLat(c,mid+43-at).p}`,31,INK)}`),fade))},
   t=>{const A=by.Spain,LN={ax:'lat',v:A.c[1],from:A,at:A.at,hits:A.hits};
     trips??=[['Italy','Near'],['China','Far, but huge'],['Japan','Far and small']].map(([n,why])=>({c:by[n],why,to:A.at+round(A.at,A.hits.find(h=>h[0]===n)[1]),...mark(LN,by[n])}));
     const legs=[[.06,.2],[.32,.5],[.62,.76]],n=legs.filter(l=>t>=l[1]).length;let lon=A.at;legs.forEach(([a,b],i)=>{if(t>a)lon=mix(lon,trips[i].to,ease(t,a,b))});
