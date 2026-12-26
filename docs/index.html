@@ -322,7 +322,7 @@ function base(L,g){const best=L.hits.length?Math.max(...L.hits.map(h=>Math.abs(r
   return{hit:!!hit,gap,d,near:k===.5,pd,ps,p:pd+ps}}
 const top=L=>L.hits.length?Math.max(...L.hits.map(h=>base(L,by[h[0]]).p)):100;
 // Being on the line is worth HOME, and distance and size share the rest equally, scaled so the line's best answer is always 100.
-// On the first two days a last guess that only just missed got a few points too.
+// On the first day a last guess that only just missed got a few points too.
 function mark(L,g){const m=base(L,g),t=top(L),raw=m.p;m.b=m.hit&&raw===t;
   m.q=m.b?100:Math.min(m.hit?99:50,Math.round(100*raw/t));m.on=m.hit?HOME:0;
   m.p=m.b?100:m.hit?Math.min(99,HOME+Math.round(m.q*(100-HOME)/100)):Math.round(m.q*HOME/50);
@@ -362,7 +362,7 @@ function markDuel(t,q){const n=q.filter((x,i)=>winner(t.qs[i],t.home,t.far)===x)
 const flown=err=>Math.max(0,100-Math.round(Math.max(0,err-100)/50)); // round 4, from km off
 function work(s,c,d=day){const t={home:c,p:[],L2:{ax:'lat',v:c.c[1],from:c,at:c.at,hits:c.hits}};
   if(s.l==null)return t;t.m1=markLat(c,s.l);t.p.push(t.m1.p);
-  if(!by[s.a])return t;{const m=mark(t.L2,by[s.a]),w=(s.w||[]).length;if(d>1&&!m.hit){m.p=m.q=0;m.near=false}t.m2=d<1?chargeOld(m,s.ha||0,w):charge(m,w,Math.max(0,(s.b||[]).length-1))}t.p.push(t.m2.p);
+  if(!by[s.a])return t;{const m=mark(t.L2,by[s.a]),w=(s.w||[]).length;if(d>0&&!m.hit){m.p=m.q=0;m.near=false}t.m2=d<1?chargeOld(m,s.ha||0,w):charge(m,w,Math.max(0,(s.b||[]).length-1))}t.p.push(t.m2.p);
   t.far=t.m2.hit?by[s.a]:by[ranked(t.L2)[0].n];t.qs=pickQs(c,t.far,d);
   t.deg=d3.geoDistance(t.far.cap,c.cap)/RAD;t.km=t.deg*KM;
   if((s.q||[]).length<3)return t;t.m3=markDuel(t,s.q);t.p.push(t.m3.p);
