@@ -426,7 +426,8 @@ const label=(c,p)=>{const g=REGIONS.find(g=>g[0]===c.name&&p[0]>=g[1]&&p[1]>=g[2
 
 // ---------- globe ----------
 const cv=$('globe'),cx=cv.getContext('2d');
-const G={lon:0,lat:0,land:0,trail:0,lap:0,zoom:1,user:1,z:'#ffc72e'};
+// from is where on the line the plane sets off, in degrees from today's country
+const G={lon:0,lat:0,land:0,trail:0,from:0,lap:0,zoom:1,user:1,z:'#ffc72e'};
 let r1=false, flight=null, goals=[], L=null, cur=null, shown=null, guess=0, focus=null, found=new Set(), peek=null, peekAt=null, spin=0, journey=null;
 let proj,W=0,H=0;
 function size(){const r=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0);
@@ -474,8 +475,8 @@ function draw(){if(!proj||W<20||H<20)return;tagged=[];keepOff=null;cx.clearRect(
     // a bracket from the middle to the guess, with the gap in degrees
     const off=degOff(Math.abs(r1.v-r1.m));if(r1.on){const e=proj.invert([W*.2,proj([G.lon,r1.m])[1]]),o=e&&isFinite(e[0])?e[0]:G.lon-40,p=proj([o,r1.m]),q=proj([o,r1.v]),up=q[1]<=p[1],tall=Math.abs(p[1]-q[1])>44;
       if(off)line({type:'LineString',coordinates:[[o,r1.m],[o,r1.v]]},RED,4);if(off||r1.done)box(q[0]+(tall?46:0),tall?(p[1]+q[1])/2-13:up?q[1]-36:q[1]+10,off?`${off}° off`:'Spot on',RED,INK)}}
-  if(shown&&G.trail){const s=Math.sign(shown.m.d)||1,e=L.at+shown.m.d*G.trail;line(arc(L,L.at,e),RED,6);if(G.trail<1)plane(L,e,s,1);
-    if(G.lap){const o=L.at+shown.m.d,h=o+360*s*G.lap;line(arc(L,o,h),'#fff',6);if(G.lap<1)plane(L,h,s,1.35)}}
+  if(shown&&G.trail){const d=shown.m.d,s=Math.sign(d-G.from)||1,e=L.at+G.from+(d-G.from)*G.trail;line(arc(L,L.at+G.from*(1-G.trail),e),RED,6);if(G.trail<1)plane(L,e,s,1);
+    if(G.lap){const s=Math.sign(shown.m.d)||1,o=L.at+shown.m.d,h=o+360*s*G.lap;line(arc(L,o,h),'#fff',6);if(G.lap<1)plane(L,h,s,1.35)}}
   if(journey){line(arc(T.L2,T.L2.at,T.L2.at+T.m2.d),RED,6);line({type:'LineString',coordinates:[T.far.cap,T.home.cap]},RED,4,[3,9]);
     // the guesses from rounds 1 and 4: a latitude, and a point on the way home or past it
     const F={ax:'gc',a:T.far.cap,brg:bearing(T.far.cap,T.home.cap)},g=S.h/KM;line(arc(lat(S.l),-180,180),G.z,2.5,[1,7]);if(g>T.deg)line(arc(F,T.deg,g),G.z,4,[2,9]);
@@ -591,7 +592,13 @@ function lineSet(){const m=T.m1,c=T.home,v=c.c[1],mid=degs(v);L={...T.L2,hits:[]
 const nextIs=t=>{$('more').hidden=$('mnote').hidden=$('cost').hidden=true;$('next').textContent=t;$('next').focus({preventScroll:true});scrollTo(0,0)};
 $('next').onclick=()=>{settle();route()};
 function ask(){L=T.L2;cur=T.home;show('ask');$('q').textContent=`Name a country level with ${nm(cur)}`;$('tip').textContent='The map stays blank until round four';
-  $('f').hidden=false;misses();$('guess').value='';$('err').textContent='';closeSug();look(L,L.at);draw()}
+  $('f').hidden=false;misses();$('guess').value='';$('err').textContent='';closeSug();if(!used())hop=0;
+  // trying again starts from the last guess, easing out of any close-up
+  look(L,L.at+hop);draw()}
+// where the last guess was, in degrees from today's country
+let hop=0;
+function again(){const x=G.lon,y=G.lat,z=G.zoom*G.user;clear();ask();const u=G.lon,v=G.lat;
+  anim(hop?600:0,k=>{G.lon=x+round(x,u)*k;G.lat=y+(v-y)*k;G.zoom=z**(1-k);zoomUI()})}
 // how far off a miss was, from the mainland unless another part only just missed
 const offBy=g=>{const L=T.L2,near=gapTo(L,g),y=g.c[1],main=g.spans.filter(([a,b])=>y>=a-.1&&y<=b+.1),x=near.km<=223||!main.length?near:gapTo(L,{...g,spans:main});return`${gb(Math.max(10,Math.round(x.km/10)*10))} km ${x.deg>0?'north':'south'}`};
 // what a right answer is worth after costs, and which is best
@@ -603,23 +610,27 @@ const upside=()=>100-(S.w||[]).length*MISS-S.b.length*AGAIN-worth(best()).p;
 function misses(){const w=S.w||[],b=S.b||[],cost=w.length*MISS+Math.max(0,b.length-1)*AGAIN;$('miss').hidden=!used();
   $('qs').textContent=`Today's line is ${degs(T.L2.v)}. `+(used()?'':`You have ${TRIES} guesses. `)+'Farther and smaller scores more.';
   $('miss').innerHTML=b.map((n,i)=>`<li><b class="ok">✓</b><span>${n}</span><span>${mark(T.L2,by[n]).p} points</span></li>`).join('')+w.map(n=>`<li><b>✗</b><span>${n}</span><span>${offBy(by[n])}</span></li>`).join('')+
-    (used()?`<li class="left">${guesses(TRIES-used())}${b.length?cost?`, −${cost} so far`:'':`, worth up to ${100-cost} points`}</li>`:'');
+    (used()&&used()<TRIES?`<li class="left">${guesses(TRIES-used())}${b.length?cost?`, −${cost} so far`:'':`, worth up to ${100-cost} points`}</li>`:'');
   $('stick').hidden=$('stake').hidden=!b.length;if(b.length){$('stick').textContent=`Stick with ${worth(best()).p} points`;$('stake').textContent=STAKES}}
 const tried=c=>(S.w||[]).includes(c.name)||(S.b||[]).includes(c.name);
 // the best right answer is the one that counts
 function settle(){if(S.a==null&&S.b?.length){S.a=best();save();update()}}
 $('stick').onclick=()=>{settle();route()};
-$('more').onclick=()=>{clear();ask();$('guess').focus({preventScroll:true})};
+$('more').onclick=()=>{again();$('guess').focus({preventScroll:true})};
 function answer(g){const line=T.L2,hit=line.hits.some(h=>h[0]===g.name),last=used()===TRIES-1,miss=!hit&&(!last||S.b?.length)?g:null;
   if(hit)S.b=[...S.b||[],g.name];else if(miss)S.w=[...S.w||[],g.name];else S.a=g.name;
   save();
-  if(miss&&!last&&!(S.b&&upside()<=0)){$('guess').value='';misses();return fly(line,g.c[0],900)}
+  if(miss&&!last&&!(S.b&&upside()<=0)){$('guess').value='';misses();hop=round(line.at,g.c[0]);return fly(line,g.c[0],900)}
   const more=hit&&!last&&!mark(line,g).b&&upside()>0;
   if(more){reveal(g,worth(g.name));const top=best();if(top!==g.name){keep(g,by[top]);$('why').textContent+=` You could still add ${upside()}.`}
     else{const n=ranked(line).filter(x=>x.p-AGAIN>mark(line,by[top]).p).length;
     $('why').textContent+=` ${n}\u00a0${n===1?'country':'countries'} could add ${n===1?'':'up to '}${upside()} point${upside()===1?'':'s'}.`}
     $('next').textContent=`Stick with ${worth(top).p}`;$('more').hidden=$('mnote').hidden=false;$('mnote').textContent=`${guesses(TRIES-used())}: ${STAKES}`;return}
-  settle();update();const mine=by[S.a];reveal(miss||!hit?mine:g,miss||!hit?T.m2:worth(g.name));
+  settle();update();const mine=by[S.a];
+  // a miss that ends the round still gets its visit, then the plane goes back to the best answer
+  if(miss){$('f').hidden=true;misses();$('stick').hidden=$('stake').hidden=true;hop=round(line.at,g.c[0]);return fly(line,g.c[0],900,()=>anim(still?0:500,()=>{},()=>ending(g,hit,miss,mine)))}
+  ending(g,hit,miss,mine)}
+function ending(g,hit,miss,mine){reveal(miss||!hit?mine:g,miss||!hit?T.m2:worth(g.name));
   if(!T.m2.hit)$('why').textContent+=` ${nm(T.far,1)} was the best answer, so you carry on with that.`;
   if(miss)$('why').textContent=`${nm(g,1)} is ${offBy(g)} of the line. You keep ${nm(mine)}.`;
   else if(hit&&S.a!==g.name)keep(g,mine)}
@@ -636,7 +647,8 @@ function reveal(g,m){const line=T.L2;L=line;
   $('sdk').textContent=q>=100?'The farthest':q+'% of max';
   $('ss').textContent=m.ps;$('ssk').textContent=(g.km2<1000?g.km2:g.km2<1e6?gb(Number(g.km2.toPrecision(3))):Number(g.km2.toPrecision(3))/1e6+'m')+' km²';
   nextIs('Next round');const c=m.hit?costNote(m):'';$('cost').hidden=!c;$('cost').textContent=c;
-  anim(1100+Math.abs(m.d)*11,k=>{G.trail=k;look(L,L.at+m.d*k)},()=>m.b?win(m):nearer(g))}
+  const from=G.from=hop,x=G.lon,y=G.lat,z=G.zoom;hop=m.d;look(L,L.at+from);const dx=round(G.lon,x),dy=y-G.lat; // eases in if the globe has been moved
+  anim(1100+Math.abs(m.d-from)*11,k=>{G.trail=k;look(L,L.at+from+(m.d-from)*k);G.lon+=dx*(1-k);G.lat+=dy*(1-k);G.zoom=z**(1-k);zoomUI()},()=>m.b?win(m):nearer(g))}
 // a guess close to home gets a closer look, with both countries in view
 function nearer(g){const a=part(cur).p,b=shown.m.hit?part(g).p:g.c,far=d3.geoDistance(a,b)/RAD,z=far<45?closeUp(Math.max(far/2,6),.6,6):1;if(z<=1)return;
   const c=d3.geoInterpolate(a,b)(.5),x=G.lon,y=G.lat;anim(900,k=>{G.lon=x+round(x,c[0])*k;G.lat=y+(c[1]-y)*k;G.zoom=z**k;zoomUI()})}
