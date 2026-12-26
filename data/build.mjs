@@ -53,6 +53,17 @@ for(const[n,city,x,y]of JSON.parse(fs.readFileSync('capitals.json'))){const r=ro
 const needs=r=>!r.terr||rows.some(q=>q.km2>1000&&q.hits.some(h=>h[0]===r.name));
 for(const r of rows){if(!needs(r))continue;if(!facts[r.name])throw Error('no facts: '+r.name);const ps=full[r.name],big=ps.reduce((a,b)=>area(b)>area(a)?b:a);r.facts={...facts[r.name],ns:span(ps),nsMain:span([big])}}}
 for(const r of rows){if(!r.cap&&(!r.terr||rows.some(q=>q.km2>1000&&q.hits.some(h=>h[0]===r.name))))throw Error('no capital: '+r.name)}
+// Round 3 shows each country's outline, and the map above is too coarse for the smallest ones, so they get a finer one of their own.
+// Only the drawing uses it, never the scores.
+{const T10=JSON.parse(fs.readFileSync('node_modules/world-atlas/countries-10m.json')),fine={};
+for(const g of T10.objects.countries.geometries){if(!g.arcs)continue;let n=g.properties.name;n=terr[n]?.name||ren[n]||n;const f=T.feature(T10,g).geometry;(fine[n]=fine[n]||[]).push(...(f.type=='Polygon'?[f.coordinates]:f.coordinates))}
+for(const r of rows){if(!r.facts||r.km2>20000||Math.max(0,...r.geo.map(p=>p[0].length))>=22)continue;
+ let ps=fine[r.name];if(!ps){console.log('no fine outline:',r.name);continue}
+ // keep the main islands: everything within reach of the largest one
+ const big=ps.reduce((a,b)=>area(b)>area(a)?b:a),mid=G.geoCentroid({type:'Polygon',coordinates:big});
+ const near=ps.map(p=>({p,a:area(p),d:G.geoDistance(G.geoCentroid({type:'Polygon',coordinates:p}),mid)})).filter(x=>x.d<Math.max(.012,Math.sqrt(area(big))*4)&&x.a>area(big)*.004).map(x=>x.p);
+ const xy=near.flatMap(p=>p[0]),w=Math.max(Math.max(...xy.map(q=>q[0]))-Math.min(...xy.map(q=>q[0])),Math.max(...xy.map(q=>q[1]))-Math.min(...xy.map(q=>q[1]))),step=w/70,k=10**Math.ceil(-Math.log10(step/4));
+ r.out=near.map(p=>[p[0].filter((q,i,a)=>{if(!i){a.last=q;return true}if(i==a.length-1||Math.hypot(q[0]-a.last[0],q[1]-a.last[1])>=step){a.last=q;return true}return false}).map(q=>q.map(v=>Math.round(v*k)/k))]).filter(p=>p[0].length>3);if(!r.out.length)delete r.out}}
 rows.push({name:'',geo:oth.flatMap(o=>geo(o[1]))});
 fs.writeFileSync('../docs/places.json','[\n'+rows.map(r=>JSON.stringify(r)).join(',\n')+'\n]\n');
 console.log(fs.statSync('../docs/places.json').size/1e3,'KB');

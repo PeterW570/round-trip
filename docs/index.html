@@ -191,6 +191,8 @@ body[data-view=end] #dots{display:none}
 <style>
 #globe{display:block;width:100%;height:min(92vw,520px);margin-top:14px;touch-action:pan-y;cursor:grab}
 #latsvg{cursor:ns-resize}
+/* the Earth gives way to the buttons on short screens */
+#latsvg{max-width:clamp(230px,calc((100svh - 330px)*1.2),440px)}#path{max-width:clamp(230px,calc((100svh - 350px)*1.06),440px)}
 body[data-view=res] #globe{height:min(72vw,440px)}
 body:is([data-view=duel],[data-view=home]) #globe{display:none}
 body[data-view=play] #globe{height:min(62vw,360px);margin-top:4px;border-radius:16px;touch-action:none}
@@ -211,6 +213,7 @@ body:is([data-view=lat],[data-view=duel],[data-view=home]) #gw{display:none}
 .line i{grid-column:1/3;display:flex;height:9px;border-radius:4px;overflow:hidden}
 .line u,.key span::before{background:var(--muted)}.line u:nth-child(2),.key span:nth-child(2)::before{background:var(--solid)}.line u:nth-child(3),.key span:nth-child(3)::before{background:var(--red)}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;font-size:15px}
+#lists .note{margin:0 0 8px;font-size:15px}
 .key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px}
 #tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 40px;padding:0;list-style:none}
 #tags button{min-height:36px;padding:0 11px;border-radius:9px;background:none;color:var(--fg);font-weight:500;box-shadow:inset 0 0 0 2px var(--fg)}
@@ -241,7 +244,7 @@ dialog button{width:100%;margin-top:8px}
 #help summary small{font-size:16px;font-weight:500}
 #demo{background:var(--bg);padding:18px;transition:background .6s;overflow:hidden auto}
 #dw{text-align:center;font-weight:700;font-size:16px;text-wrap:balance;margin:0 0 6px!important}
-#ds5{height:min(66vw,290px)}#ds5>svg{display:block;width:100%;height:100%}
+#ds5{height:clamp(150px,calc(88svh - 312px),min(66vw,290px))}#ds5>svg{display:block;width:100%;height:100%}
 #demo .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:10px}#demo .hd h2{font-size:30px}#demo .hd span{font-weight:700;white-space:nowrap}
 #dc{min-height:4.2em;margin:4px 0 8px!important}
 #dd{display:flex;gap:6px}#dd i{flex:1;height:6px;border-radius:3px;background:var(--line)}#dd i.on{background:var(--solid)}
@@ -555,7 +558,7 @@ function lineSet(){const m=T.m1,c=T.home,v=c.c[1],mid=degs(v);L={...T.L2,hits:[]
       $('why').textContent=(!degOff(m.off)?`Spot on. ${nm(c,1)} is on ${mid}.`:m.own?`${degs(S.l)} touches ${nm(c)}. Its middle is on ${mid}.`:m.off<=1?`Within a degree. ${nm(c,1)} is on ${mid}.`:`${nm(c,1)} is on ${mid}.`)+" That's today's line."})}))}
 const nextIs=t=>{$('more').hidden=$('mnote').hidden=$('cost').hidden=true;$('next').textContent=t;$('next').focus({preventScroll:true});scrollTo(0,0)};
 $('next').onclick=()=>{settle();route()};
-function ask(){L=T.L2;cur=T.home;show('ask');$('q').textContent=`Which country is level with ${nm(cur)}?`;$('tip').textContent='The map stays blank until round four';$('qs').textContent=`Today's line is ${degs(L.v)}. `+(used()?'':`You have ${TRIES} guesses. `)+'Farther and smaller scores more.';
+function ask(){L=T.L2;cur=T.home;show('ask');$('q').textContent=`Which country is level with ${nm(cur)}?`;$('tip').textContent='The map stays blank until round four';
   $('f').hidden=false;misses();$('guess').value='';$('err').textContent='';closeSug();look(L,L.at);draw()}
 // how far off a miss was, from the mainland unless another part only just missed
 const offBy=g=>{const L=T.L2,near=gapTo(L,g),y=g.c[1],main=g.spans.filter(([a,b])=>y>=a-.1&&y<=b+.1),x=near.km<=223||!main.length?near:gapTo(L,{...g,spans:main});return`${gb(Math.max(10,Math.round(x.km/10)*10))} km ${x.deg>0?'north':'south'}`};
@@ -566,6 +569,7 @@ const guesses=n=>`${n} guess${n===1?'':'es'} left`, STAKES=`−${AGAIN} if right
 // the most another guess could add, once its own cost is paid
 const upside=()=>100-(S.w||[]).length*MISS-S.b.length*AGAIN-worth(best()).p;
 function misses(){const w=S.w||[],b=S.b||[],cost=w.length*MISS+Math.max(0,b.length-1)*AGAIN;$('miss').hidden=!used();
+  $('qs').textContent=`Today's line is ${degs(T.L2.v)}. `+(used()?'':`You have ${TRIES} guesses. `)+'Farther and smaller scores more.';
   $('miss').innerHTML=b.map((n,i)=>`<li><b class="ok">✓</b><span>${n}</span><span>${mark(T.L2,by[n]).p} points</span></li>`).join('')+w.map(n=>`<li><b>✗</b><span>${n}</span><span>${offBy(by[n])}</span></li>`).join('')+
     (used()?`<li class="left">${guesses(TRIES-used())}${b.length?cost?`, −${cost} so far`:'':`, worth up to ${100-cost} points`}</li>`:'');
   $('stick').hidden=$('stake').hidden=!b.length;if(b.length){$('stick').textContent=`Stick with ${worth(best()).p} points`;$('stake').textContent=STAKES}}
@@ -579,14 +583,16 @@ function answer(g){const line=T.L2,hit=line.hits.some(h=>h[0]===g.name),last=use
   save();
   if(miss&&!last&&!(S.b&&upside()<=0)){$('guess').value='';misses();return fly(line,g.c[0],900)}
   const more=hit&&!last&&!mark(line,g).b&&upside()>0;
-  if(more){reveal(g,worth(g.name));const top=best(),n=ranked(line).filter(x=>x.p-AGAIN>mark(line,by[top]).p).length;
-    if(top!==g.name)keep(g,by[top]);$('why').textContent+=` ${n}\u00a0${n===1?'country':'countries'} could add ${n===1?'':'up to '}${upside()} point${upside()===1?'':'s'}.`;
+  if(more){reveal(g,worth(g.name));const top=best();if(top!==g.name){keep(g,by[top]);$('why').textContent+=` You could still add ${upside()}.`}
+    else{const n=ranked(line).filter(x=>x.p-AGAIN>mark(line,by[top]).p).length;
+    $('why').textContent+=` ${n}\u00a0${n===1?'country':'countries'} could add ${n===1?'':'up to '}${upside()} point${upside()===1?'':'s'}.`}
     $('next').textContent=`Stick with ${worth(top).p}`;$('more').hidden=$('mnote').hidden=false;$('mnote').textContent=`${guesses(TRIES-used())}: ${STAKES}`;return}
   settle();update();const mine=by[S.a];reveal(miss||!hit?mine:g,miss||!hit?T.m2:worth(g.name));
+  if(!T.m2.hit)$('why').textContent+=` ${nm(T.far,1)} was the best answer, so you carry on with that.`;
   if(miss)$('why').textContent=`${nm(g,1)} is ${offBy(g)} of the line. You keep ${nm(mine)}.`;
   else if(hit&&S.a!==g.name)keep(g,mine)}
 // when a later right answer is no better, the big number stays the score that counts
-function keep(g,mine){$('pts').textContent=worth(mine.name).p;$('split').hidden=true;$('why').textContent=$('why').textContent.replace(/\.$/,`, worth ${mark(T.L2,g).p}. You keep ${nm(mine)}.`)}
+function keep(g,mine){$('pts').textContent=worth(mine.name).p;$('split').hidden=true;$('why').textContent=`${nm(g,1)} is worth ${mark(T.L2,g).p}, so you keep ${nm(mine)}.`}
 // flies to a guess and shows what it scored
 const costNote=m=>[m.w&&`−${m.w*MISS} for ${m.w===1?'a miss':m.w+' misses'}`,m.again&&`−${m.again*AGAIN} for ${m.again===1?'an extra guess':m.again+' extra guesses'}`].filter(Boolean).join(', ');
 function reveal(g,m){const line=T.L2;L=line;
@@ -596,19 +602,22 @@ function reveal(g,m){const line=T.L2;L=line;
   // no kilometres here, as round 4 asks for a distance between the same two countries
   $('split').hidden=!m.hit;$('sl').textContent=m.on;$('sd').textContent=m.pd;const far=Math.max(...line.hits.map(h=>Math.abs(round(line.at,h[1])))),q=Math.round(100*Math.abs(m.d)/far);
   $('sdk').textContent=q>=100?'The farthest':q+'% of max';
-  $('ss').textContent=m.ps;$('ssk').textContent=gb(g.km2<1000?g.km2:Number(g.km2.toPrecision(3)))+' km²';
+  $('ss').textContent=m.ps;$('ssk').textContent=(g.km2<1000?g.km2:g.km2<1e6?gb(Number(g.km2.toPrecision(3))):Number(g.km2.toPrecision(3))/1e6+'m')+' km²';
   nextIs('Next round');const c=m.hit?costNote(m):'';$('cost').hidden=!c;$('cost').textContent=c;
-  anim(1100+Math.abs(m.d)*11,k=>{G.trail=k;look(L,L.at+m.d*k)},()=>m.b&&win(m))}
+  anim(1100+Math.abs(m.d)*11,k=>{G.trail=k;look(L,L.at+m.d*k)},()=>m.b?win(m):nearer(g))}
+// a guess close to home gets a closer look, with both countries in view
+function nearer(g){const a=part(cur).p,b=shown.m.hit?part(g).p:g.c,far=d3.geoDistance(a,b)/RAD,z=far<45?closeUp(Math.max(far/2,6),.6,6):1;if(z<=1)return;
+  const c=d3.geoInterpolate(a,b)(.5),x=G.lon,y=G.lat;anim(900,k=>{G.lon=x+round(x,c[0])*k;G.lat=y+(c[1]-y)*k;G.zoom=z**k;zoomUI()})}
 // ---------- round 3: head to head ----------
 let qi=0;
 function askDuel(){L=null;cur=T.home;show('duel');S.q=S.q||[];qi=S.q.length;drawDuel()}
 // a country's outline, leaving out anything far from its mainland
-function nearParts(c){const size=p=>d3.geoArea({type:'Polygon',coordinates:p}),most=Math.max(...c.geo.map(size)),near=c.geo.filter(p=>{const d=d3.geoDistance(p[0][0],c.c);return d<.14||d<.45&&size(p)>most*.03});return{type:'MultiPolygon',coordinates:near.length?near:c.geo}}
+function nearParts(c){if(c.out)return{type:'MultiPolygon',coordinates:c.out};const size=p=>d3.geoArea({type:'Polygon',coordinates:p}),most=Math.max(...c.geo.map(size)),near=c.geo.filter(p=>{const d=d3.geoDistance(p[0][0],c.c);return d<.14||d<.45&&size(p)>most*.03});return{type:'MultiPolygon',coordinates:near.length?near:c.geo}}
 function outline(c){const g=nearParts(c);
   if(!g.coordinates.length)return'<circle cx="70" cy="50" r="7"/>';
   return`<path d="${d3.geoPath(d3.geoMercator().rotate([-c.c[0],0]).fitExtent([[6,6],[134,94]],g).precision(.3))(g)}"/>`}
 function drawDuel(){const Q=T.qs[qi],two=[T.home,T.far],pick=S.q[qi],w=winner(Q,...two),done=pick!=null;
-  $('dq').textContent=Q.q;$('dn3').textContent=T.m2.hit||qi||done?'':`${nm(T.far,1)} was the best answer, so you carry on with it.`;$('dnum').textContent=`Question ${qi+1} of ${T.qs.length}`;$('ds').textContent=done?(pick===w?'Correct.':`It's ${Q.cap?two[w].city:nm(two[w])}.`):Q.n||'';
+  $('dq').textContent=Q.q;$('dnum').textContent=`Question ${qi+1} of ${T.qs.length}`;$('ds').textContent=done?(pick===w?'Correct.':`It's ${Q.cap?two[w].city:nm(two[w])}.`):Q.n||'';
   $('two').innerHTML=two.map((c,i)=>`<button data-i="${i}" ${done?'disabled':''} class="${!done?'':i===w?'win':i===pick?'lose':'rest'}"><svg viewBox="0 0 140 100" aria-hidden="true">${outline(c)}</svg><b>${Q.cap?c.city:c.name}</b><span>${done?Q.t(c):Q.cap&&c.city!==c.name?c.name:'&nbsp;'}</span></button>`).join('');
   $('dnext').hidden=!done;$('dnext').textContent=qi<T.qs.length-1?'Next question':'See the result'}
 $('two').onclick=e=>{const b=e.target.closest('button');if(!b||S.q[qi]!=null)return;S.q[qi]=+b.dataset.i;save();drawDuel();$('dnext').focus({preventScroll:true})};
@@ -720,14 +729,16 @@ let menu=[], pickAt=0;
 function drawMenu(){$('opts').innerHTML=menu.map((c,i)=>`<li role="option" id="p${i}" aria-selected="${i===pickAt}">${c.name}</li>`).join('');$('opts').hidden=!menu.length;
   $('name').setAttribute('aria-expanded',!!menu.length);menu.length?$('name').setAttribute('aria-activedescendant','p'+pickAt):$('name').removeAttribute('aria-activedescendant')}
 const shut=()=>{menu=[];pickAt=0;drawMenu()};
+// feedback under the box, which fades by itself
+function hint(t){$('hint').textContent=t;clearTimeout(hint.t);hint.t=setTimeout(()=>$('hint').textContent='',2500)}
 function tryIt(c){clearTimeout(wait);if(goal(c)&&!found.has(c.name))return got(c);
-  $('hint').textContent=found.has(c.name)?`You already have ${nm(c)}`:c===cur?`${nm(c,1)} is where you started`:`${nm(c,1)} isn't on the line`;$('name').value='';shut()}
+  hint(found.has(c.name)?`You already have ${nm(c)}`:c===cur?`${nm(c,1)} is where you started`:`${nm(c,1)} isn't on the line`);$('name').value='';shut()}
 $('opts').onpointerdown=$('opts').onmousedown=e=>e.preventDefault(); // keeps the keyboard up
 $('opts').onclick=e=>{const li=e.target.closest('li');if(li)tryIt(menu[+li.id.slice(1)])};
 $('name').onkeydown=e=>{if(!menu.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();pickAt=(pickAt+(e.key==='ArrowDown'?1:menu.length-1))%menu.length;drawMenu()}if(e.key==='Escape')shut()};
 function got(c){clearTimeout(wait);shut();found.add(c.name);S.f=[...found];save();ends+=EXTRA*1e3;full=Math.max(SECS,(ends-Date.now())/1e3);$('name').value='';peek=c;tally();
   const p=$('plus');p.hidden=false;p.style.animation='none';p.offsetWidth;p.style.animation='stamp .35s';clearTimeout(got.t);got.t=setTimeout(()=>p.hidden=true,700);
-  $('hint').textContent=c.name;
+  hint(c.name);
   if(found.size===goals.length)return finish();
   if(focus===c)aim(after(c))}
 const spell=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
@@ -739,7 +750,7 @@ $('pf').onsubmit=e=>{e.preventDefault();const v=norm($('name').value);if(!v)retu
   if(menu.length)return tryIt(pickAt?menu[pickAt]:left().find(c=>says(c,v))||menu[0]);
   const known=C.find(c=>says(c,v));if(known)return tryIt(known);
   const near=left().find(c=>[c.key,...c.al].some(k=>k.length>4&&spell(k,v)<=(k.length>8?2:1)));if(near)return got(near);
-  $('hint').textContent='Not a country I know';$('name').select()};
+  hint('Not a country I know');$('name').select()};
 function finish(){clearInterval(tick4);clearTimeout(wait);S.x=1;goals=targets(T);const f=(S.f||[]).filter(n=>goals.some(t=>t.c.name===n));S.f=f;save();update();$('name').blur();shut();
   clear();L=T.L2;cur=T.home;found=new Set(f);show('res');const n=f.length,all=goals.length;
   $('split').hidden=$('bonus').hidden=true;$('pts').textContent=T.p[4];$('why').textContent=n===all?`You found all ${all} countries!`:`You found ${n} of ${all} countries.`;
@@ -757,7 +768,7 @@ const squares=t=>[0,1,2,3,4].map(i=>sq(t.p[i],100,perfect(t,i))).join('')+'\n'+
     .map(([n,x],i)=>`${n}: ${t.p[i]}/100${x?' '+'❌'.repeat(x):''}`).join('\n');
 function listFor(L,mine){const rows=ranked(L);return`<section class="line"><h3>Top ${Math.min(3,rows.length)} on ${degs(L.v)}</h3>`+
   `<ol class="podium">${rows.slice(0,3).map(x=>`<li class="${x.n===mine?'me':''}"><b><span>${nth(x.r)}</span><span>${x.p}</span></b>${x.n}</li>`).join('')}</ol>`+
-  `<details><summary>See all ${rows.length}</summary><p class="key"><span>On the line</span><span>Distance</span><span>Size</span></p>`+
+  `<details><summary>See all ${rows.length}</summary><p class="key"><span>On the line</span><span>Distance</span><span>Size</span></p><p class="note">Tap a country to see it on the globe</p>`+
   rows.map(x=>`<button data-n="${x.n}" class="${x.n===mine?'me':''}"><span>${x.r}. ${x.n}${x.n===mine?' (you)':''}</span><span>${x.p}</span><i>${[x.on,x.pd,x.ps].map(v=>`<u style="width:${v}%"></u>`).join('')}</i></button>`).join('')+'</details></section>'}
 // one thing worth saying about the day, best first
 function highlight(t,total){const others=Object.keys(saved).filter(d=>+d!==day&&saved[d]?.x).map(d=>scoreOf(+d)),all=T.L2.hits.length,p=T.p;
@@ -768,11 +779,11 @@ function end(){show('end');const t=sum(T.p),m=T.m2;$('again').hidden=true;tick()
   $('said').textContent=highlight(T,t);
   // fresh from round 5, the score counts up
   if(fresh&&!still){const t0=performance.now(),id=spin,go=now=>{if(view!=='end')return;const k=Math.min(1,Math.max(0,(now-t0)/1300));$('total').textContent=Math.round(t*(1-(1-k)**3));if(k<1)requestAnimationFrame(go);else if(t>=400)confetti()};$('total').textContent=0;requestAnimationFrame(go)}else $('total').textContent=t;fresh=false;
-  const me=ranked(T.L2).find(x=>x.n===S.a),notes=(me?`${S.a}, ${nth(me.r)} of ${T.L2.hits.length}`:`${S.a}, not on the line`)+(me&&me.p>m.p?`. ${me.p} − ${me.p-m.p}`:'');
+  const me=ranked(T.L2).find(x=>x.n===S.a),notes=(me?`${S.a}, ${nth(me.r)} of ${T.L2.hits.length}`:`${S.a}, not on the line`)+(me&&me.p>m.p?`. ${me.p}${m.w?` − ${m.w*MISS}`:''}${m.again?` − ${m.again*AGAIN}`:''}`:'');
   const rows=[`You said ${degs(S.l)}, it's ${degs(T.home.c[1])}`,notes,`${T.m3.n} of 3 right`,`You said ${gb(S.h)} km, it's ${gb(Math.round(T.km/10)*10)} km`,`${S.f.length} of ${T.L2.hits.length} countries`];
   $('rounds').innerHTML=rows.map((x,i)=>`<div>${icon(ROUNDS[i])}<span>${ROUNDS[i].n}<small>${x}</small></span><b class="${perfect(T,i)?'gold':''}">${T.p[i]}</b></div>`).join('');
   $('lists').innerHTML=listFor(T.L2,S.a)+`<section class="line"><h3>${T.home.name} v ${T.far.name}</h3><ol class="truth">${duelRows()}</ol></section>`;$('tip').textContent='Drag to spin, pinch to zoom, tap a country to name it';
-  L=T.L2;cur=T.home;journey=[T.L2];G.land=1;const c=part(T.far).p;G.lon=c[0]-10;G.lat=c[1]*.6;draw()}
+  L=T.L2;cur=T.home;journey=[T.L2];G.land=1;look(L,L.at+round(L.at,L.hits.find(h=>h[0]===T.far.name)[1])/2);draw()} // halfway along the line, so both countries show
 let fresh=false;
 $('lists').onclick=$('tags').onclick=e=>{const b=e.target.closest('button');if(!b)return;peek=by[b.dataset.n];peekAt=part(peek).p;cv.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});fly({ax:'lat',v:peekAt[1]},peekAt[0],800)};
 function tick(){if(view!=='end')return;if(today()!==day){$('sub').textContent='A new country is ready.';$('again').hidden=false;return}
@@ -811,8 +822,8 @@ const ROUNDS=[
   {n:'Find the line',p:100,i:'<circle cx="12" cy="12" r="9"/><path d="M4 8.5h16"/>',t:'Move the line to the latitude you think the country is on. Closer to its middle scores more.',
     d:[`You start on 100 and lose ${PER} for each degree you're off.`,`Touching the country always gets at least ${TOUCH}.`,'Round two uses the line through its middle, wherever you guessed.']},
   {n:'Go round',p:100,i:'<ellipse cx="12" cy="12" rx="9.5" ry="4"/><circle cx="6" cy="15" r="1.6" fill="var(--onsolid)"/><circle cx="19" cy="9.6" r="1.6" fill="var(--onsolid)"/>',t:'Name a country on the line. Farther and smaller scores more. Then stick, or risk points to beat it.',
-    tab:[['On the line',HOME],['Distance',`up to ${(100-HOME)/2}`],['Size',`up to ${(100-HOME)/2}`],['Each extra right answer',`−${AGAIN}`],['Each miss',`−${MISS}`]],
-    d:['The best answer on the line always gets 100.','You get three guesses. After a right one you can stick, or try to beat it. Your best one counts.','A miss tells you how far off you were. It appears as ❌ when you share.','Territories count too, such as Greenland and Puerto Rico.',"Miss all three and you score 0, and carry on with the best answer's country."]},
+    tab:[['On the line',HOME],['Distance and size together',`up to ${100-HOME}`],['Each extra right answer',`−${AGAIN}`],['Each miss',`−${MISS}`]],
+    d:['The best answer on the line starts at 100, before any costs.','You get three guesses. After a right one you can stick, or try to beat it. Your best one counts.','A miss tells you how far off you were. It appears as ❌ when you share.','Territories count too, such as Greenland and Puerto Rico.',"Miss all three and you score 0, and carry on with the best answer's country."]},
   {n:'Head to head',p:100,i:'<path d="M9 5H3v14h6M15 5h6v14h-6M12 3v18"/>',t:'Tap the winner. Get all three right for a bonus.',
     d:['30 points each, plus 10 for all three.','Some will be close, but none are ties.']},
   {n:'Fly home',p:100,i:'<path d="M21 12 4 4l4 8-4 8zM8 12h13"/>',t:'Guess the distance between the two capitals. Within 100 km gets full marks.',
@@ -887,7 +898,7 @@ function playDemo(el,i,end){let live=true,t0=null,ms=[8500,12500,6400,9200,7000]
 // one dialog for both: the intro steps through all five, the ? button shows one
 let stopDemo=()=>{}, at5=0, tour=false, auto=true;
 function step5(i){stopDemo();at5=i;const R=ROUNDS[i];$('dt').textContent=R.n;$('dp').textContent=tour?'':`${R.p} points`;$('dc').textContent=R.t;
-  $('dd').innerHTML=tour?ROUNDS.map((x,j)=>`<i class="${j===i?'on':''}"></i>`).join(''):'';$('dback').hidden=!tour||!i;$('dskip').hidden=!tour||i===4;$('dgo').textContent=!tour?'Got it':i<4?'Next':'Play';
+  $('dd').innerHTML=tour?ROUNDS.map((x,j)=>`<i class="${j===i?'on':''}"></i>`).join(''):'';$('dback').hidden=!tour||!i;$('dskip').hidden=!tour;$('dskip').style.visibility=i===4?'hidden':'';$('dgo').textContent=!tour?'Got it':i<4?'Next':S.x?'Back to results':S.l!=null?'Resume':'Play';
   stopDemo=playDemo($('ds5'),i,()=>{if(tour&&auto&&i<4){step5(i+1);return false}})}
 function openDemo(i,all){tour=all;auto=true;$('dw').hidden=!all;$('demo').showModal();step5(i)}
 $('dgo').onclick=()=>{if(tour&&at5<4){auto=false;return step5(at5+1)}$('demo').close()};
