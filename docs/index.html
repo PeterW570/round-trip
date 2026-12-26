@@ -317,20 +317,17 @@ function gapTo(L,g){let deg=999;for(const[a,b]of g.spans){const x=L.v<a?a-L.v:L.
 function base(L,g){const best=L.hits.length?Math.max(...L.hits.map(h=>Math.abs(round(L.at,h[1])))):180;
   const sz=(L.hits.length?L.hits:[[g.name]]).map(h=>area(by[h[0]])),big=Math.max(...sz),small=Math.min(...sz);
   const hit=L.hits.find(h=>h[0]===g.name),gap=hit?{deg:0,km:0,p:hit[1]}:gapTo(L,g),d=round(L.at,gap.p);
-  const k=hit?1:gap.km<=223?.5:0;
+  const k=hit?1:0;
   const pd=Math.round(50*k*Math.min(1,Math.abs(d)/best)),ps=Math.round(50*k*Math.min(1,Math.max(0,big>small?(big-area(g))/(big-small):1)));
-  return{hit:!!hit,gap,d,near:k===.5,pd,ps,p:pd+ps}}
+  return{hit:!!hit,gap,d,pd,ps,p:pd+ps}}
 const top=L=>L.hits.length?Math.max(...L.hits.map(h=>base(L,by[h[0]]).p)):100;
 // Being on the line is worth HOME, and distance and size share the rest equally, scaled so the line's best answer is always 100.
-// On the first day a last guess that only just missed got a few points too.
 function mark(L,g){const m=base(L,g),t=top(L),raw=m.p;m.b=m.hit&&raw===t;
-  m.q=m.b?100:Math.min(m.hit?99:50,Math.round(100*raw/t));m.on=m.hit?HOME:0;
-  m.p=m.b?100:m.hit?Math.min(99,HOME+Math.round(m.q*(100-HOME)/100)):Math.round(m.q*HOME/50);
+  m.q=m.b?100:Math.min(99,Math.round(100*raw/t));m.on=m.hit?HOME:0;
+  m.p=m.b?100:m.hit?Math.min(99,HOME+Math.round(m.q*(100-HOME)/100)):0;
   m.pd=raw?Math.round((m.p-m.on)*m.pd/raw):0;m.ps=m.p-m.on-m.pd;return m}
 // w misses and x extra right answers each cost a few points. A right answer can never lose more than it gets for being on the line.
 function charge(m,w,x){m.w=w;m.again=x;m.x=w+(m.hit?0:1);m.p=Math.max(0,m.p-w*MISS-x*AGAIN);return m}
-// the first day's games took percentages off instead, and had hints
-function chargeOld(m,h,w){m.w=w;m.h=h;m.x=w+(m.hit?0:1);m.p=Math.round(m.q*(1-h/4)*(1-w/5));return m}
 const ranked=L=>{const r=L.hits.map(h=>({n:h[0],...mark(L,by[h[0]])})).sort((a,b)=>b.p-a.p);for(const x of r)x.r=1+r.filter(y=>y.p>x.p).length;return r};
 // whole degrees off, where half a degree counts as none, so every country can be hit exactly
 const degOff=x=>Math.max(0,Math.ceil(x-.501));
@@ -362,7 +359,7 @@ function markDuel(t,q){const n=q.filter((x,i)=>winner(t.qs[i],t.home,t.far)===x)
 const flown=err=>Math.max(0,100-Math.round(Math.max(0,err-100)/50)); // round 4, from km off
 function work(s,c,d=day){const t={home:c,p:[],L2:{ax:'lat',v:c.c[1],from:c,at:c.at,hits:c.hits}};
   if(s.l==null)return t;t.m1=markLat(c,s.l);t.p.push(t.m1.p);
-  if(!by[s.a])return t;{const m=mark(t.L2,by[s.a]),w=(s.w||[]).length;if(d>0&&!m.hit){m.p=m.q=0;m.near=false}t.m2=d<1?chargeOld(m,s.ha||0,w):charge(m,w,Math.max(0,(s.b||[]).length-1))}t.p.push(t.m2.p);
+  if(!by[s.a])return t;{const m=mark(t.L2,by[s.a]),w=(s.w||[]).length;t.m2=charge(m,w,Math.max(0,(s.b||[]).length-1))}t.p.push(t.m2.p);
   t.far=t.m2.hit?by[s.a]:by[ranked(t.L2)[0].n];t.qs=pickQs(c,t.far,d);
   t.deg=d3.geoDistance(t.far.cap,c.cap)/RAD;t.km=t.deg*KM;
   if((s.q||[]).length<3)return t;t.m3=markDuel(t,s.q);t.p.push(t.m3.p);
@@ -560,7 +557,7 @@ const nextIs=t=>{$('more').hidden=$('mnote').hidden=$('cost').hidden=true;$('nex
 $('next').onclick=()=>{settle();route()};
 function ask(){L=T.L2;cur=T.home;show('ask');$('q').textContent=`Which country is level with ${nm(cur)}?`;$('tip').textContent='The map stays blank until round four';$('qs').textContent=`Today's line is ${degs(L.v)}. `+(used()?'':`You have ${TRIES} guesses. `)+'Farther and smaller scores more.';
   $('f').hidden=false;misses();$('guess').value='';$('err').textContent='';closeSug();look(L,L.at);draw()}
-// how far off a miss was, from the mainland unless another part was close enough to count
+// how far off a miss was, from the mainland unless another part only just missed
 const offBy=g=>{const L=T.L2,near=gapTo(L,g),y=g.c[1],main=g.spans.filter(([a,b])=>y>=a-.1&&y<=b+.1),x=near.km<=223||!main.length?near:gapTo(L,{...g,spans:main});return`${gb(Math.max(10,Math.round(x.km/10)*10))} km ${x.deg>0?'north':'south'}`};
 // what a right answer is worth after costs, and which is best
 const used=()=>(S.w||[]).length+(S.b||[]).length, worth=n=>charge(mark(T.L2,by[n]),(S.w||[]).length,(S.b||[]).length-1);
@@ -595,12 +592,12 @@ const costNote=m=>[m.w&&`−${m.w*MISS} for ${m.w===1?'a miss':m.w+' misses'}`,m
 function reveal(g,m){const line=T.L2;L=line;
   shown={g,m};show('res');const rows=ranked(line),me=rows.find(x=>x.n===g.name);
   $('pts').textContent=m.p;$('bonus').hidden=true;
-  $('why').textContent=me?`${nm(g,1)} is ${nth(me.r)} of ${rows.length} on the line.`:m.near?`So close. ${nm(g,1)} is about ${offBy(g)} of the line.`:`${nm(g,1)} is about ${offBy(g)} of the line.`;
+  $('why').textContent=me?`${nm(g,1)} is ${nth(me.r)} of ${rows.length} on the line.`:`${nm(g,1)} is about ${offBy(g)} of the line.`;
   // no kilometres here, as round 4 asks for a distance between the same two countries
   $('split').hidden=!m.hit;$('sl').textContent=m.on;$('sd').textContent=m.pd;const far=Math.max(...line.hits.map(h=>Math.abs(round(line.at,h[1])))),q=Math.round(100*Math.abs(m.d)/far);
   $('sdk').textContent=q>=100?'The farthest':q+'% of max';
   $('ss').textContent=m.ps;$('ssk').textContent=gb(g.km2<1000?g.km2:Number(g.km2.toPrecision(3)))+' km²';
-  nextIs('Next round');const c=m.hit||m.near?costNote(m):'';$('cost').hidden=!c;$('cost').textContent=c;
+  nextIs('Next round');const c=m.hit?costNote(m):'';$('cost').hidden=!c;$('cost').textContent=c;
   anim(1100+Math.abs(m.d)*11,k=>{G.trail=k;look(L,L.at+m.d*k)},()=>m.b&&win(m))}
 // ---------- round 3: head to head ----------
 let qi=0;
@@ -756,8 +753,8 @@ function finish(){clearInterval(tick4);clearTimeout(wait);S.x=1;goals=targets(T)
 // ---------- final score ----------
 const sq=(p,max,star)=>star?'⭐':p>=max*.9?'🟩':p>=max*.5?'🟨':p>0?'🟧':'⬛';
 const squares=t=>[0,1,2,3,4].map(i=>sq(t.p[i],100,perfect(t,i))).join('')+'\n'+
-  [['Find the line'],['Go round',t.m2.h,t.m2.x],['Head to head'],['Fly home'],['Name them all']]
-    .map(([n,h,x],i)=>`${n}: ${t.p[i]}/100${h||x?' '+'❌'.repeat(x||0)+'💡'.repeat(h||0):''}`).join('\n');
+  [['Find the line'],['Go round',t.m2.x],['Head to head'],['Fly home'],['Name them all']]
+    .map(([n,x],i)=>`${n}: ${t.p[i]}/100${x?' '+'❌'.repeat(x):''}`).join('\n');
 function listFor(L,mine){const rows=ranked(L);return`<section class="line"><h3>Top ${Math.min(3,rows.length)} on ${degs(L.v)}</h3>`+
   `<ol class="podium">${rows.slice(0,3).map(x=>`<li class="${x.n===mine?'me':''}"><b><span>${nth(x.r)}</span><span>${x.p}</span></b>${x.n}</li>`).join('')}</ol>`+
   `<details><summary>See all ${rows.length}</summary><p class="key"><span>On the line</span><span>Distance</span><span>Size</span></p>`+
@@ -771,7 +768,7 @@ function end(){show('end');const t=sum(T.p),m=T.m2;$('again').hidden=true;tick()
   $('said').textContent=highlight(T,t);
   // fresh from round 5, the score counts up
   if(fresh&&!still){const t0=performance.now(),id=spin,go=now=>{if(view!=='end')return;const k=Math.min(1,Math.max(0,(now-t0)/1300));$('total').textContent=Math.round(t*(1-(1-k)**3));if(k<1)requestAnimationFrame(go);else if(t>=400)confetti()};$('total').textContent=0;requestAnimationFrame(go)}else $('total').textContent=t;fresh=false;
-  const me=ranked(T.L2).find(x=>x.n===S.a),notes=[me?`${S.a}, ${nth(me.r)} of ${T.L2.hits.length}`:`${S.a}, not on the line`,day<1&&m.x&&me&&`${m.x} miss${m.x>1?'es':''}`,m.h&&`${m.h} hint${m.h>1?'s':''}`].filter(Boolean).join(', ')+(day>0&&me&&me.p>m.p?`. ${me.p} − ${me.p-m.p}`:'');
+  const me=ranked(T.L2).find(x=>x.n===S.a),notes=(me?`${S.a}, ${nth(me.r)} of ${T.L2.hits.length}`:`${S.a}, not on the line`)+(me&&me.p>m.p?`. ${me.p} − ${me.p-m.p}`:'');
   const rows=[`You said ${degs(S.l)}, it's ${degs(T.home.c[1])}`,notes,`${T.m3.n} of 3 right`,`You said ${gb(S.h)} km, it's ${gb(Math.round(T.km/10)*10)} km`,`${S.f.length} of ${T.L2.hits.length} countries`];
   $('rounds').innerHTML=rows.map((x,i)=>`<div>${icon(ROUNDS[i])}<span>${ROUNDS[i].n}<small>${x}</small></span><b class="${perfect(T,i)?'gold':''}">${T.p[i]}</b></div>`).join('');
   $('lists').innerHTML=listFor(T.L2,S.a)+`<section class="line"><h3>${T.home.name} v ${T.far.name}</h3><ol class="truth">${duelRows()}</ol></section>`;$('tip').textContent='Drag to spin, pinch to zoom, tap a country to name it';
