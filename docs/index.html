@@ -464,7 +464,9 @@ function draw(){if(!proj||W<20||H<20)return;tagged=[];keepOff=null;cx.clearRect(
   if(shown&&(shown.m.hit||G.trail>=1)){const c=shown.m.hit?G.z:'#ff8fa3';const P=part(shown.g);fill(P.shape,c);dotFor(shown.g,c,P)}
   const own=cur===T.home&&!flight?part(cur).shape:cur.shape;fill(own,view==='play'||view==='ready'?RED:'#fff');
   if(focus){const w=still?2.5:2.5+Math.sin(performance.now()/160);line(part(focus).shape,'#fff',w)}
-  for(const J of lit)if(!r1)line(arc(J,-180,180),'#ffffffcc',2);else if(r1.on)line(arc(lat(r1.m),-180,180),'#fff',3);
+  // white with dark edges, so the line still shows where it crosses a white country
+  const pale=(o,w)=>{line(o,INK,w+5);line(o,'#fff',w)};
+  for(const J of lit)if(!r1)pale(arc(J,-180,180),2);else if(r1.on)pale(arc(lat(r1.m),-180,180),3.5);
   dotFor(cur,view==='play'?RED:'#fff');
   if(G.land>.5)for(const J of lit)for(const h of J.hits)dotFor(by[h[0]],found.has(h[0])?'#fff':G.z,part(by[h[0]]));
   if(flight){dotFor(T.home,'#fff');line(arc(flight.L,0,flight.d),RED,6);if(flight.on&&flight.g>flight.d)line(arc(flight.L,flight.d,flight.g),G.z,5,[2,10])}
@@ -896,7 +898,7 @@ const DEMOS=[
     // the same Earth turns to face Spain and grows, with the guess across it, then a second line travels from the guess to its middle
     const earth=fade<1?`<g opacity="${1-fade}">${latSvg(v)}${t>.02&&t<.31?finger(latX(v)+4,LY-LR*Math.sin(v*RAD)+26,t>.045&&t<.28):''}</g>`:'';if(!fade)return fit(360,300,earth);
     const x=mix(LX,180,z),b=ball(x,150,LR*8**z,c.c[0],mid*z),go=ease(t,.68,.86),at=mix(43,mid,go),off=degOff(43-at),q=b.pr([c.c[0]-7.5,43]),p=b.pr([c.c[0]-7.5,at]),n=b.pr([c.c[0],mid]);
-    return fit(360,300,earth+framed('dz',300,b.sea+`<path d="${b.d(c.shape)}" fill="#fff"/>${go?`<path d="${b.ring(at)}" fill="none" stroke="#fff" stroke-width="3"/>`:''}<path d="${b.ring(43)}" fill="none" stroke="#ff3355" stroke-width="5"/>`+
+    return fit(360,300,earth+framed('dz',300,b.sea+`<path d="${b.d(c.shape)}" fill="#fff"/>${go?`<path d="${b.ring(at)}" fill="none" stroke="${INK}" stroke-width="9"/><path d="${b.ring(at)}" fill="none" stroke="#fff" stroke-width="4"/>`:''}<path d="${b.ring(43)}" fill="none" stroke="#ff3355" stroke-width="5"/>`+
       (go<1?'':dotAt(n,'#fff'))+plate('Spain',w=>n[0]-w/2,n[1]+13,'#fff',INK)+(off?`<path d="M${q}L${p}" stroke="#ff3355" stroke-width="4"/>${plate(`${off}° off`,w=>off>1?q[0]+10:q[0]-w/2,off>1?(p[1]+q[1])/2-15:q[1]-40,'#ff3355',INK)}`:'')+(z<1?'':
       `<rect x="116" y="14" width="128" height="50" rx="14" fill="#ffc72e" stroke="${INK}" stroke-width="3"/>${words(180,48,`+${markLat(c,mid+43-at).p}`,31,INK)}`),fade))},
   t=>{const A=by.Spain,LN={ax:'lat',v:A.c[1],from:A,at:A.at,hits:A.hits};
@@ -944,9 +946,11 @@ function playDemo(el,i,end){let live=true,t0=null,ms=[8500,14000,6400,9200,7000]
 let stopDemo=()=>{}, at5=0, tour=false, auto=true;
 function step5(i){stopDemo();at5=i;const R=ROUNDS[i];$('dt').textContent=R.n;$('dp').textContent=tour?'':`${R.p} points`;$('dc').textContent=R.t;
   $('dd').innerHTML=tour?ROUNDS.map((x,j)=>`<i class="${j===i?'on':''}"></i>`).join(''):'';$('dback').hidden=!tour||!i;$('dskip').hidden=!tour;$('dskip').style.visibility=i===4?'hidden':'';$('dgo').textContent=!tour?'Got it':i<4?'Next':S.x?'Back to results':S.l!=null?'Resume':'Play';
-  stopDemo=playDemo($('ds5'),i,()=>{if(tour&&auto&&i<4){step5(i+1);return false}})}
-function openDemo(i,all){tour=all;auto=true;$('dw').hidden=!all;$('demo').showModal();step5(i)}
-$('dgo').onclick=()=>{if(tour&&at5<4){auto=false;return step5(at5+1)}$('demo').close()};
+  stopDemo=playDemo($('ds5'),i,()=>{if(tour&&auto&&i<4){step5(i+1);turned=performance.now();return false}})}
+function openDemo(i,all){tour=all;turned=-1e4;auto=true;$('dw').hidden=!all;$('demo').showModal();step5(i)}
+// a tap on Next just after the intro moved on by itself was meant for the slide before, so it only stops the autoplay
+let turned=-1e4;
+$('dgo').onclick=()=>{if(tour&&auto&&performance.now()-turned<700){auto=false;return}if(tour&&at5<4){auto=false;return step5(at5+1)}$('demo').close()};
 $('dback').onclick=()=>{auto=false;step5(at5-1)};$('dskip').onclick=()=>$('demo').close();
 $('demo').onclose=()=>{stopDemo();$('ds5').innerHTML=''};
 $('bWatch').onclick=()=>{$('help').close();openDemo(0,true)};
