@@ -168,8 +168,11 @@ form button{height:52px}
 #play form{margin-top:8px}
 #hint{min-height:61px;font-size:15px;font-weight:700;padding-top:8px}
 /* one row of matches, so the map stays in view */
-#opts{top:64px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0;background:none;box-shadow:none;border-radius:0}
-#opts li{flex:none;white-space:nowrap;background:var(--card);padding:10px 14px;font-weight:700}#opts li[aria-selected=true]{background:var(--solid);color:var(--onsolid)}
+:is(#sug,#opts){display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;box-shadow:none;border-radius:0}
+#opts{top:64px;padding:0;background:none}
+/* in round 2 the row covers whatever is below the box, so nothing moves */
+#sug{top:57px;padding:7px 0 9px;background:var(--bg)}
+:is(#sug,#opts) li{flex:none;white-space:nowrap;background:var(--card);padding:10px 14px;font-weight:700}:is(#sug,#opts) li[aria-selected=true]{background:var(--solid);color:var(--onsolid)}
 #skip{background:var(--card);color:var(--fg)}
 </style>
 <section id="play" hidden><h1 class="sr">Round 5: Name them all</h1>
@@ -208,7 +211,6 @@ body[data-view=res] #globe{height:min(72vw,440px)}
 body:is([data-view=duel],[data-view=home]) #globe{display:none}
 body[data-view=play] #globe{margin-top:4px;border-radius:16px;touch-action:none}
 body[data-view=play] #globe{height:min(62vw,360px,max(150px,calc(var(--vv,100vh) - 173px)))}
-@media (pointer:coarse){body.typing[data-view=ask] :is(header,#dots,#now,#qs){display:none}body.typing[data-view=ask] main{padding-top:10px}}
 /* with a real keyboard there's room to spare */
 @media (hover:hover) and (pointer:fine) and (min-height:640px){body[data-view=play] #globe{height:min(640px,calc(100vh - 180px))}}
 body[data-flat] #gw{display:none}
@@ -597,7 +599,7 @@ function lineSet(){const m=T.m1,c=T.home,v=c.c[1],mid=degs(v);L={...T.L2,hits:[]
 const nextIs=t=>{$('more').hidden=$('mnote').hidden=$('cost').hidden=true;$('next').textContent=t;$('next').focus({preventScroll:true});scrollTo(0,0)};
 $('next').onclick=()=>{settle();route()};
 function ask(){L=T.L2;cur=T.home;show('ask');$('q').textContent=`Name a country level with ${nm(cur)}`;$('tip').textContent='The map stays blank until round four';
-  $('f').hidden=false;misses();$('guess').value='';$('err').textContent='';closeSug();if(!used()){hop=0;away=null;document.body.classList.remove('typing')}
+  $('f').hidden=false;misses();$('guess').value='';$('err').textContent='';closeSug();if(!used()){hop=0;away=null}
   // trying again starts from the last guess, easing out of any close-up
   look(L,L.at+hop);draw()}
 // where the last guess was: hop degrees along the line from today's country, or away at a country that isn't on it
@@ -870,13 +872,12 @@ function matches(v,skip,max){const rank=c=>says(c,v)?-1:c.key.startsWith(v)?0:c.
 function suggest(){const v=norm($('guess').value);$('err').textContent='';if(!v)return closeSug();
   list=matches(v,c=>c===cur||tried(c),5);sel=0;
   if(!list.length||(list.length===1&&list[0].key===v))return closeSug();drawSug()}
-function drawSug(){$('sug').innerHTML=list.map((c,i)=>`<li role="option" id="o${i}" aria-selected="${i===sel}">${c.name}</li>`).join('');$('sug').hidden=false;$('guess').setAttribute('aria-expanded','true');$('guess').setAttribute('aria-activedescendant','o'+sel)}
+function drawSug(){$('sug').innerHTML=list.map((c,i)=>`<li role="option" id="o${i}" aria-selected="${i===sel}">${c.name}</li>`).join('');$('sug').hidden=false;$('sug').children[sel]?.scrollIntoView({block:'nearest',inline:'nearest'});$('guess').setAttribute('aria-expanded','true');$('guess').setAttribute('aria-activedescendant','o'+sel)}
 const choose=c=>{$('guess').value=c.name;closeSug();$('guess').focus()};
 $('guess').oninput=suggest;
-// on a touchscreen the box moves to the top while typing, clear of the keyboard. It waits a moment to move back, so a tap on Guess still lands.
-// After a guess it stays there, as moving back would push the globe down just as the plane sets off.
-let typing=0, sent=false;
-$('guess').onfocus=()=>{clearTimeout(typing);document.body.classList.add('typing')};$('guess').onblur=()=>{if(sent)return;typing=setTimeout(()=>document.body.classList.remove('typing'),200)};
+// Tapping the box shouldn't move the page. Phones scroll to a box when it's tapped, unless it's focused this way.
+{const p=$('guess');let y=0;p.addEventListener('touchstart',e=>{y=e.touches[0].clientY},{passive:true});
+  p.addEventListener('touchend',e=>{if(document.activeElement===p||Math.abs(e.changedTouches[0].clientY-y)>10)return;e.preventDefault();p.focus({preventScroll:true})})}
 $('f').querySelector('button').onmousedown=e=>e.preventDefault();
 const room=()=>root.style.setProperty('--vv',Math.round(window.visualViewport?.height||innerHeight)+'px');room();window.visualViewport?.addEventListener('resize',room);
 $('guess').onkeydown=e=>{if(!list.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:list.length-1))%list.length;drawSug()}if(e.key==='Escape')closeSug()};
@@ -886,7 +887,7 @@ $('f').onsubmit=e=>{e.preventDefault();const v=norm($('guess').value);if(!v)retu
   const c=C.find(c=>c.key===v);
   if(c===cur)return $('err').textContent='Pick a different country from the one shown.';
   if(c&&tried(c))return $('err').textContent=`You've already tried ${nm(c)}.`;
-  if(c){closeSug();clearTimeout(typing);sent=true;$('guess').blur();sent=false;return answer(c)}
+  if(c){closeSug();$('guess').blur();return answer(c)}
   if(list.length)return choose(list[sel]);
   $('err').textContent="That isn't on the country list. Try another spelling."};
 
