@@ -566,7 +566,7 @@ const tint=()=>{root.style.setProperty('--zone',G.z);const m=document.querySelec
 const retheme=()=>{tint();draw()};
 night.addEventListener('change',retheme);new MutationObserver(retheme).observe(root,{attributes:true,attributeFilter:['data-theme']});
 const perfect=(t,i)=>t.p[i]===100;
-const show=v=>{turnTo(v);view=v;delete document.body.dataset.flat;fingers.clear();pinch=drag=null;zoomUI();$('zoom').hidden=!['ask','res','ready','play','end'].includes(v);document.body.dataset.view=v;for(const i of['lat','ask','duel','home','res','ready','play','end'])$(i).hidden=i!==v;
+const show=v=>{if(v!=='ask')document.querySelector('main').style.minHeight='';turnTo(v);view=v;delete document.body.dataset.flat;fingers.clear();pinch=drag=null;zoomUI();$('zoom').hidden=!['ask','res','ready','play','end'].includes(v);document.body.dataset.view=v;for(const i of['lat','ask','duel','home','res','ready','play','end'])$(i).hidden=i!==v;
   $('lists').hidden=v!=='end';$('tags').hidden=$('truth').hidden=true;$('tip').textContent=$('cap').textContent='';$('tip').hidden=false;$('picked').hidden=true;
   $('dots').innerHTML=[0,1,2,3,4].map(i=>`<i class="${T.p[i]!=null?(perfect(T,i)?'done gold':'done'):i===T.p.length&&v!=='res'?'now':''}">${T.p[i]??''}</i>`).join('');$('day').textContent='#'+(day+1)};
 function clear(){air=null;G.user=1;busy=false;r1=false;flight=null;spin++;party++;shown=focus=peek=journey=null;found=new Set();G.trail=G.lap=G.land=0;G.zoom=1}
@@ -875,6 +875,13 @@ function suggest(){const v=norm($('guess').value);$('err').textContent='';if(!v)
 function drawSug(){$('sug').innerHTML=list.map((c,i)=>`<li role="option" id="o${i}" aria-selected="${i===sel}">${c.name}</li>`).join('');$('sug').hidden=false;$('sug').children[sel]?.scrollIntoView({block:'nearest',inline:'nearest'});$('guess').setAttribute('aria-expanded','true');$('guess').setAttribute('aria-activedescendant','o'+sel)}
 const choose=c=>{$('guess').value=c.name;closeSug();$('guess').focus()};
 $('guess').oninput=suggest;
+// On a phone, tapping the box scrolls it to the top, clear of the keyboard. It stays there after a wrong guess, so the globe is in view for the flight.
+const phone=matchMedia('(pointer:coarse) and (max-width:700px)'), page=document.querySelector('main');
+function boxUp(){if(view!=='ask'||document.activeElement!==$('guess')||!phone.matches)return;const y=Math.max(0,Math.round($('f').getBoundingClientRect().top+scrollY-10));
+  page.style.minHeight=`calc(100lvh + ${y}px)`; // enough page below to scroll that far
+  if(Math.abs(scrollY-y)>3)scrollTo({top:y,behavior:still?'auto':'smooth'})}
+$('guess').onfocus=()=>setTimeout(boxUp);
+window.visualViewport?.addEventListener('resize',boxUp); // again once the keyboard is up, in case the browser scrolled too
 $('f').querySelector('button').onmousedown=e=>e.preventDefault();
 const room=()=>root.style.setProperty('--vv',Math.round(window.visualViewport?.height||innerHeight)+'px');room();window.visualViewport?.addEventListener('resize',room);
 $('guess').onkeydown=e=>{if(!list.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:list.length-1))%list.length;drawSug()}if(e.key==='Escape')closeSug()};
