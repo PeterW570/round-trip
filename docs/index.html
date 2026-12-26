@@ -823,8 +823,10 @@ function finish(){clearInterval(tick4);clearTimeout(wait);S.x=1;goals=targets(T)
 const sq=(p,max,star)=>star?'⭐':p>=max*.9?'🟩':p>=max*.5?'🟨':p>0?'🟧':'⬛';
 // round 2's guesses in order. Games saved before the order was kept show the misses first.
 const guessed=t=>{const n=(S.b||[]).length;return[...S.g||''].length===t.m2.x+n?S.g:'❌'.repeat(t.m2.x)+'✅'.repeat(n)};
+// and how the best answer ranked, without naming it
+const placed=t=>{const x=t.m2.hit&&ranked(t.L2).find(x=>x.n===S.a);return x?` ${nth(x.r)} of ${t.L2.hits.length}`:''};
 const squares=t=>[0,1,2,3,4].map(i=>sq(t.p[i],100,perfect(t,i))).join('')+'\n'+
-  [['Find the line'],['Go round',guessed(t)],['Head to head'],['Fly home'],['Name them all']]
+  [['Find the line'],['Go round',guessed(t)+placed(t)],['Head to head'],['Fly home'],['Name them all']]
     .map(([n,x],i)=>`${n}: ${t.p[i]}/100${x?' '+x:''}`).join('\n');
 function listFor(L,mine){const rows=ranked(L);return`<section class="line"><h2>Top ${Math.min(3,rows.length)} on ${degs(L.v)}</h2>`+
   `<ol class="podium">${rows.slice(0,3).map(x=>`<li><button data-n="${x.n}" class="${x.n===mine?'me':''}"><b><span>${nth(x.r)}</span><span>${x.p}</span></b>${x.n}</button></li>`).join('')}</ol>`+
@@ -905,7 +907,7 @@ const ROUNDS=[
     d:[`You start on 100 and lose ${PER} for each degree you're off.`,`Touching the country always gets at least ${TOUCH}.`,'Round two uses the line through its middle, wherever you guessed.']},
   {n:'Go round',p:100,i:'<ellipse cx="12" cy="12" rx="9.5" ry="4"/><circle cx="6" cy="15" r="1.6" fill="var(--onsolid)"/><circle cx="19" cy="9.6" r="1.6" fill="var(--onsolid)"/>',t:'Name a country on the line. Farther and smaller scores more. Then stick, or risk points to beat it.',
     tab:[['On the line',HOME],['Distance and size together',`up to ${100-HOME}`],['Each extra right answer',`−${AGAIN}`],['Each miss',`−${MISS}`]],
-    d:['The best answer on the line starts at 100, before any costs.','You get three guesses. After a right one you can stick, or try to beat it. Your best one counts.','A miss tells you how far off you were. When you share, your guesses show as ✅ and ❌ in order.','Territories count too, such as Greenland and Puerto Rico.',"Miss all three and you score 0, and carry on with the best answer's country."]},
+    d:['The best answer on the line starts at 100, before any costs.','You get three guesses. After a right one you can stick, or try to beat it. Your best one counts.','A miss tells you how far off you were. When you share, your guesses show as ✅ and ❌ in order, with how your best answer ranked.','Territories count too, such as Greenland and Puerto Rico.',"Miss all three and you score 0, and carry on with the best answer's country."]},
   {n:'Head to head',p:100,i:'<path d="M9 5H3v14h6M15 5h6v14h-6M12 3v18"/>',t:'Tap the winner. Get all three right for a bonus.',
     d:['30 points each, plus 10 for all three.','Some will be close, but none are ties.']},
   {n:'Fly home',p:100,i:'<path d="M21 12 4 4l4 8-4 8zM8 12h13"/>',t:'Guess the distance between the two capitals. Within 100 km gets full marks.',
