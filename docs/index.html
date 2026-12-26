@@ -875,9 +875,6 @@ function suggest(){const v=norm($('guess').value);$('err').textContent='';if(!v)
 function drawSug(){$('sug').innerHTML=list.map((c,i)=>`<li role="option" id="o${i}" aria-selected="${i===sel}">${c.name}</li>`).join('');$('sug').hidden=false;$('sug').children[sel]?.scrollIntoView({block:'nearest',inline:'nearest'});$('guess').setAttribute('aria-expanded','true');$('guess').setAttribute('aria-activedescendant','o'+sel)}
 const choose=c=>{$('guess').value=c.name;closeSug();$('guess').focus()};
 $('guess').oninput=suggest;
-// Tapping the box shouldn't move the page. Phones scroll to a box when it's tapped, unless it's focused this way.
-{const p=$('guess');let y=0;p.addEventListener('touchstart',e=>{y=e.touches[0].clientY},{passive:true});
-  p.addEventListener('touchend',e=>{if(document.activeElement===p||Math.abs(e.changedTouches[0].clientY-y)>10)return;e.preventDefault();p.focus({preventScroll:true})})}
 $('f').querySelector('button').onmousedown=e=>e.preventDefault();
 const room=()=>root.style.setProperty('--vv',Math.round(window.visualViewport?.height||innerHeight)+'px');room();window.visualViewport?.addEventListener('resize',room);
 $('guess').onkeydown=e=>{if(!list.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:list.length-1))%list.length;drawSug()}if(e.key==='Escape')closeSug()};
