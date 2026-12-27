@@ -80,6 +80,8 @@ form button{height:52px}
  <svg id="latsvg" class="earth" viewBox="0 0 360 300" aria-hidden="true"></svg>
  <div class="lockrow"><button id="dn" class="step" aria-label="One degree south">↓</button><button id="lock">Lock in</button><button id="up" class="step" aria-label="One degree north">↑</button></div>
  <p id="lhint" class="under" role="status"></p>
+ <ul id="clues" role="status" hidden></ul>
+ <button id="clue" class="quiet"></button>
 </section>
 <section id="ask">
  <h2 id="q">Loading the world…</h2><p id="qs"></p>
@@ -206,6 +208,8 @@ body[data-view=end] #dots{display:none}
 <style>
 #globe{display:block;width:100%;height:min(92vw,520px);margin-top:14px;touch-action:pan-y;cursor:grab}
 #latsvg{cursor:ns-resize}
+#clues{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-weight:700}#clues li{background:var(--card);border-radius:10px;padding:6px 12px}
+#clue{display:block;margin:4px auto 0;text-decoration:underline;text-underline-offset:3px}
 /* the Earth gives way to the buttons on short screens */
 #latsvg{max-width:clamp(230px,calc((100svh - 330px)*1.2),440px)}#path{max-width:clamp(230px,calc((100svh - 350px)*1.06),440px)}
 body[data-view=res] #globe{height:min(72vw,440px)}
@@ -300,7 +304,7 @@ const $=i=>document.getElementById(i), INK='#0d2733', RED='#ff3355';
 const night=matchMedia('(prefers-color-scheme:dark)'), root=document.documentElement;
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':night.matches;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v11', PER=4, TOUCH=50, FLOOR=1000, SECS=30, EXTRA=2.5, TRIES=3, HOME=40, MISS=15, AGAIN=5, LINK='https://round-trip.peterweightman.com/';
+const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v11', PER=4, TOUCH=50, FLOOR=1000, SECS=30, EXTRA=2.5, TRIES=3, CLUES=[5,10,5], HOME=40, MISS=15, AGAIN=5, LINK='https://round-trip.peterweightman.com/';
 let C=[], by={}, land;  // countries, lookup by name, all land
 let deck=[], day=0;
 let S={};                         // today's answers: l latitude, a round 2 answer once settled, b right answers, w misses, q round 3 picks (0 today's country, 1 the round 2 country), h km, t clock started, f names found, x finished
@@ -363,6 +367,11 @@ function charge(m,w,x){m.w=w;m.again=x;m.x=w+(m.hit?0:1);m.p=Math.max(0,m.p-w*MI
 const ranked=L=>{const r=L.hits.map(h=>({n:h[0],...mark(L,by[h[0]])})).sort((a,b)=>b.p-a.p);for(const x of r)x.r=1+r.filter(y=>y.p>x.p).length;return r};
 // whole degrees off, where half a degree counts as none, so every country can be hit exactly
 const degOff=x=>Math.max(0,Math.ceil(x-.501));
+// round 1's hints, each narrowing the last. A half is only offered if the first two hints leave it open.
+function clues(c){const y=c.c[1],ns=y>=0?'northern':'southern',peers=C.filter(x=>x.cont===c.cont&&!x.terr),above=x=>peers.filter(z=>z.c[1]>x.c[1]).length,half=x=>Math.sign((peers.length-1)/2-above(x)),
+    open=new Set(peers.filter(x=>x.c[1]>=0===y>=0).map(half)).size>1;
+  return[['hemisphere',c.spans.some(([a,b])=>a<0&&b>0)?`Its middle is in the ${ns} hemisphere`:`In the ${ns} hemisphere`],['continent',`In ${c.cont}`],...half(c)&&open?[['which half',`In the ${half(c)>0?'northern':'southern'} half of its countries`]]:[]]}
+const clueCost=s=>CLUES.slice(0,s.cl||0).reduce((a,b)=>a+b,0);
 function markLat(c,l){const off=Math.abs(l-c.c[1]),own=c.spans.some(([a,b])=>l>=a&&l<=b);
   return{own,off,p:Math.max(own||off<=1?TOUCH:0,100-PER*degOff(off))}}
 // Round 3: today's country against the round 2 country. e names a figure that can be an estimate.
@@ -393,7 +402,7 @@ const pickQs=(a,b,d)=>qOrder(d).filter(Q=>fair(Q,a,b)).slice(0,3);
 function markDuel(t,q){const n=q.filter((x,i)=>winner(t.qs[i],t.home,t.far)===x).length,b=n===3?10:0;return{n,b,pre:n*30,p:n*30+b}}
 const flown=err=>Math.max(0,100-Math.round(Math.max(0,err-100)/50)); // round 4, from km off
 function work(s,c,d=day){const t={home:c,p:[],L2:{ax:'lat',v:c.c[1],from:c,at:c.at,hits:c.hits}};
-  if(s.l==null)return t;t.m1=markLat(c,s.l);t.p.push(t.m1.p);
+  if(s.l==null)return t;t.m1=markLat(c,s.l);t.m1.raw=t.m1.p;t.m1.p=Math.max(0,t.m1.p-clueCost(s));t.p.push(t.m1.p);
   if(!by[s.a])return t;{const m=mark(t.L2,by[s.a]),w=(s.w||[]).length;t.m2=charge(m,w,Math.max(0,(s.b||[]).length-1))}t.p.push(t.m2.p);
   t.far=t.m2.hit?by[s.a]:by[ranked(t.L2)[0].n];t.qs=pickQs(c,t.far,d);
   t.deg=d3.geoDistance(t.far.cap,c.cap)/RAD;t.km=t.deg*KM;
@@ -579,7 +588,10 @@ function route(){update();clear();cur=T.home;const n=T.p.length;scrollTo(0,0);
   if(n===3)return askHome();
   if(n===4){if(!S.t)return ready();finish();if(S.f.length<goals.length)$('why').textContent+=' Round 5 ended when you left the page.';return}
   end()}
-function askLat(){L=null;show('lat');latDone=false;$('lq').textContent=`What latitude is ${nm(cur)} on?`;$('lhint').textContent='Drag the line up or down';setLat(0)}
+function askLat(){L=null;show('lat');latDone=false;$('lq').textContent=`What latitude is ${nm(cur)} on?`;$('lhint').textContent='Drag the line up or down';setLat(0);drawClues()}
+function drawClues(){const all=clues(cur),n=S.cl||0;$('clues').innerHTML=all.slice(0,n).map(x=>`<li>${x[1]}</li>`).join('');$('clues').hidden=!n;$('lhint').hidden=!!n;
+  $('clue').hidden=n>=all.length;if(n<all.length)$('clue').textContent=`Hint: ${all[n][0]} (−${CLUES[n]})`}
+$('clue').onclick=()=>{if(latDone)return;S.cl=(S.cl||0)+1;save();drawClues();if($('clue').hidden)$('lock').focus({preventScroll:true})};
 $('lock').onclick=()=>{if(latDone)return;latDone=true;S.l=guess;save();update();lineSet()};
 // a segment of the top bar stays empty until its score is known
 const hold=i=>{const p=$('dots').children[i];p.textContent=p.className='';return()=>{p.textContent=T.p[i];p.className=perfect(T,i)?'done gold':'done'}};
@@ -590,12 +602,12 @@ function closeUp(th,f,max){const w=cv.clientWidth,h=cv.clientHeight,x=Math.sin(M
 function lineSet(){const m=T.m1,c=T.home,v=c.c[1],mid=degs(v);L={...T.L2,hits:[]};cur=c;G.z=zone(v);tint();show('res');
   const ys=nearParts(c).coordinates.flatMap(p=>p[0].map(q=>q[1])).concat(v,S.l),lo=ys.reduce((a,b)=>Math.min(a,b)),hi=ys.reduce((a,b)=>Math.max(a,b)),
     wide=Math.sqrt(c.km2)/111,to=closeUp(Math.max((hi-lo)/2,wide*.6,1),.62,9),land=hold(0);
-  r1={v:S.l,m:S.l};$('pts').textContent=100;
+  r1={v:S.l,m:S.l};const paid=clueCost(S);$('pts').textContent=100-paid;
   $('split').hidden=$('bonus').hidden=true;
   $('why').textContent=`You said ${degs(S.l)}.`;
-  nextIs('Next round');G.lon=c.c[0];G.lat=0;const gone=Math.abs(S.l-v);
+  nextIs('Next round');$('cost').hidden=!paid;$('cost').textContent=paid?`−${paid} for ${S.cl} hint${S.cl>1?'s':''}`:'';G.lon=c.c[0];G.lat=0;const gone=Math.abs(S.l-v);
   anim(1500,k=>{G.lat=(lo+hi)/2*k;G.zoom=to**k;zoomUI()},()=>anim(450,()=>{},()=>{r1.on=true;
-    anim(gone<.5?0:800+Math.min(1000,gone*35),k=>{r1.m=S.l+(v-S.l)*k;$('pts').textContent=markLat(c,v+S.l-r1.m).p},()=>{r1.done=true;draw();$('pts').textContent=m.p;land();
+    anim(gone<.5?0:800+Math.min(1000,gone*35),k=>{r1.m=S.l+(v-S.l)*k;$('pts').textContent=Math.max(0,markLat(c,v+S.l-r1.m).p-paid)},()=>{r1.done=true;draw();$('pts').textContent=m.p;land();
       $('why').textContent=(!degOff(m.off)?`Spot on. ${nm(c,1)} is on ${mid}.`:m.own?`${degs(S.l)} touches ${nm(c)}. Its middle is on ${mid}.`:m.off<=1?`Within a degree. ${nm(c,1)} is on ${mid}.`:`${nm(c,1)} is on ${mid}.`)+" That's today's line."})}))}
 const nextIs=t=>{$('more').hidden=$('mnote').hidden=$('cost').hidden=true;$('next').textContent=t;$('next').focus({preventScroll:true});scrollTo(0,0)};
 $('next').onclick=()=>{settle();route()};
@@ -842,7 +854,7 @@ function end(){show('end');const t=sum(T.p),m=T.m2;$('again').hidden=true;tick()
   // fresh from round 5, the score counts up
   if(fresh&&!still){const t0=performance.now(),id=spin,go=now=>{if(view!=='end')return;const k=Math.min(1,Math.max(0,(now-t0)/1300));$('total').textContent=Math.round(t*(1-(1-k)**3));if(k<1)requestAnimationFrame(go);else if(t>=400)confetti()};$('total').textContent=0;requestAnimationFrame(go)}else $('total').textContent=t;fresh=false;
   const me=ranked(T.L2).find(x=>x.n===S.a),notes=(me?`${S.a}, ${nth(me.r)} of ${T.L2.hits.length}`:`${S.a}, not on the line`)+(me&&me.p>m.p?`. ${me.p}${m.w?` − ${m.w*MISS}`:''}${m.again?` − ${m.again*AGAIN}`:''}`:'');
-  const rows=[`You said ${degs(S.l)}, it's ${degs(T.home.c[1])}`,notes,`${T.m3.n} of 3 right`,`You said ${gb(S.h)} km, it's ${gb(Math.round(T.km/10)*10)} km`,`${S.f.length} of ${T.L2.hits.length} countries`];
+  const rows=[`You said ${degs(S.l)}, it's ${degs(T.home.c[1])}`+(S.cl?`. ${T.m1.raw} − ${clueCost(S)}`:''),notes,`${T.m3.n} of 3 right`,`You said ${gb(S.h)} km, it's ${gb(Math.round(T.km/10)*10)} km`,`${S.f.length} of ${T.L2.hits.length} countries`];
   $('rounds').innerHTML=rows.map((x,i)=>`<div>${icon(ROUNDS[i])}<span>${ROUNDS[i].n}<small>${x}</small></span><b class="${perfect(T,i)?'gold':''}">${T.p[i]}</b></div>`).join('');
   $('lists').innerHTML=listFor(T.L2,S.a)+`<section class="line"><h2>${T.home.name} v ${T.far.name}</h2><ol class="truth">${duelRows()}</ol></section>`;$('tip').textContent=mouse?'Drag to spin, + and − to zoom, click a country to name it':'Drag to spin, pinch to zoom, tap a country to name it';chosen();
   L=T.L2;cur=T.home;journey=[T.L2];G.land=1;look(L,L.at+round(L.at,L.hits.find(h=>h[0]===T.far.name)[1])/2);draw()} // halfway along the line, so both countries show
@@ -904,7 +916,7 @@ $('f').onsubmit=e=>{e.preventDefault();const v=norm($('guess').value);if(!v)retu
 // ---------- how each round works ----------
 const ROUNDS=[
   {n:'Find the line',p:100,i:'<circle cx="12" cy="12" r="9"/><path d="M4 8.5h16"/>',t:'Move the line to the latitude you think the country is on. Closer to its middle scores more.',
-    d:[`You start on 100 and lose ${PER} for each degree you're off.`,`Touching the country always gets at least ${TOUCH}.`,'Round two uses the line through its middle, wherever you guessed.']},
+    d:[`You start on 100 and lose ${PER} for each degree you're off.`,`Touching the country always gets at least ${TOUCH}, before any hints.`,`Stuck? Hints for the hemisphere, continent and which half cost ${CLUES[0]}, ${CLUES[1]} and ${CLUES[2]}.`,'Round two uses the line through its middle, wherever you guessed.']},
   {n:'Go round',p:100,i:'<ellipse cx="12" cy="12" rx="9.5" ry="4"/><circle cx="6" cy="15" r="1.6" fill="var(--onsolid)"/><circle cx="19" cy="9.6" r="1.6" fill="var(--onsolid)"/>',t:'Name a country on the line. Farther and smaller scores more. Then stick, or risk points to beat it.',
     tab:[['On the line',HOME],['Distance and size together',`up to ${100-HOME}`],['Each extra right answer',`−${AGAIN}`],['Each miss',`−${MISS}`]],
     d:['The best answer on the line starts at 100, before any costs.','You get three guesses. After a right one you can stick, or try to beat it. Your best one counts.','A miss tells you how far off you were. When you share, your guesses show as ✅ and ❌ in order, with how your best answer ranked.','Territories count too, such as Greenland and Puerto Rico.',"Miss all three and you score 0, and carry on with the best answer's country."]},
