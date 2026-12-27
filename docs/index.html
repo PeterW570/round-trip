@@ -79,9 +79,8 @@ form button{height:52px}
  <input type="range" id="latr" class="ghost" min="-55" max="83" step="1" value="0" aria-label="Latitude">
  <svg id="latsvg" class="earth" viewBox="0 0 360 300" aria-hidden="true"></svg>
  <div class="lockrow"><button id="dn" class="step" aria-label="One degree south">↓</button><button id="lock">Lock in</button><button id="up" class="step" aria-label="One degree north">↑</button></div>
- <p id="lhint" class="under" role="status"></p>
- <ul id="clues" role="status" hidden></ul>
- <button id="clue" class="quiet"></button>
+ <div id="clues" role="group" aria-label="Hints"></div>
+ <p id="lhint" class="sr" role="status"></p>
 </section>
 <section id="ask">
  <h2 id="q">Loading the world…</h2><p id="qs"></p>
@@ -208,8 +207,10 @@ body[data-view=end] #dots{display:none}
 <style>
 #globe{display:block;width:100%;height:min(92vw,520px);margin-top:14px;touch-action:pan-y;cursor:grab}
 #latsvg{cursor:ns-resize}
-#clues{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-weight:700}#clues li{background:var(--card);border-radius:10px;padding:6px 12px}
-#clue{display:block;margin:4px auto 0;text-decoration:underline;text-underline-offset:3px}
+#clues{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px;margin-top:10px}
+#clues>*{display:flex;flex-direction:column;justify-content:space-between;min-height:72px;padding:8px 10px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.2;text-align:left}
+#clues button{background:none;color:var(--fg);box-shadow:inset 0 0 0 2px var(--fg)}#clues button:disabled{opacity:.5;cursor:default}#clues button b{font-size:20px;font-weight:900}
+#clues div{background:var(--card);justify-content:center;font-size:14px}#clues div b{font-size:18px;font-weight:900;line-height:1.1}
 /* the Earth gives way to the buttons on short screens */
 #latsvg{max-width:clamp(230px,calc((100svh - 330px)*1.2),440px)}#path{max-width:clamp(230px,calc((100svh - 350px)*1.06),440px)}
 body[data-view=res] #globe{height:min(72vw,440px)}
@@ -370,7 +371,8 @@ const degOff=x=>Math.max(0,Math.ceil(x-.501));
 // round 1's hints, each narrowing the last. A half is only offered if the first two hints leave it open.
 function clues(c){const y=c.c[1],ns=y>=0?'northern':'southern',peers=C.filter(x=>x.cont===c.cont&&!x.terr),above=x=>peers.filter(z=>z.c[1]>x.c[1]).length,half=x=>Math.sign((peers.length-1)/2-above(x)),
     open=new Set(peers.filter(x=>x.c[1]>=0===y>=0).map(half)).size>1;
-  return[['hemisphere',c.spans.some(([a,b])=>a<0&&b>0)?`Its middle is in the ${ns} hemisphere`:`In the ${ns} hemisphere`],['continent',`In ${c.cont}`],...half(c)&&open?[['which half',`In the ${half(c)>0?'northern':'southern'} half of its countries`]]:[]]}
+  return[['Hemisphere',...c.spans.some(([a,b])=>a<0&&b>0)?[`Its middle is in the ${ns} hemisphere`,`${cap(ns)} hemisphere`,'at its middle']:[`In the ${ns} hemisphere`,`${cap(ns)} hemisphere`,'']],['Continent',`In ${c.cont}`,c.cont,''],...half(c)&&open?[['Which half',`In the ${half(c)>0?'northern':'southern'} half of its countries`,`${half(c)>0?'Northern':'Southern'} half`,'of its countries']]:[]]}
+const cap=t=>t[0].toUpperCase()+t.slice(1);
 const clueCost=s=>CLUES.slice(0,s.cl||0).reduce((a,b)=>a+b,0);
 function markLat(c,l){const off=Math.abs(l-c.c[1]),own=c.spans.some(([a,b])=>l>=a&&l<=b);
   return{own,off,p:Math.max(own||off<=1?TOUCH:0,100-PER*degOff(off))}}
@@ -529,7 +531,9 @@ function fly(L,p,ms=650,done){const e=eye(L,p),a=G.lon,b=G.lat,d=round(a,e[0]),q
 // ---------- dragging and zooming ----------
 let drag=null, pinch=null;
 const fingers=new Map();
-const setLat=v=>{guess=Math.max(-55,Math.min(83,Math.round(v)));$('latr').value=guess;$('latr').setAttribute('aria-valuetext',degs(guess));$('latsvg').innerHTML=latSvg(guess);G.z=zone(guess);tint()};
+// after the hemisphere hint, 1 for north or -1 for south, and the line stays in that half
+const side=()=>!S.cl?0:cur.c[1]>=0?1:-1;
+const setLat=v=>{const h=side(),lo=h>0?0:-55,hi=h<0?0:83;guess=Math.max(lo,Math.min(hi,Math.round(v)))+0;$('latr').min=lo;$('latr').max=hi;$('latr').value=guess;$('latr').setAttribute('aria-valuetext',degs(guess));$('latsvg').innerHTML=latSvg(guess,null,h);G.z=zone(guess);tint()};
 let latDone=false;
 {let on=false;const p=$('latsvg'),go=e=>{const b=p.getBoundingClientRect(),y=(e.clientY-b.top)/b.height*300;setLat(Math.asin(Math.max(-1,Math.min(1,(LY-y)/LR)))/RAD)};
   p.onpointerdown=e=>{if(latDone)return;on=true;p.setPointerCapture(e.pointerId);go(e)};p.onpointermove=e=>{if(on&&!latDone)go(e)};p.onpointerup=p.onpointercancel=()=>{on=false}}
@@ -588,10 +592,11 @@ function route(){update();clear();cur=T.home;const n=T.p.length;scrollTo(0,0);
   if(n===3)return askHome();
   if(n===4){if(!S.t)return ready();finish();if(S.f.length<goals.length)$('why').textContent+=' Round 5 ended when you left the page.';return}
   end()}
-function askLat(){L=null;show('lat');latDone=false;$('lq').textContent=`What latitude is ${nm(cur)} on?`;$('lhint').textContent='Drag the line up or down';setLat(0);drawClues()}
-function drawClues(){const all=clues(cur),n=S.cl||0;$('clues').innerHTML=all.slice(0,n).map(x=>`<li>${x[1]}</li>`).join('');$('clues').hidden=!n;$('lhint').hidden=!!n;
-  $('clue').hidden=n>=all.length;if(n<all.length)$('clue').textContent=`Hint: ${all[n][0]} (−${CLUES[n]})`}
-$('clue').onclick=()=>{if(latDone)return;S.cl=(S.cl||0)+1;save();drawClues();if($('clue').hidden)$('lock').focus({preventScroll:true})};
+function askLat(){L=null;show('lat');latDone=false;$('lq').textContent=`What latitude is ${nm(cur)} on?`;$('lhint').textContent='';setLat(0);drawClues()}
+// round 1's hints: a tile each, bought in order. A used one shows its answer
+function drawClues(){const all=clues(cur),n=S.cl||0;$('clues').style.setProperty('--n',all.length);
+  $('clues').innerHTML=all.map(([name,,big,small],i)=>i<n?`<div><b>${big}</b>${small}</div>`:`<button ${i>n?'disabled':''} aria-label="Hint: ${name.toLowerCase()}, costs ${CLUES[i]} points">${name}<b>−${CLUES[i]}</b></button>`).join('')}
+$('clues').onclick=e=>{if(latDone||!e.target.closest('button'))return;S.cl=(S.cl||0)+1;save();setLat(guess);drawClues();$('lhint').textContent=clues(cur)[S.cl-1][1];($('clues').querySelector('button')||$('lock')).focus({preventScroll:true})};
 $('lock').onclick=()=>{if(latDone)return;latDone=true;S.l=guess;save();update();lineSet()};
 // a segment of the top bar stays empty until its score is known
 const hold=i=>{const p=$('dots').children[i];p.textContent=p.className='';return()=>{p.textContent=T.p[i];p.className=perfect(T,i)?'done gold':'done'}};
@@ -717,8 +722,9 @@ const DEEP='#d8173a', EARTH='#1b5068', CORE='#12384a';
 // Round 1: how far up or down the Earth the line sits. The band fills from the equator.
 const LX=196, LY=150, LR=108, LP=132;
 const latX=v=>LX+Math.sqrt(LP**2-(LR*Math.sin(v*RAD))**2); // where the grip sits, level with the line
-function latSvg(v,mine){const a=v*RAD,y=LY-LR*Math.sin(a),x=LR*Math.cos(a),px=latX(v);
+function latSvg(v,mine,half=0){const a=v*RAD,y=LY-LR*Math.sin(a),x=LR*Math.cos(a),px=latX(v);
   return track(LX,LY,LP)+`<circle cx="${LX}" cy="${LY}" r="${LR}" fill="${EARTH}"/>`+
+    (half?[1,-1].map(k=>`<path d="M${LX-LR} ${LY}A${LR} ${LR} 0 0 ${k>0?1:0} ${LX+LR} ${LY}Z" fill="${k===half?'#3f93b0':'#0a1c25'}"/>`).join(''):'')+
     (Math.abs(v)>.2?`<path d="M${LX-LR} ${LY}A${LR} ${LR} 0 0 ${v>0?1:0} ${LX-x} ${y}H${LX+x}A${LR} ${LR} 0 0 ${v>0?1:0} ${LX+LR} ${LY}Z" fill="${DEEP}"/>`:'')+
     `<g stroke="#fff" stroke-opacity=".17" stroke-width="1.5" fill="none">${[.25,.6,.865].map(r=>`<ellipse cx="${LX}" cy="${LY}" rx="${LR*r}" ry="${LR}"/>`).join('')}</g>`+
     [[66.5,'Arctic','Circle'],[23.4,'Tropic of','Cancer'],[0,'Equator'],[-23.4,'Tropic of','Capricorn'],[-66.5,'Antarctic','Circle']].map(([l,...n])=>{const X=LR*Math.cos(l*RAD),Y=LY-LR*Math.sin(l*RAD);
