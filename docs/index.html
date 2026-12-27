@@ -277,6 +277,7 @@ dialog button{width:100%;margin-top:8px}
 #dskip{display:block;background:none!important;color:var(--fg)!important;height:44px;margin:4px 0 -8px!important}
 #help details{border-top:2px solid var(--line)}#help details:first-of-type{margin-top:14px}
 #help summary{list-style:none;cursor:pointer;padding:9px 0;font-weight:700;font-size:18px;border-radius:8px}
+#help #ver{margin:14px 0 0;font-size:14px;color:var(--muted);text-align:center}
 #help summary::-webkit-details-marker{display:none}
 #help summary::after{content:"";width:10px;height:10px;margin:0 6px 4px;border:solid var(--fg);border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}#help [open]>summary::after{transform:translateY(5px) rotate(225deg)}
 #help table{width:100%;border-collapse:collapse;margin:0 0 10px;background:var(--line);border-radius:12px}#help :is(th,td){padding:6px 12px;text-align:left;font-weight:500}#help td{text-align:right;font-weight:900;white-space:nowrap}
@@ -295,7 +296,7 @@ dialog button{width:100%;margin-top:8px}
 <li>Facts come from the CIA World Factbook. Climate averages come from Wikipedia, WMO weather stations and GeoRank.place (CC BY 4.0). Capital locations come from GeoNames (CC BY 4.0).</li>
 </ul></details>
 <button id="bWatch" class="quiet" style="text-decoration:underline;text-underline-offset:3px">Watch the intro</button>
-<form method="dialog" style="display:block"><button>Close</button></form></dialog>
+<p id="ver"></p><form method="dialog" style="display:block"><button>Close</button></form></dialog>
 <dialog id="stats"><h2>Your stats</h2><div id="nums"></div><div id="recent" hidden></div><p>Saved in this browser only.</p><form method="dialog" style="display:block"><button>Close</button></form></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
@@ -316,7 +317,9 @@ let view='';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
 let saved=load();
 // ?debug replays a day as often as you like, and ?debug=5 opens day 5. Nothing played there is saved, so real scores are safe.
-const replayOf=new URLSearchParams(location.search).get('debug'), DEBUG=replayOf!==null;
+// Goes up with every release: the second number for something new, a third for a fix.
+const VERSION='1.0', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
+const replayOf=new URLSearchParams(location.search).get('debug'), DEBUG=TEST||replayOf!==null;
 const save=()=>{saved[day]=S;if(!DEBUG)try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
 // ---------- choosing the country ----------
@@ -884,9 +887,10 @@ $('copy').onclick=async()=>{if(CAN)try{return await navigator.share({text:$('car
   clearTimeout(copied);copied=setTimeout(()=>{if($('card').hidden)$('copy').textContent=SHARE},2000);try{await navigator.clipboard.writeText($('card').textContent);$('copy').textContent='Copied'}
   catch{$('card').hidden=false;getSelection().selectAllChildren($('card'));$('copy').textContent='Selected, now copy it'}};
 $('again').onclick=()=>daily();
-function replay(d){day=Math.max(0,d);delete saved[day];S={};clearInterval(tick4);clearTimeout(wait);history.replaceState(null,'',`?debug=${day+1}`);
-  $('debug').hidden=false;$('dbgday').textContent=`Replaying #${day+1}, not saved`;$('dbgback').disabled=!day;route()}
+function replay(d){day=Math.max(0,d);delete saved[day];S={};clearInterval(tick4);clearTimeout(wait);if(!TEST)history.replaceState(null,'',`?debug=${day+1}`);
+  $('debug').hidden=false;$('dbgday').textContent=`${TEST?`Test of ${VERSION}, #${day+1}`:`Replaying #${day+1}, not saved`}`;$('dbgback').disabled=!day;route()}
 $('dbgback').onclick=()=>replay(day-1);$('dbgon').onclick=()=>replay(day+1);$('dbgagain').onclick=()=>replay(day);
+$('ver').textContent=`Version ${VERSION}${TEST?' (test)':''}`;
 function daily(){if(DEBUG)return replay(/^\d+$/.test(replayOf)?replayOf-1:today());day=today();const s=saved[day];S=s&&typeof s==='object'?s:{};route()}
 
 // ---------- typing a country ----------

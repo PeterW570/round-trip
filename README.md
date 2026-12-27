@@ -45,3 +45,7 @@ Values listed under `est` in `facts.json` are rough estimates, and the game show
 ## Replaying a day
 
 Add `?debug` to the address to replay today, or `?debug=5` for day 5. Nothing played there is saved, so real scores are safe.
+
+## Versions
+
+The version is `VERSION` in `docs/index.html`, and players see it at the bottom of Rules. Raise it with every release: `1.1` for something new, `1.0.1` for a fix.
