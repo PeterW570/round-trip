@@ -838,7 +838,7 @@ const guessed=t=>{const n=(S.b||[]).length;return[...S.g||''].length===t.m2.x+n?
 // and how the best answer ranked, without naming it
 const placed=t=>{const x=t.m2.hit&&ranked(t.L2).find(x=>x.n===S.a);return x?` ${nth(x.r)} of ${t.L2.hits.length}`:''};
 const squares=t=>[0,1,2,3,4].map(i=>sq(t.p[i],100,perfect(t,i))).join('')+'\n'+
-  [['Find the line'],['Go round',guessed(t)+placed(t)],['Head to head'],['Fly home'],['Name them all']]
+  [['Find the line','💡'.repeat(S.cl||0)],['Go round',guessed(t)+placed(t)],['Head to head'],['Fly home'],['Name them all']]
     .map(([n,x],i)=>`${n}: ${t.p[i]}/100${x?' '+x:''}`).join('\n');
 function listFor(L,mine){const rows=ranked(L);return`<section class="line"><h2>Top ${Math.min(3,rows.length)} on ${degs(L.v)}</h2>`+
   `<ol class="podium">${rows.slice(0,3).map(x=>`<li><button data-n="${x.n}" class="${x.n===mine?'me':''}"><b><span>${nth(x.r)}</span><span>${x.p}</span></b>${x.n}</button></li>`).join('')}</ol>`+
@@ -916,7 +916,7 @@ $('f').onsubmit=e=>{e.preventDefault();const v=norm($('guess').value);if(!v)retu
 // ---------- how each round works ----------
 const ROUNDS=[
   {n:'Find the line',p:100,i:'<circle cx="12" cy="12" r="9"/><path d="M4 8.5h16"/>',t:'Move the line to the latitude you think the country is on. Closer to its middle scores more.',
-    d:[`You start on 100 and lose ${PER} for each degree you're off.`,`Touching the country always gets at least ${TOUCH}, before any hints.`,`Stuck? Hints for the hemisphere, continent and which half cost ${CLUES[0]}, ${CLUES[1]} and ${CLUES[2]}.`,'Round two uses the line through its middle, wherever you guessed.']},
+    d:[`You start on 100 and lose ${PER} for each degree you're off.`,`Touching the country always gets at least ${TOUCH}, before any hints.`,`Stuck? Hints for the hemisphere, continent and which half cost ${CLUES[0]}, ${CLUES[1]} and ${CLUES[2]}. Each shows as 💡 when you share.`,'Round two uses the line through its middle, wherever you guessed.']},
   {n:'Go round',p:100,i:'<ellipse cx="12" cy="12" rx="9.5" ry="4"/><circle cx="6" cy="15" r="1.6" fill="var(--onsolid)"/><circle cx="19" cy="9.6" r="1.6" fill="var(--onsolid)"/>',t:'Name a country on the line. Farther and smaller scores more. Then stick, or risk points to beat it.',
     tab:[['On the line',HOME],['Distance and size together',`up to ${100-HOME}`],['Each extra right answer',`−${AGAIN}`],['Each miss',`−${MISS}`]],
     d:['The best answer on the line starts at 100, before any costs.','You get three guesses. After a right one you can stick, or try to beat it. Your best one counts.','A miss tells you how far off you were. When you share, your guesses show as ✅ and ❌ in order, with how your best answer ranked.','Territories count too, such as Greenland and Puerto Rico.',"Miss all three and you score 0, and carry on with the best answer's country."]},
