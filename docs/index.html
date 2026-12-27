@@ -658,7 +658,9 @@ function answer(g){const line=T.L2,hit=line.hits.some(h=>h[0]===g.name),last=use
 function ending(g,hit,miss,mine){reveal(miss||!hit?mine:g,miss||!hit?T.m2:worth(g.name));
   if(!T.m2.hit)$('why').textContent+=` ${nm(T.far,1)} was the best answer, so you carry on with that.`;
   if(miss)$('why').textContent=`${nm(g,1)} is ${offBy(g)} of the line. You keep ${nm(mine)}.`;
-  else if(hit&&S.a!==g.name)keep(g,mine)}
+  else if(hit&&S.a!==g.name)keep(g,mine);
+  // guesses left, but none worth making. Say why the round is over
+  if(hit&&used()<TRIES&&!mark(T.L2,mine).b)$('why').textContent+=` Another guess costs ${AGAIN}, so you can't improve.`}
 // when a later right answer is no better, the big number stays the score that counts
 function keep(g,mine){$('pts').textContent=worth(mine.name).p;$('split').hidden=true;$('why').textContent=`${nm(g,1)} is worth ${mark(T.L2,g).p}, so you keep ${nm(mine)}.`}
 // flies to a guess and shows what it scored
