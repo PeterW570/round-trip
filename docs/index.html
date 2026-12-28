@@ -15,11 +15,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--zone:#ffc72e;--ink:#0d2733;--red:#d8173a;--bg:var(--zone);--fg:#0d2733;--card:#fff;--dialog:#fff;--solid:#0d2733;--onsolid:#fff;--fig:var(--zone);--sea:#12384a;--line:#0d273322;--muted:#4c626c;--second:#fff;--miss:#ff8fa3;--no:#a80f2b}
+:root{color-scheme:light dark;--zone:#ffc72e;--ink:#0d2733;--red:#d8173a;--bg:var(--zone);--fg:#0d2733;--card:#fff;--dialog:#fff;--solid:#0d2733;--onsolid:#fff;--fig:var(--zone);--sea:#12384a;--line:#0d273322;--muted:#4c626c;--second:#fff;--miss:#ff8fa3;--no:#a80f2b;--yes:#0b7a43;--ring:#0b7a43}
 /* night: a dark sky tinted by the climate colour, which moves to the buttons. Follows the device unless the page sets a theme */
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:color-mix(in oklab,var(--zone) 13%,#0c171d);--fg:#f1f6f7;--card:#223943;--dialog:#15262e;--solid:var(--zone);--onsolid:#0d2733;--fig:#0d2733;--sea:#1b4c62;--line:#ffffff24;--muted:#a9bdc6;--second:#6c8b99;--miss:#a80f2b;--no:#ff8fa3}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:color-mix(in oklab,var(--zone) 13%,#0c171d);--fg:#f1f6f7;--card:#223943;--dialog:#15262e;--solid:var(--zone);--onsolid:#0d2733;--fig:#0d2733;--sea:#1b4c62;--line:#ffffff24;--muted:#a9bdc6;--second:#6c8b99;--miss:#a80f2b;--no:#ff8fa3;--yes:#0b7a43;--ring:#3ecf83}}
 :root[data-theme=light]{color-scheme:light only}
-:root[data-theme=dark]{color-scheme:dark;--bg:color-mix(in oklab,var(--zone) 13%,#0c171d);--fg:#f1f6f7;--card:#223943;--dialog:#15262e;--solid:var(--zone);--onsolid:#0d2733;--fig:#0d2733;--sea:#1b4c62;--line:#ffffff24;--muted:#a9bdc6;--second:#6c8b99;--miss:#a80f2b;--no:#ff8fa3}
+:root[data-theme=dark]{color-scheme:dark;--bg:color-mix(in oklab,var(--zone) 13%,#0c171d);--fg:#f1f6f7;--card:#223943;--dialog:#15262e;--solid:var(--zone);--onsolid:#0d2733;--fig:#0d2733;--sea:#1b4c62;--line:#ffffff24;--muted:#a9bdc6;--second:#6c8b99;--miss:#a80f2b;--no:#ff8fa3;--yes:#0b7a43;--ring:#3ecf83}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{min-height:100%}
@@ -44,6 +44,10 @@ header h1 span{font-weight:500}
 #dots i{flex:1;height:22px;border-radius:7px;background:var(--line);font-style:normal;font-size:14px;line-height:22px;text-align:center;font-weight:700}
 #dots i.now{box-shadow:inset 0 0 0 2px var(--fg)}
 #dots i.done{background:var(--solid);color:var(--onsolid)}
+#dots i.split{flex-grow:2.2;height:28px;margin:-3px 0;background:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+#dots u{display:grid;place-items:center;background:var(--line);border-radius:3px}#dots u:first-child{border-radius:8px 3px 3px 8px}#dots u:last-child{border-radius:3px 8px 8px 3px}
+#dots u.on{box-shadow:inset 0 0 0 2px var(--fg)}#dots u.yes{background:var(--yes);color:#fff}#dots u.not{background:var(--red);color:#fff}#dots u.new{animation:stamp .5s cubic-bezier(.2,1.6,.4,1)}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 #dots i.gold{background:linear-gradient(160deg,#fff3b0,#ffcf33 45%,#f0a800);color:var(--ink);box-shadow:inset 0 0 0 2px var(--fg);font-weight:900}
 body[data-view=play] :is(header,#dots){display:none}
 body[data-view=play] main{padding-top:10px}
@@ -92,14 +96,17 @@ form button{height:52px}
 </section>
 
 <style>
-#duel h2{min-height:2.04em}#duel #ds{min-height:1.45em;margin-top:6px}#dnum{font-weight:700}
+#duel h2{min-height:2.04em}#ds{margin-top:6px}#ds:empty{display:none}
 #two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 #two button{display:grid;justify-items:center;align-content:start;gap:4px;padding:16px 10px 14px;border-radius:18px;background:var(--card);color:var(--fg);line-height:1.2;opacity:1}
 #two svg{width:100%;height:auto;aspect-ratio:14/10;fill:var(--fg)}
 #two b{font-weight:900;font-size:21px;overflow-wrap:anywhere}#two span{font-weight:500;font-size:16px}
-#two .win{background:var(--solid);color:var(--onsolid)}#two .win svg{fill:var(--fig)}
-#two .lose{background:var(--red);color:#fff}#two .lose svg{fill:#fff}
-#two .win span,#two .lose span,#two .rest span{font-weight:700;font-size:18px}
+#two .right{background:var(--yes);color:#fff;animation:hop .45s cubic-bezier(.2,1.5,.4,1)}#two .lose{background:var(--red);color:#fff;animation:shake .4s}#two :is(.right,.lose) svg{fill:#fff}
+#two .win{box-shadow:inset 0 0 0 4px var(--ring)}#two .rest{opacity:.7}#two button:disabled span{font-weight:700;font-size:18px}
+#dres.yes,#dres.not{margin-top:14px;border-radius:18px;padding:12px 14px 14px;color:#fff;background:var(--yes);animation:rise .3s ease-out;scroll-margin:12px}#dres.not{background:var(--red)}
+#dres .big{background:#fff;color:#0d2733;margin-top:10px}#dres .big:focus-visible{outline-color:#fff}
+#dsay{display:flex;align-items:center;gap:10px;font-weight:900;font-size:24px;line-height:1.15}#dsay span{flex:1;min-width:0;overflow-wrap:anywhere}#dsay .ic{width:30px;height:30px}
+@keyframes hop{40%{transform:scale(1.06)}}@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}@keyframes rise{from{transform:translateY(24px);opacity:0}}
 #two button:disabled{cursor:default}
 .ghost{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .ghost:focus-visible+.earth{outline:3px solid var(--fg);outline-offset:2px;border-radius:12px}
@@ -109,9 +116,9 @@ form button{height:52px}
 .under{text-align:center;font-weight:700;margin-top:8px;min-height:1.45em}
 </style>
 <section id="duel" hidden>
- <p id="dnum"></p><h2 id="dq"></h2><p id="ds" role="status"></p><p id="dn3"></p>
+ <h2 id="dq"></h2><p id="ds"></p>
  <div id="two"></div>
- <button id="dnext" class="big" hidden></button>
+ <div id="dres"><p id="dsay" role="status"></p><button id="dnext" class="big" hidden></button></div>
 </section>
 <section id="home" hidden>
  <h2 id="hq"></h2><p id="hp"></p>
@@ -318,7 +325,7 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{retur
 let saved=load();
 // ?debug replays a day as often as you like, and ?debug=5 opens day 5. Nothing played there is saved, so real scores are safe.
 // Goes up with every release: the second number for something new, a third for a fix.
-const VERSION='1.1.1', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
+const VERSION='1.2', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
 const replayOf=new URLSearchParams(location.search).get('debug'), DEBUG=TEST||replayOf!==null;
 const save=()=>{saved[day]=S;if(!DEBUG)try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
@@ -586,7 +593,8 @@ night.addEventListener('change',retheme);new MutationObserver(retheme).observe(r
 const perfect=(t,i)=>t.p[i]===100;
 const show=v=>{if(v!=='ask')document.querySelector('main').style.minHeight='';turnTo(v);view=v;delete document.body.dataset.flat;fingers.clear();pinch=drag=null;zoomUI();$('zoom').hidden=!['ask','res','ready','play','end'].includes(v);document.body.dataset.view=v;for(const i of['lat','ask','duel','home','res','ready','play','end'])$(i).hidden=i!==v;
   $('lists').hidden=v!=='end';$('tags').hidden=$('truth').hidden=true;$('tip').textContent=$('cap').textContent='';$('tip').hidden=false;$('picked').hidden=true;
-  $('dots').innerHTML=[0,1,2,3,4].map(i=>`<i class="${T.p[i]!=null?(perfect(T,i)?'done gold':'done'):i===T.p.length&&v!=='res'?'now':''}">${T.p[i]??''}</i>`).join('');$('day').textContent='#'+(day+1)};
+  const wide=$('dots').children[2]?.className==='split';
+  $('dots').innerHTML=[0,1,2,3,4].map(i=>`<i class="${T.p[i]!=null?(perfect(T,i)?'done gold':'done'):i===T.p.length&&v!=='res'?'now':''}">${T.p[i]??''}</i>`).join('');$('day').textContent='#'+(day+1);if(wide&&v!=='duel')resize(WIDE,SLIM)};
 function clear(){air=null;G.user=1;busy=false;r1=false;flight=null;spin++;party++;shown=focus=peek=journey=null;found=new Set();G.trail=G.lap=G.land=0;G.zoom=1}
 function route(){update();clear();cur=T.home;const n=T.p.length;scrollTo(0,0);
   if(n===0)return askLat();
@@ -705,11 +713,18 @@ function nearParts(c){if(c.out)return{type:'MultiPolygon',coordinates:c.out};con
 function outline(c){const g=nearParts(c);
   if(!g.coordinates.length)return'<circle cx="70" cy="50" r="7"/>';
   return`<path d="${d3.geoPath(d3.geoMercator().rotate([-c.c[0],0]).fitExtent([[6,6],[134,94]],g).precision(.3))(g)}"/>`}
-function drawDuel(){const Q=T.qs[qi],two=[T.home,T.far],pick=S.q[qi],w=winner(Q,...two),done=pick!=null;
-  $('dq').textContent=Q.q;$('dnum').textContent=`Question ${qi+1} of ${T.qs.length}`;$('ds').textContent=done?(pick===w?'Correct.':`It's ${Q.cap?two[w].city:nm(two[w])}.`):Q.n||'';
-  $('two').innerHTML=two.map((c,i)=>`<button data-i="${i}" ${done?'disabled':''} class="${!done?'':i===w?'win':i===pick?'lose':'rest'}"><svg viewBox="0 0 140 100" aria-hidden="true">${outline(c)}</svg><b>${Q.cap?c.city:c.name}</b><span>${done?Q.t(c):Q.cap&&c.city!==c.name?c.name:'&nbsp;'}</span></button>`).join('');
+const mark3=ok=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ok?'M5 13l5 5L20 7':'M6 6l12 12M18 6L6 18'}"/></svg>`;
+// round 3's part of the top bar grows and splits in three, one for each question
+const WIDE={flexGrow:2.2,height:'28px',margin:'-3px 0'},SLIM={flexGrow:1,height:'22px',margin:'0px'};
+const resize=(from,to)=>{if(!still)$('dots').children[2].animate([from,to],{duration:350,easing:'ease-out'})};
+function drawDuel(){const Q=T.qs[qi],two=[T.home,T.far],pick=S.q[qi],w=winner(Q,...two),done=pick!=null,ok=pick===w,bar=$('dots').children[2],fresh=bar.className!=='split';
+  bar.className='split';bar.innerHTML=T.qs.map((q,i)=>{const a=S.q[i],y=a===winner(q,...two),here=i===qi;return a==null?`<u class="${here?'on':''}"></u>`:`<u class="${y?'yes':'not'}${here&&done?' new':''}">${mark3(y)}</u>`}).join('');if(fresh)resize(SLIM,WIDE);
+  $('rname').textContent=`Round 3: ${ROUNDS[2].n}, ${qi+1} of ${T.qs.length}`;$('dq').textContent=Q.q;$('ds').textContent=Q.n||'';
+  $('two').innerHTML=two.map((c,i)=>`<button data-i="${i}" ${done?'disabled':''} class="${!done?'':i===pick?(ok?'right':'lose'):i===w?'win':'rest'}"><svg viewBox="0 0 140 100" aria-hidden="true">${outline(c)}</svg><b>${Q.cap?c.city:c.name}</b><span>${done?Q.t(c):Q.cap&&c.city!==c.name?c.name:'&nbsp;'}</span></button>`).join('');
+  $('dres').className=!done?'':ok?'yes':'not';$('dsay').innerHTML=!done?'':`${mark3(ok)}<span>${ok?'Correct!':`It's ${Q.cap?two[w].city:nm(two[w])}`}</span>${ok?'<b>+30</b>':''}`;
   $('dnext').hidden=!done;$('dnext').textContent=qi<T.qs.length-1?'Next question':'See the result'}
-$('two').onclick=e=>{const b=e.target.closest('button');if(!b||S.q[qi]!=null)return;S.q[qi]=+b.dataset.i;save();drawDuel();$('dnext').focus({preventScroll:true})};
+$('two').onclick=e=>{const b=e.target.closest('button');if(!b||S.q[qi]!=null)return;S.q[qi]=+b.dataset.i;save();drawDuel();$('dnext').focus({preventScroll:true});
+  $('dres').scrollIntoView({block:'nearest',behavior:still?'auto':'smooth'})}; // only moves if the button is off the screen
 $('dnext').onclick=()=>{if(qi<T.qs.length-1){qi++;return drawDuel()}duelDone()};
 const duelRows=()=>T.qs.map((Q,i)=>{const w=winner(Q,T.home,T.far),ok=w===S.q[i];return`<li class="${ok?'':'no'}"><b>${ok?'✓':'✗'}</b><span>${Q.s}</span>${[T.home,T.far].map((c,j)=>`<small class="${w!==1-j?'top':''}">${Q.cap?c.city:c.name}: ${Q.t(c)}</small>`).join('')}</li>`}).join('');
 function duelDone(){update();const m=T.m3;L=T.L2;cur=T.home;show('res');document.body.dataset.flat=1;
