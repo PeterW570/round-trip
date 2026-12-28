@@ -207,7 +207,7 @@ body[data-view=end] #dots{display:none}
 <style>
 #globe{display:block;width:100%;height:min(92vw,520px);margin-top:14px;touch-action:pan-y;cursor:grab}
 #latsvg{cursor:ns-resize}
-#clues{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px;margin-top:10px}
+#clues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 #clues>*{display:flex;flex-direction:column;justify-content:space-between;min-height:72px;padding:8px 10px;border-radius:12px;font-weight:700;font-size:15px;line-height:1.2;text-align:left}
 #clues button{background:none;color:var(--fg);box-shadow:inset 0 0 0 2px var(--fg)}#clues button:disabled{opacity:.5;cursor:default}#clues button b{font-size:20px;font-weight:900}
 #clues div{background:var(--card);justify-content:center;font-size:14px}#clues div b{font-size:18px;font-weight:900;line-height:1.1}
@@ -306,7 +306,7 @@ const $=i=>document.getElementById(i), INK='#0d2733', RED='#ff3355';
 const night=matchMedia('(prefers-color-scheme:dark)'), root=document.documentElement;
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':night.matches;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v11', PER=4, TOUCH=50, FLOOR=1000, SECS=30, EXTRA=2.5, TRIES=3, CLUES=[5,10,5], CLUE={h:5,c:10,l:15}, LINE_FROM=4, HOME=40, MISS=15, AGAIN=5, LINK='https://round-trip.peterweightman.com/';
+const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v11', PER=4, TOUCH=50, FLOOR=1000, SECS=30, EXTRA=2.5, TRIES=3, CLUE={h:5,c:10,l:15}, HOME=40, MISS=15, AGAIN=5, LINK='https://round-trip.peterweightman.com/';
 let C=[], by={}, land;  // countries, lookup by name, all land
 let deck=[], day=0;
 let S={};                         // today's answers: l latitude, a round 2 answer once settled, b right answers, w misses, q round 3 picks (0 today's country, 1 the round 2 country), h km, t clock started, f names found, x finished
@@ -318,7 +318,7 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{retur
 let saved=load();
 // ?debug replays a day as often as you like, and ?debug=5 opens day 5. Nothing played there is saved, so real scores are safe.
 // Goes up with every release: the second number for something new, a third for a fix.
-const VERSION='1.1', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
+const VERSION='1.1.1', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
 const replayOf=new URLSearchParams(location.search).get('debug'), DEBUG=TEST||replayOf!==null;
 const save=()=>{saved[day]=S;if(!DEBUG)try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
@@ -371,18 +371,12 @@ function charge(m,w,x){m.w=w;m.again=x;m.x=w+(m.hit?0:1);m.p=Math.max(0,m.p-w*MI
 const ranked=L=>{const r=L.hits.map(h=>({n:h[0],...mark(L,by[h[0]])})).sort((a,b)=>b.p-a.p);for(const x of r)x.r=1+r.filter(y=>y.p>x.p).length;return r};
 // whole degrees off, where half a degree counts as none, so every country can be hit exactly
 const degOff=x=>Math.max(0,Math.ceil(x-.501));
-// round 1's hints, each narrowing the last. A half is only offered if the first two hints leave it open.
-function clues(c){const y=c.c[1],ns=y>=0?'northern':'southern',peers=C.filter(x=>x.cont===c.cont&&!x.terr),above=x=>peers.filter(z=>z.c[1]>x.c[1]).length,half=x=>Math.sign((peers.length-1)/2-above(x)),
-    open=new Set(peers.filter(x=>x.c[1]>=0===y>=0).map(half)).size>1;
-  return[['Hemisphere',...c.spans.some(([a,b])=>a<0&&b>0)?[`Its middle is in the ${ns} hemisphere`,`${cap(ns)} hemisphere`,'at its middle']:[`In the ${ns} hemisphere`,`${cap(ns)} hemisphere`,'']],['Continent',`In ${c.cont}`,c.cont,''],...half(c)&&open?[['Which half',`In the ${half(c)>0?'northern':'southern'} half of its countries`,`${half(c)>0?'Northern':'Southern'} half`,'of its countries']]:[]]}
 const cap=t=>t[0].toUpperCase()+t.slice(1);
-// From day LINE_FROM the hints are h, c and l (hemisphere, continent, above or below a line you choose), kept in s.clue in any order,
-// with the line in s.ln. Before that they were bought in order and counted in s.cl, and those days keep their old costs.
-const newClues=(d=day)=>TEST||d>=LINE_FROM, clueCount=s=>(s.clue||'').length||s.cl||0;
-const clueCost=s=>s.clue?[...s.clue].reduce((a,x)=>a+CLUE[x],0):CLUES.slice(0,s.cl||0).reduce((a,b)=>a+b,0);
+// The hints used are kept in s.clue: h, c and l for hemisphere, continent, and above or below a line you choose, which is s.ln.
+const clueCount=s=>(s.clue||'').length, clueCost=s=>[...s.clue||''].reduce((a,x)=>a+CLUE[x],0);
 // the latitudes still possible, and whether the hints used already settle the hemisphere
 function range(s,c){const y=c.c[1],used=s.clue||'',peers=C.filter(x=>x.cont===c.cont&&!x.terr);let lo=-90,hi=90;
-  if(s.cl||used.includes('h')||used.includes('c')&&peers.every(x=>x.c[1]>=0===y>=0))y>=0?lo=0:hi=0;
+  if(used.includes('h')||used.includes('c')&&peers.every(x=>x.c[1]>=0===y>=0))y>=0?lo=0:hi=0;
   if(used.includes('l'))y>s.ln?lo=Math.max(lo,s.ln):hi=Math.min(hi,s.ln);
   return[lo,hi]}
 function markLat(c,l){const off=Math.abs(l-c.c[1]),own=c.spans.some(([a,b])=>l>=a&&l<=b);
@@ -604,19 +598,17 @@ function route(){update();clear();cur=T.home;const n=T.p.length;scrollTo(0,0);
   end()}
 function askLat(){L=null;show('lat');latDone=false;$('lq').textContent=`What latitude is ${nm(cur)} on?`;$('lhint').textContent='';setLat(0);drawClues()}
 // round 1's hints: a tile each, in any order. A used one shows its answer
-function tiles(){const[h,c,...f]=clues(cur);
-  if(!newClues()){const n=S.cl||0;return[h,c,...f].map(([name,say,big,small],i)=>({k:i,name,say,big,small,cost:CLUES[i],done:i<n,off:i>n}))}
-  const used=S.clue||'',[lo,hi]=range(S,cur),up=cur.c[1]>S.ln,at=used.includes('l')&&cur.spans.some(([a,b])=>a<S.ln&&b>S.ln)?'at its middle':'';
-  return[{k:'h',name:h[0],say:h[1],big:h[2],small:h[3],cost:CLUE.h,done:used.includes('h')||lo>=0||hi<=0},{k:'c',name:c[0],say:c[1],big:c[2],small:'',cost:CLUE.c,done:used.includes('c')},
-    {k:'l',name:'',say:`${up?'North':'South'} of ${degs(S.ln||0)}`,big:`${up?'North':'South'} of ${degs(S.ln||0).replace(' ','\u00a0')}`,small:at,cost:CLUE.l,done:used.includes('l')}]}
-function drawClues(){const all=tiles();$('clues').style.setProperty('--n',all.length);
-  $('clues').innerHTML=all.map(x=>x.done?`<div><b>${x.big}</b>${x.small}</div>`:`<button data-k="${x.k}" ${x.off?'disabled':''} aria-label="Hint: ${x.name.toLowerCase()}, costs ${x.cost} points"><span>${x.name}</span><b>−${x.cost}</b></button>`).join('');setLat(guess)}
+function tiles(){const used=S.clue||'',[lo,hi]=range(S,cur),y=cur.c[1],across=l=>cur.spans.some(([a,b])=>a<l&&b>l),line=`${y>S.ln?'North':'South'} of ${degs(S.ln||0)}`,ns=y>=0?'northern':'southern';
+  return[{k:'h',name:'Hemisphere',say:`${across(0)?'Its middle is in':'In'} the ${ns} hemisphere`,big:`${cap(ns)} hemisphere`,small:across(0)?'at its middle':'',done:used.includes('h')||lo>=0||hi<=0},
+    {k:'c',name:'Continent',say:`In ${cur.cont}`,big:cur.cont,small:'',done:used.includes('c')},
+    {k:'l',name:'',say:line,big:line.replace(/ (?=[NS]$)/,'\u00a0'),small:used.includes('l')&&across(S.ln)?'at its middle':'',done:used.includes('l')}]}
+function drawClues(){$('clues').innerHTML=tiles().map(x=>x.done?`<div><b>${x.big}</b>${x.small}</div>`:`<button data-k="${x.k}" aria-label="Hint: ${x.name.toLowerCase()}, costs ${CLUE[x.k]} points"><span>${x.name}</span><b>−${CLUE[x.k]}</b></button>`).join('');setLat(guess)}
 // this tile asks about wherever the line is now, so it waits until the line is somewhere worth asking about
 function lineTile(lo,hi){const b=$('clues').querySelector('[data-k=l]');if(!b)return;b.disabled=!guess||guess<=lo||guess>=hi;
   const t=b.disabled?'Above or below your line?':`Above or below ${degs(guess).replace(' ','\u00a0')}?`;b.firstChild.textContent=t;b.setAttribute('aria-label',`Hint: ${t} Costs ${CLUE.l} points`)}
 $('clues').onclick=e=>{const b=e.target.closest('button');if(latDone||!b)return;const k=b.dataset.k;
-  if(newClues()){S.clue=(S.clue||'')+k;if(k==='l')S.ln=guess}else S.cl=(S.cl||0)+1;
-  save();drawClues();$('lhint').textContent=tiles().find(x=>String(x.k)===k).say;($('clues').querySelector('button:not(:disabled)')||$('lock')).focus({preventScroll:true})};
+  S.clue=(S.clue||'')+k;if(k==='l')S.ln=guess;
+  save();drawClues();$('lhint').textContent=tiles().find(x=>x.k===k).say;($('clues').querySelector('button:not(:disabled)')||$('lock')).focus({preventScroll:true})};
 $('lock').onclick=()=>{if(latDone)return;latDone=true;S.l=guess;save();update();lineSet()};
 // a segment of the top bar stays empty until its score is known
 const hold=i=>{const p=$('dots').children[i];p.textContent=p.className='';return()=>{p.textContent=T.p[i];p.className=perfect(T,i)?'done gold':'done'}};
