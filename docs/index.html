@@ -325,7 +325,7 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{retur
 let saved=load();
 // ?debug replays a day as often as you like, and ?debug=5 opens day 5. Nothing played there is saved, so real scores are safe.
 // Goes up with every release: the second number for something new, a third for a fix.
-const VERSION='1.2', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
+const VERSION='1.2.1', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
 const replayOf=new URLSearchParams(location.search).get('debug'), DEBUG=TEST||replayOf!==null;
 const save=()=>{saved[day]=S;if(!DEBUG)try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
@@ -633,7 +633,7 @@ function lineSet(){const m=T.m1,c=T.home,v=c.c[1],mid=degs(v);L={...T.L2,hits:[]
   nextIs('Next round');$('cost').hidden=!paid;$('cost').textContent=paid?`−${paid} for ${clueCount(S)} hint${clueCount(S)>1?'s':''}`:'';G.lon=c.c[0];G.lat=0;const gone=Math.abs(S.l-v);
   anim(1500,k=>{G.lat=(lo+hi)/2*k;G.zoom=to**k;zoomUI()},()=>anim(450,()=>{},()=>{r1.on=true;
     anim(gone<.5?0:800+Math.min(1000,gone*35),k=>{r1.m=S.l+(v-S.l)*k;$('pts').textContent=Math.max(0,markLat(c,v+S.l-r1.m).p-paid)},()=>{r1.done=true;draw();$('pts').textContent=m.p;land();
-      $('why').textContent=(!degOff(m.off)?`Spot on. ${nm(c,1)} is on ${mid}.`:m.own?`${degs(S.l)} touches ${nm(c)}. Its middle is on ${mid}.`:m.off<=1?`Within a degree. ${nm(c,1)} is on ${mid}.`:`${nm(c,1)} is on ${mid}.`)+" That's today's line."})}))}
+      $('why').textContent=(!degOff(m.off)?`Spot on. ${nm(c,1)} is on ${mid}.`:m.own?`${degs(S.l)} touches ${nm(c)}. Its middle is on ${mid}.`:m.off<=1?`Within a degree. ${nm(c,1)} is on ${mid}.`:`${nm(c,1)} is on ${mid}.`)+" That's today's line.";if(m.p===100){stamp('Right on the line','');if(!still)confetti()}})}))}
 const nextIs=t=>{$('more').hidden=$('mnote').hidden=$('cost').hidden=true;$('next').textContent=t;$('next').focus({preventScroll:true});scrollTo(0,0)};
 $('next').onclick=()=>{settle();route()};
 function ask(){L=T.L2;cur=T.home;show('ask');$('q').textContent=`Name a country level with ${nm(cur)}`;$('tip').textContent='The map stays blank until round four';
