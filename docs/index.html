@@ -74,9 +74,9 @@ form button{height:52px}
 #err{font-weight:700}
 #qs{margin-top:6px}
 #miss{list-style:none;margin:10px 0 0;padding:4px 14px;background:var(--solid);color:var(--onsolid);border-radius:12px}
-#miss li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}#miss b{color:var(--miss)}#miss span+span{font-weight:700}
+#miss li{align-items:center;display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;padding:6px 0;border-bottom:1px solid color-mix(in srgb,currentColor 20%,transparent)}#miss b{color:var(--miss)}#miss span+span{font-weight:700}
 #miss .left{display:block;border:0;font-weight:700;font-size:15px}
-.pair{display:flex;gap:8px}.big{width:100%;height:52px;margin-top:14px}.pair .alt{margin-top:14px}.big.alt{margin-top:10px;background:var(--card);color:var(--fg)}#miss b.ok{color:inherit}
+.pair{display:flex;gap:8px;margin-top:14px}#res .pair .big{margin-top:0}.big{width:100%;height:52px;margin-top:14px}.big.alt{margin-top:10px;background:var(--card);color:var(--fg)}#miss b.ok{color:inherit}
 </style>
 <section id="lat" hidden>
  <h2 id="lq"></h2>
@@ -113,6 +113,7 @@ form button{height:52px}
 .lockrow{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:8px;margin-top:10px}
 .lockrow button{height:52px}.lockrow .step{padding:0;background:var(--card);color:var(--fg);font-size:24px}
 .earth{display:block;width:100%;max-width:440px;margin:12px auto 0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#mnote{width:calc(50% - 4px);margin-left:auto}
 .under{text-align:center;font-weight:700;margin-top:8px;min-height:1.45em}
 </style>
 <section id="duel" hidden>
@@ -139,8 +140,9 @@ form button{height:52px}
 #split dt{font-weight:700;font-size:15px}#split dd{margin:0;font-weight:900;font-size:25px;line-height:1.15}
 #split .sm{font-weight:500;font-size:14px;line-height:1.2;display:block}
 #cost{margin-top:8px;font-weight:700}
+em.cost{font-style:normal;font-weight:700;font-size:15px;line-height:1;white-space:nowrap;display:inline-block;border-radius:8px;padding:5px 8px;margin:0 0 0 8px;background:var(--line);color:var(--fg)}#cost em.cost:last-of-type{margin-right:8px}em.cost.bad{background:var(--red);color:#fff}#miss em.cost{background:color-mix(in srgb,currentColor 16%,transparent);color:inherit}#miss em.cost.bad{background:var(--red);color:#fff}
 /* small phones: tighten up so the globe still fits */
-@media (max-height:720px){#res .score b{font-size:56px}#split{margin-top:8px;gap:6px}#split div{padding:5px 10px}#split dt{font-size:14px}#split dd{font-size:21px}#split .sm{font-size:13px}#cost{margin-top:4px}#res .big{height:46px;margin-top:8px}#res .under{margin-top:4px;min-height:0}#bonus{padding:4px 12px;margin-top:8px;font-size:17px}body[data-view=res] #globe{margin-top:8px}}
+@media (max-height:720px){#res .score b{font-size:56px}#split{margin-top:8px;gap:6px}#split div{padding:5px 10px}#split dt{font-size:14px}#split dd{font-size:21px}#split .sm{font-size:13px}#cost{margin-top:4px}#res .big{height:46px}.pair{margin-top:8px}#res .under{margin-top:4px;min-height:0}#bonus{padding:4px 12px;margin-top:8px;font-size:17px}body[data-view=res] #globe{margin-top:8px}}
 #res:focus{outline:none}
 .truth{list-style:none;margin:12px 0 0;padding:0}
 .truth li{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);gap:1px 8px;padding:7px 0;border-top:2px solid var(--line);line-height:1.3}
@@ -330,7 +332,7 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{retur
 let saved=load();
 // ?debug replays a day as often as you like, and ?debug=5 opens day 5. Nothing played there is saved, so real scores are safe.
 // Goes up with every release: the second number for something new, a third for a fix.
-const VERSION='1.4', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
+const VERSION='1.4.1', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
 const replayOf=new URLSearchParams(location.search).get('debug'), DEBUG=TEST||replayOf!==null;
 const save=()=>{saved[day]=S;if(!DEBUG)try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
@@ -473,7 +475,7 @@ const front=p=>d3.geoDistance(p,proj.invert([W/2,H/2]))<1.45;
 let tagged=[], keepOff=null; // keepOff is today's country, which labels leave clear if they can
 const clash=(b,l,t,w)=>l<b[0]+b[2]&&b[0]<l+w&&t<b[1]+(b[3]||27)&&b[1]<t+27;
 function tag(p,text,bg,fg,dot=true,below=false,soft=false){if(!front(p))return;const[x,y]=proj(p);if(x<-4||x>W+4||y<-4||y>H+4)return;
-  if(dot&&!(soft&&tagged.some(b=>x>b[0]-4&&x<b[0]+b[2]+4&&y>b[1]-4&&y<b[1]+31))){cx.fillStyle=bg;cx.beginPath();cx.arc(x,y,5,0,7);cx.fill();cx.strokeStyle=INK;cx.lineWidth=2;cx.stroke()}
+  if(dot&&!(soft&&tagged.some(b=>x>b[0]-4&&x<b[0]+b[2]+4&&y>b[1]-4&&y<b[1]+31))){cx.fillStyle=bg===INK?fg:bg;cx.beginPath();cx.arc(x,y,5,0,7);cx.fill();cx.strokeStyle=INK;cx.lineWidth=2;cx.stroke()}
   const a=below||y<42?y+12:y-39,b=a>y?y-39:y+12;box(x,a,text,bg,fg,soft,b>2&&b+29<H?b:null)}
 function box(x,t,text,bg,fg,soft,other=null){cx.font='700 15px Gabarito,sans-serif';const w=cx.measureText(text).width+16,l=Math.max(2,Math.min(W-w-(t+27>H-110?62:2),x-w/2)); // clear of the zoom buttons
   const bad=y=>tagged.some(b=>clash(b,l,y,w))||!!keepOff&&clash(keepOff,l,y,w);
@@ -655,18 +657,25 @@ const offBy=g=>{const L=T.L2,near=gapTo(L,g),y=g.c[1],main=g.spans.filter(([a,b]
 // what a right answer is worth after costs, and which is best
 const used=()=>(S.w||[]).length+(S.b||[]).length, worth=n=>charge(mark(T.L2,by[n]),(S.w||[]).length,(S.b||[]).length-1);
 const best=()=>(S.b||[]).reduce((a,n)=>!a||worth(n).p>worth(a).p?n:a,null);
-const guesses=n=>`${n} guess${n===1?'':'es'} left`, STAKES=`−${AGAIN} if right, −${MISS} if you miss`;
+const guesses=n=>`${n} guess${n===1?'':'es'} left`, STAKES=`Another guess costs ${AGAIN}, or ${MISS} if you miss`;
 // the most another guess could add, once its own cost is paid
 const upside=()=>100-(S.w||[]).length*MISS-S.b.length*AGAIN-worth(best()).p;
-function misses(){const w=S.w||[],b=S.b||[],cost=w.length*MISS+Math.max(0,b.length-1)*AGAIN;$('miss').hidden=!used();
+// how many countries would still beat your best one after paying for the guess. A miss costs the same either way, so it doesn't change this
+const better=noun=>{const top=mark(T.L2,by[best()]).p,n=ranked(T.L2).filter(x=>x.p-AGAIN>top).length;return`${n}\u00a0${noun?n===1?'country ':'countries ':''}would improve your score`};
+// a cost, in red if it was for a miss
+const pill=(n,what='',miss)=>`<em class="cost${miss?' bad':''}">${what&&what+' '}−${n}</em>`;
+function misses(){const w=S.w||[],b=S.b||[],cost=w.length*MISS;$('miss').hidden=!used();
   $('qs').textContent=`Today's line is ${degs(T.L2.v)}. `+(used()?'':`You have ${TRIES} guesses. `)+'Farther and smaller scores more.';
-  $('miss').innerHTML=b.map((n,i)=>`<li><b class="ok">✓</b><span>${n}</span><span>${mark(T.L2,by[n]).p} points</span></li>`).join('')+w.map(n=>`<li><b>✗</b><span>${n}</span><span>${offBy(by[n])}</span></li>`).join('')+
-    (used()&&used()<TRIES?`<li class="left">${guesses(TRIES-used())}${b.length?cost?`, −${cost} so far`:'':`, worth up to ${100-cost} points`}</li>`:'');
+  // in the order they were made, each with what it cost
+  const B=[...b],W=[...w],row=(ok,n)=>`<li><b class="${ok?'ok':''}">${ok?'✓':'✗'}</b><span>${n}</span><span>${ok?mark(T.L2,by[n]).p+' points':offBy(by[n])}${ok?n===b[0]?'':pill(AGAIN):pill(MISS,'',1)}</span></li>`;
+  $('miss').innerHTML=[...(S.g||'')].map(x=>x==='✅'?B.length?row(1,B.shift()):'':W.length?row(0,W.shift()):'').join('')+B.map(n=>row(1,n)).join('')+W.map(n=>row(0,n)).join('')+
+    (used()&&used()<TRIES?`<li class="left">${guesses(TRIES-used())}${b.length?`<br>${better(true)}`:`, worth up to ${100-cost} points`}</li>`:'');
   $('stick').hidden=$('stake').hidden=!b.length;if(b.length){$('stick').textContent=`Stick with ${worth(best()).p} points`;$('stake').textContent=STAKES}}
 const tried=c=>(S.w||[]).includes(c.name)||(S.b||[]).includes(c.name);
 // the best right answer is the one that counts
 function settle(){if(S.a==null&&S.b?.length){S.a=best();save();update()}}
 $('stick').onclick=()=>{settle();route()};
+$('more').textContent=`Try again −${AGAIN}`;$('mnote').textContent=`or −${MISS} if you miss`;
 $('more').onclick=()=>{again();$('guess').focus({preventScroll:true})};
 function answer(g){const line=T.L2,hit=line.hits.some(h=>h[0]===g.name),last=used()===TRIES-1,miss=!hit&&(!last||S.b?.length)?g:null;
   if(hit)S.b=[...S.b||[],g.name];else if(miss)S.w=[...S.w||[],g.name];else S.a=g.name;
@@ -674,10 +683,10 @@ function answer(g){const line=T.L2,hit=line.hits.some(h=>h[0]===g.name),last=use
   save();
   if(miss&&!last&&!(S.b&&upside()<=0)){$('guess').value='';misses();return toMiss(g)}
   const more=hit&&!last&&!mark(line,g).b&&upside()>0;
-  if(more){reveal(g,worth(g.name));const top=best();if(top!==g.name){keep(g,by[top]);$('why').textContent+=` You could still add ${upside()}.`}
-    else{const n=ranked(line).filter(x=>x.p-AGAIN>mark(line,by[top]).p).length;
-    $('why').textContent+=` ${n}\u00a0${n===1?'country':'countries'} could add ${n===1?'':'up to '}${upside()} point${upside()===1?'':'s'}.`}
-    $('next').textContent=`Stick with ${worth(top).p}`;$('more').hidden=$('mnote').hidden=false;$('mnote').textContent=`${guesses(TRIES-used())}: ${STAKES}`;return}
+  if(more){reveal(g,worth(g.name));const top=best();if(top!==g.name)keep(g,by[top]);
+    // how the score was made up waits until the round is over
+    $('split').hidden=true;$('why').textContent+=` ${better()}.`;
+    $('next').textContent=`Stick with ${worth(top).p}`;$('more').hidden=$('mnote').hidden=false;return}
   settle();update();const mine=by[S.a];
   // a miss that ends the round still gets its visit, then the plane goes back to the best answer
   if(miss){$('f').hidden=true;misses();$('stick').hidden=$('stake').hidden=true;return toMiss(g,()=>anim(still?0:500,()=>{},()=>ending(g,hit,miss,mine)))}
@@ -686,12 +695,12 @@ function ending(g,hit,miss,mine){reveal(miss||!hit?mine:g,miss||!hit?T.m2:worth(
   if(!T.m2.hit)$('why').textContent+=` ${nm(T.far,1)} was the best answer, so you carry on with that.`;
   if(miss)$('why').textContent=`${nm(g,1)} is ${offBy(g)} of the line. You keep ${nm(mine)}.`;
   else if(hit&&S.a!==g.name)keep(g,mine);
-  // guesses left, but none worth making. Say why the round is over
-  if(hit&&used()<TRIES&&!mark(T.L2,mine).b)$('why').textContent+=` Another guess costs ${AGAIN}, so you can't improve.`}
+  // say why the round is over: no guesses left, or none worth making
+  if(T.m2.hit&&!mark(T.L2,mine).b)$('why').textContent+=used()<TRIES?` Another guess costs ${AGAIN}, so you can't improve.`:' That was your last guess.'}
 // when a later right answer is no better, the big number stays the score that counts
 function keep(g,mine){$('pts').textContent=worth(mine.name).p;$('split').hidden=true;$('why').textContent=`${nm(g,1)} is worth ${mark(T.L2,g).p}, so you keep ${nm(mine)}.`}
 // flies to a guess and shows what it scored
-const costNote=m=>[m.w&&`−${m.w*MISS} for ${m.w===1?'a miss':m.w+' misses'}`,m.again&&`−${m.again*AGAIN} for ${m.again===1?'an extra guess':m.again+' extra guesses'}`].filter(Boolean).join(', ');
+const costNote=m=>m.w||m.again?`${mark(T.L2,by[best()]).p}${m.w?pill(m.w*MISS,m.w>1?m.w+' misses':'Miss',1):''}${m.again?pill(m.again*AGAIN,m.again>1?m.again+' extra guesses':'Extra guess'):''}= ${worth(best()).p}`:'';
 function reveal(g,m){const line=T.L2;L=line;
   shown={g,m};show('res');const rows=ranked(line),me=rows.find(x=>x.n===g.name);
   $('pts').textContent=m.p;$('bonus').hidden=true;
@@ -700,7 +709,7 @@ function reveal(g,m){const line=T.L2;L=line;
   $('split').hidden=!m.hit;$('sl').textContent=m.on;$('sd').textContent=m.pd;const far=Math.max(...line.hits.map(h=>Math.abs(round(line.at,h[1])))),q=Math.round(100*Math.abs(m.d)/far);
   $('sdk').textContent=q>=100?'The farthest':q+'% of max';
   $('ss').textContent=m.ps;$('ssk').textContent=(g.km2<1000?g.km2:g.km2<1e6?gb(Number(g.km2.toPrecision(3))):Number(g.km2.toPrecision(3))/1e6+'m')+' km²';
-  nextIs('Next round');const c=m.hit?costNote(m):'';$('cost').hidden=!c;$('cost').textContent=c;
+  nextIs('Next round');const c=m.hit?costNote(m):'';$('cost').hidden=!c;$('cost').innerHTML=c;
   if(away||!m.hit){G.from=0;flight2(m.hit?at(L,L.at+m.d):g.c,'',1000,k=>{G.trail=k},()=>m.b?win(m):nearer(g));hop=m.d;away=m.hit?null:g.c;return}
   const from=G.from=hop,x=G.lon,y=G.lat,z=GOLDoom;hop=m.d;look(L,L.at+from);const dx=round(G.lon,x),dy=y-G.lat; // eases in if the globe has been moved
   anim(1100+Math.abs(m.d-from)*11,k=>{G.trail=k;look(L,L.at+from+(m.d-from)*k);G.lon+=dx*(1-k);G.lat+=dy*(1-k);GOLDoom=z**(1-k);zoomUI()},()=>m.b?win(m):nearer(g))}
@@ -965,7 +974,7 @@ const ROUNDS=[
   {n:'Find the line',p:100,i:'<circle cx="12" cy="12" r="9"/><path d="M4 8.5h16"/>',t:'Move the line to the latitude you think the country is on. Closer to its middle scores more.',
     d:[`You start on 100 and lose ${PER} for each degree you're off.`,`Touching the country always gets at least ${TOUCH}, before any hints.`,`Stuck? Three hints, in any order: the hemisphere (−${CLUE.h}), the continent (−${CLUE.c}), or whether it's above or below a line you choose (−${CLUE.l}). Each shows as 💡 when you share.`,'Round two uses the line through its middle, wherever you guessed.']},
   {n:'Go round',p:100,i:'<ellipse cx="12" cy="12" rx="9.5" ry="4"/><circle cx="6" cy="15" r="1.6" fill="var(--onsolid)"/><circle cx="19" cy="9.6" r="1.6" fill="var(--onsolid)"/>',t:'Name a country on the line. Farther and smaller scores more. Then stick, or risk points to beat it.',
-    tab:[['On the line',HOME],['Distance and size together',`up to ${100-HOME}`],['Each extra right answer',`−${AGAIN}`],['Each miss',`−${MISS}`]],
+    tab:[['On the line',HOME],['Distance and size together',`up to ${100-HOME}`],['Each extra guess',`−${AGAIN}`],['Each miss',`−${MISS} instead`]],
     d:['The best answer on the line starts at 100, before any costs.','You get three guesses. After a right one you can stick, or try to beat it. Your best one counts.','A miss tells you how far off you were. When you share, your guesses show as ✅ and ❌ in order, with how your best answer ranked.','Territories count too, such as Greenland and Puerto Rico.',"Miss all three and you score 0, and carry on with the best answer's country."]},
   {n:'Head to head',p:100,i:'<path d="M9 5H3v14h6M15 5h6v14h-6M12 3v18"/>',t:'Tap the winner. Get all three right for a bonus.',
     d:['30 points each, plus 10 for all three.','Some will be close, but none are ties.']},
@@ -1007,7 +1016,7 @@ const DEMOS=[
     return fit(360,284,`<circle cx="180" cy="88" r="86" fill="var(--sea)"/><path d="${path(A.shape)||''}" fill="#fff"/>${trips.slice(0,n).map(x=>`<path d="${path(x.c.shape)||''}" fill="var(--gold)"/>`).join('')}<path d="${line(-180,180)}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>${lon>A.at?`<path d="${line(A.at,lon)}" fill="none" stroke="${YOU}" stroke-width="5" stroke-linecap="round"/>`:''}`+
       (see([A.at,lat0])&&!(here&&here.why==='Near')?plate('Spain',w=>pa[0]-w/2,pa[1]-42,'#fff',INK):'')+(fly?dart(X[0],X[1],0,.85):'')+(here?dotAt(X,YOU)+plate(here.c.name,w=>X[0]-w/2,X[1]-44,YOU,INK):'')+
       trips.map((x,i)=>{if(ask&&i)return'';const cx=61+i*119,on=i<n,k=on?ease(t,legs[i][1],legs[i][1]+.05):0,f=here===x?'var(--onsolid)':'var(--fg)';return`<g opacity="${on?t>.93&&i<2?.45:1:.35}"><rect x="${cx-57}" y="184" width="114" height="98" rx="14" fill="${here===x?'var(--solid)':'var(--card)'}"/>${on?words(cx,208,x.c.name,19,f)+words(cx,244,Math.round(net(x)*k),33,f)+`<text x="${cx}" y="269" font-size="16.5" font-weight="700" text-anchor="middle" fill="${f}">${net(x)<x.p?`${x.p} − ${x.p-net(x)}`:x.why}</text>`:''}</g>`}).join('')+
-      (ask?`<rect x="124" y="184" width="232" height="38" rx="11" fill="var(--solid)"/>${words(240,210,`Stick with ${trips[0].p}`,18,'var(--onsolid)')}<rect x="124" y="228" width="232" height="54" rx="11" fill="${t>.38?'var(--gold)':'var(--card)'}" ${t>.38?`stroke="${INK}" stroke-width="3"`:''}/>${words(240,250,'Try again',18,t>.38?INK:'var(--fg)')}${words(240,271,`−${AGAIN} if right, −${MISS} if you miss`,15.5,t>.38?INK:'var(--fg)')}`+(t>.32?finger(330,mix(300,262,ease(t,.32,.37)),t>.38&&t<.43):''):''))},
+      (ask?`<rect x="124" y="184" width="232" height="38" rx="11" fill="var(--solid)"/>${words(240,210,`Stick with ${trips[0].p}`,18,'var(--onsolid)')}<rect x="124" y="228" width="232" height="54" rx="11" fill="${t>.38?'var(--gold)':'var(--card)'}" ${t>.38?`stroke="${INK}" stroke-width="3"`:''}/>${words(240,250,`Try again −${AGAIN}`,18,t>.38?INK:'var(--fg)')}${words(240,271,`or −${MISS} if you miss`,15.5,t>.38?INK:'var(--fg)')}`+(t>.32?finger(330,mix(300,262,ease(t,.32,.37)),t>.38&&t<.43):''):''))},
   t=>{const two=[by.Spain,by.Japan],half=t<.5?0:1,u=(t*2)%1,Q=QS.find(q=>q.s===['More people','Highest point'][half]),w=winner(Q,...two),done=u>.5,xs=[92,268];
     const card=(c,i)=>{const on=done&&i===w;return`<rect x="${xs[i]-82}" y="50" width="164" height="160" rx="18" fill="${on?'var(--solid)':'var(--card)'}"/><svg x="${xs[i]-60}" y="58" width="120" height="86" viewBox="0 0 140 100" fill="${on?'var(--fig)':'var(--fg)'}">${demoOutline(c)}</svg>${words(xs[i],171,c.name,20,on?'var(--onsolid)':'var(--fg)')}${done?words(xs[i],196,Q.t(c),17,on?'var(--onsolid)':'var(--fg)'):''}`};
     const to=[xs[w]+34,186],m=ease(u,.12,.42);
