@@ -168,8 +168,8 @@ form button{height:52px}
 
 <style>
 #play .top{display:flex;align-items:center;gap:10px;font-weight:900}
-#clock{font-size:34px;line-height:1;font-variant-numeric:tabular-nums;min-width:2.1em}
-#tally{margin-left:auto}
+#clock{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+#tally{margin-left:auto;font-size:20px;line-height:1;font-variant-numeric:tabular-nums}#tally b{font-size:34px;font-weight:900}
 body[data-low] #clock{visibility:hidden}
 .plus{background:var(--yes);color:#fff;font-weight:900;font-size:17px;line-height:1;border-radius:10px;padding:8px 10px;animation:stamp .35s cubic-bezier(.2,1.6,.4,1)}body[data-low] .top .plus,body:not([data-low]) #gw .plus{display:none}
 #gw .plus{position:absolute;z-index:2;left:62px;top:15px;pointer-events:none}
@@ -822,14 +822,14 @@ function confetti(){const id=++party,fx=$('fx'),c=fx.getContext('2d'),r=Math.min
 // ---------- round 5: name them all ----------
 let ends=0, over=false, full=SECS, order=[], tick4=0, wait=0;
 const freebies=()=>S.b||(T.m2.hit?[S.a]:[]); // every right answer from round 2
-function ready(){L=T.L2;goals=targets(T);show('ready');const n=goals.length,f=freebies();$('rq').textContent='Name them all';
-  $('rp').textContent=`${n} other countries on ${degs(L.v)}. `+(f.length?`You already have ${f.map(n=>nm(by[n])).join(' and ').replace(/ and (?=.* and )/,', ')}. `:'')+`${SECS} seconds, plus ${EXTRA}s for each one you name.${CAPPED?` The clock never goes above ${SECS}.`:''}`;look(L,L.at);draw()}
+function ready(){L=T.L2;goals=targets(T);show('ready');const n=goals.length;$('rq').textContent=n>1?`Name all ${n} countries level with ${nm(T.home)}`:`Name the other country level with ${nm(T.home)}`;
+  $('rp').textContent=`You have ${SECS} seconds, plus ${EXTRA}s for each one.`;look(L,L.at);draw()}
 $('go').onclick=()=>{goals=targets(T);const f=freebies();S.t=1;S.f=f;save();L=T.L2;cur=T.home;clear();found=new Set(f);show('play');G.land=1;G.zoom=2.1;zoomUI();
   // eastwards round the line
   const way=t=>((t.p-t.J.at)%360+360)%360;order=[...goals].sort((a,b)=>way(a)-way(b)).map(t=>t.c);
   $('name').value='';shut();$('hint').textContent='';$('name').focus({preventScroll:true});scrollTo(0,0);tally();
   ends=Date.now()+SECS*1e3;full=SECS;look(L,L.at);aim(order.find(c=>!found.has(c.name)));if(view!=='play')return;clearInterval(tick4);tick4=setInterval(clock,50);clock()};
-const tally=()=>$('tally').textContent=`${found.size}/${goals.length}`;
+const tally=()=>$('tally').innerHTML=`<b>${found.size}</b>/${goals.length}`;
 function aim(c){focus=c||null;if(!c)return finish();const t=goal(c);fly(t.J,t.p,550)}
 function clock(){if(view!=='play')return clearInterval(tick4);const s=(ends-Date.now())/1e3;
   // the time left runs round the edge of the globe, and the last ten seconds are counted in its corner
@@ -851,9 +851,9 @@ function tryIt(c){if(over)return;clearTimeout(wait);if(goal(c)&&!found.has(c.nam
 $('opts').onpointerdown=$('opts').onmousedown=e=>e.preventDefault(); // keeps the keyboard up
 $('opts').onclick=e=>{const li=e.target.closest('li');if(li)tryIt(menu[+li.id.slice(1)])};
 $('name').onkeydown=e=>{if(!menu.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();pickAt=(pickAt+(e.key==='ArrowDown'?1:menu.length-1))%menu.length;drawMenu()}if(e.key==='Escape')shut()};
-function got(c){if(over)return;clearTimeout(wait);shut();found.add(c.name);S.f=[...found];save();const was=ends,now=Date.now();ends+=EXTRA*1e3;if(CAPPED)ends=Math.min(ends,now+SECS*1e3);full=Math.max(SECS,(ends-now)/1e3);$('name').value='';peek=c;tally();clock();
+function got(c){if(over)return;clearTimeout(wait);shut();found.add(c.name);S.f=[...found];save();const now=Date.now();ends+=EXTRA*1e3;if(CAPPED)ends=Math.min(ends,now+SECS*1e3);full=Math.max(SECS,(ends-now)/1e3);$('name').value='';peek=c;tally();clock();
   // the time gained shows next to the countdown, wherever that is
-  for(const p of document.querySelectorAll('.plus')){p.textContent=ends-was>EXTRA*1e3-50?`+${EXTRA}s`:`Back to ${SECS}s`;p.hidden=false;p.style.animation='none';p.offsetWidth;p.style.animation=''}
+  for(const p of document.querySelectorAll('.plus')){p.textContent=`+${EXTRA}s`;p.hidden=false;p.style.animation='none';p.offsetWidth;p.style.animation=''}
   clearTimeout(got.t);got.t=setTimeout(noPlus,1200);hint(c.name,true);
   if(found.size===goals.length)return timeUp(true);
   if(focus===c)aim(after(c))}
