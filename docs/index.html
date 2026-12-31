@@ -943,10 +943,10 @@ setInterval(tick,2e4);
 const mouse=matchMedia('(hover:hover) and (pointer:fine)').matches,CLICK=mouse?'Click':'Tap',CAN=!mouse&&!!navigator.canShare?.({text:'x'});
 // Daily Scores reads this one, so its layout must not change without telling them first
 const detailed=t=>`Round Trip #${day+1}  ${sum(t.p)}/500\n${squares(t)}\n${LINK}`;
-// the short ones: squares, then with scores, then with what happened in each round
+// the short ones: squares, then with scores, then with what happened in each round, without giving away how many countries there are
 const shorts=t=>{const s=t.p.map((p,i)=>sq(p,100,perfect(t,i))),of=t.L2.hits.length,me=t.m2.hit&&ranked(t.L2).find(x=>x.n===S.a),
     a=S.l-t.home.c[1],deg=Math.round(Math.abs(a)),km=Math.round(Math.abs(S.h-t.km)/10)*10,
-    did=[`${deg}°${deg?a>0?'↑':'↓':''}`,me?`${nth(me.r)}/${of}`:'❌',`${t.m3.n}/${t.qs.length}`,`${km?S.h>t.km?'+':'−':''}${gb(km)}km`,`${S.f.length}/${of}`];
+    did=[`${deg}°${deg?a>0?'↑':'↓':''}`,me?nth(me.r):'❌',`${t.m3.n}/${t.qs.length}`,`${km?S.h>t.km?'+':'−':''}${gb(km)}km`,`${Math.round(100*S.f.length/of)}%`];
   return[s.join(''),s.map((x,i)=>x==='⭐'?x:x+t.p[i]).join(' '),s.map((x,i)=>x+did[i]).join(' ')].map(l=>`Round Trip #${day+1}  ${sum(t.p)}/500\n${l}${withLink?'\n'+LINK:''}`)};
 let withLink=true;try{withLink=localStorage.getItem('roundtrip-link')!=='0'}catch{}
 function drawShare(){$('texts').innerHTML=shorts(T).map((x,i)=>`<button data-i="${i}">${x.split('\n').map((l,n)=>`<span>${n===2?l.replace(/^https:\/\/|\/$/g,''):l}</span>`).join('')}</button>`).join('');$('link').setAttribute('aria-checked',withLink)}
