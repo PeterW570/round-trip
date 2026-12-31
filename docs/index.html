@@ -169,13 +169,15 @@ form button{height:52px}
 <style>
 #play .top{display:flex;align-items:center;gap:10px;font-weight:900}
 #clock{font-size:34px;line-height:1;font-variant-numeric:tabular-nums;min-width:2.1em}
-#bar{flex:1;height:14px;border-radius:7px;background:var(--line);overflow:hidden}
-#bar i{display:block;height:100%;background:var(--solid);border-radius:7px}
-#bar.low i{background:var(--red)}
-#play .top{position:relative}
-#plus{position:absolute;left:64px;top:2px;background:#7fdcb4;color:var(--ink);box-shadow:0 0 0 2px var(--ink);border-radius:8px;padding:2px 10px;pointer-events:none}
+#play .top{justify-content:space-between}
+body[data-low] #clock{visibility:hidden}
+#ring{position:absolute;z-index:1;left:-7px;top:-7px;width:calc(100% + 14px);height:calc(100% + 14px);overflow:visible;pointer-events:none}
+#ring rect{fill:none;stroke:var(--line);stroke-width:8;rx:23px}#ring rect:last-child{stroke:var(--solid);stroke-dasharray:1 1}body[data-low] #ring rect:last-child{stroke:var(--red)}
+#last{position:absolute;z-index:2;left:10px;top:10px;min-width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--red);color:#fff;font-weight:900;font-size:28px;line-height:1;font-variant-numeric:tabular-nums;pointer-events:none;animation:tick .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tick{from{transform:scale(1.3)}}
 #play form{margin-top:8px}
-#hint{min-height:61px;font-size:15px;font-weight:700;padding-top:8px}
+#hint{min-height:61px;font-size:16px;font-weight:700;line-height:1.2;padding-top:8px}
+#hint span{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:4px 14px;border-radius:12px;background:var(--card);animation:stamp .35s cubic-bezier(.2,1.6,.4,1)}#hint .yes{background:var(--yes);color:#fff}#hint .not{background:var(--red);color:#fff}#hint b{font-weight:900}
 /* one row of matches, so the map stays in view */
 :is(#sug,#opts){display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;box-shadow:none;border-radius:0}
 #opts{top:64px;padding:0;background:none}
@@ -185,7 +187,7 @@ form button{height:52px}
 #skip{background:var(--card);color:var(--fg)}
 </style>
 <section id="play" hidden><h1 class="sr">Round 5: Name them all</h1>
- <div class="top"><span id="clock"></span><span id="plus" hidden>+2.5s</span><div id="bar"><i></i></div><span id="tally"></span></div>
+ <div class="top"><span id="clock"></span><span id="tally"></span></div>
  <form id="pf" autocomplete="off"><input id="name" placeholder="Name any lit country" aria-label="Name a country on the line" role="combobox" aria-expanded="false" aria-controls="opts" aria-autocomplete="list" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" id="skip">Skip</button><ul id="opts" role="listbox" aria-label="Matching countries" hidden></ul></form>
  <p id="hint" role="status"></p>
 </section>
@@ -222,8 +224,8 @@ body[data-view=end] #dots{display:none}
 #latsvg{max-width:clamp(230px,calc((100svh - 330px)*1.2),440px)}#path{max-width:clamp(230px,calc((100svh - 350px)*1.06),440px)}
 body[data-view=res] #globe{height:min(72vw,440px)}
 body:is([data-view=duel],[data-view=home]) #globe{display:none}
-body[data-view=play] #globe{margin-top:4px;border-radius:16px;touch-action:none}
-body[data-view=play] #globe{height:min(62vw,360px,max(150px,calc(var(--vv,100vh) - 173px)))}
+body[data-view=play] #globe{margin:9px 0 12px;border-radius:16px;touch-action:none}
+body[data-view=play] #globe{height:min(62vw,360px,max(150px,calc(var(--vv,100vh) - 184px)))}
 /* with a real keyboard there's room to spare */
 @media (hover:hover) and (pointer:fine) and (min-height:640px){body[data-view=play] #globe{height:min(640px,calc(100vh - 180px))}}
 body[data-flat] #gw{display:none}
@@ -251,7 +253,7 @@ body:is([data-view=lat],[data-view=duel],[data-view=home]) #gw{display:none}
 #tags li.h{flex-basis:100%;box-shadow:none;padding:6px 0 0;font-weight:900;font-size:20px}
 #tags .ok button{background:var(--solid);color:var(--onsolid);font-weight:700}
 </style>
-<div id="gw"><canvas id="globe" role="img" aria-label="Globe showing the line"></canvas><div id="zoom" hidden><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div></div>
+<div id="gw"><canvas id="globe" role="img" aria-label="Globe showing the line"></canvas><svg id="ring" aria-hidden="true" hidden><rect width="100%" height="100%" rx="20"/><rect width="100%" height="100%" rx="20" pathLength="1"/></svg><div id="last" aria-hidden="true" hidden></div><div id="zoom" hidden><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div></div>
 <p id="tip"></p>
 <div id="picked" hidden><p id="cap" role="status"></p><button id="back" class="quiet">Back to rankings</button></div>
 <ul id="tags" hidden></ul>
@@ -325,7 +327,7 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{retur
 let saved=load();
 // ?debug replays a day as often as you like, and ?debug=5 opens day 5. Nothing played there is saved, so real scores are safe.
 // Goes up with every release: the second number for something new, a third for a fix.
-const VERSION='1.2.1', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
+const VERSION='1.3', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
 const replayOf=new URLSearchParams(location.search).get('debug'), DEBUG=TEST||replayOf!==null;
 const save=()=>{saved[day]=S;if(!DEBUG)try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
@@ -591,7 +593,7 @@ const tint=()=>{root.style.setProperty('--zone',G.z);const m=document.querySelec
 const retheme=()=>{tint();draw()};
 night.addEventListener('change',retheme);new MutationObserver(retheme).observe(root,{attributes:true,attributeFilter:['data-theme']});
 const perfect=(t,i)=>t.p[i]===100;
-const show=v=>{if(v!=='ask')document.querySelector('main').style.minHeight='';turnTo(v);view=v;delete document.body.dataset.flat;fingers.clear();pinch=drag=null;zoomUI();$('zoom').hidden=!['ask','res','ready','play','end'].includes(v);document.body.dataset.view=v;for(const i of['lat','ask','duel','home','res','ready','play','end'])$(i).hidden=i!==v;
+const show=v=>{if(v!=='ask')document.querySelector('main').style.minHeight='';turnTo(v);view=v;delete document.body.dataset.flat;fingers.clear();pinch=drag=null;zoomUI();$('zoom').hidden=!['ask','res','ready','play','end'].includes(v);$('ring').toggleAttribute('hidden',v!=='play');$('last').hidden=true;delete document.body.dataset.low;document.body.dataset.view=v;for(const i of['lat','ask','duel','home','res','ready','play','end'])$(i).hidden=i!==v;
   $('lists').hidden=v!=='end';$('tags').hidden=$('truth').hidden=true;$('tip').textContent=$('cap').textContent='';$('tip').hidden=false;$('picked').hidden=true;
   const wide=$('dots').children[2]?.className==='split';
   $('dots').innerHTML=[0,1,2,3,4].map(i=>`<i class="${T.p[i]!=null?(perfect(T,i)?'done gold':'done'):i===T.p.length&&v!=='res'?'now':''}">${T.p[i]??''}</i>`).join('');$('day').textContent='#'+(day+1);if(wide&&v!=='duel')resize(WIDE,SLIM)};
@@ -825,7 +827,9 @@ $('go').onclick=()=>{goals=targets(T);const f=freebies();S.t=1;S.f=f;save();L=T.
 const tally=()=>$('tally').textContent=`${found.size}/${goals.length}`;
 function aim(c){focus=c||null;if(!c)return finish();const t=goal(c);fly(t.J,t.p,550)}
 function clock(){if(view!=='play')return clearInterval(tick4);const s=(ends-Date.now())/1e3;
-  $('clock').textContent=Math.max(0,Math.ceil(s));$('bar').firstElementChild.style.width=Math.max(0,Math.min(100,s/full*100))+'%';$('bar').classList.toggle('low',s<8);
+  // the time left runs round the edge of the globe, and the last ten seconds are counted in its corner
+  const n=Math.max(0,Math.ceil(s)),low=s<=10,c=$('last');$('clock').textContent=n;$('ring').lastElementChild.style.strokeDashoffset=1-Math.max(0,Math.min(1,s/full));document.body.toggleAttribute('data-low',low);
+  c.hidden=!low;if(low&&c.textContent!==String(n)){c.textContent=n;c.style.animation='none';c.offsetWidth;c.style.animation=''}
   if(s<=0)return finish();draw()}
 const after=c=>{const i=order.indexOf(c);for(let k=1;k<=order.length;k++){const n=order[(i+k)%order.length];if(!found.has(n.name))return n}return null};
 $('skip').onclick=()=>{if(focus){peek=null;aim(after(focus))}$('name').focus({preventScroll:true})};
@@ -836,15 +840,14 @@ function drawMenu(){$('opts').innerHTML=menu.map((c,i)=>`<li role="option" id="p
   $('opts').children[pickAt]?.scrollIntoView({block:'nearest',inline:'nearest'});$('name').setAttribute('aria-expanded',!!menu.length);menu.length?$('name').setAttribute('aria-activedescendant','p'+pickAt):$('name').removeAttribute('aria-activedescendant')}
 const shut=()=>{menu=[];pickAt=0;drawMenu()};
 // feedback under the box, which fades by itself
-function hint(t){$('hint').textContent=t;clearTimeout(hint.t);hint.t=setTimeout(()=>$('hint').textContent='',2500)}
+function hint(t,ok){$('hint').innerHTML=`<span class="${ok==null?'':ok?'yes':'not'}">${ok==null?'':mark3(ok)}${t}</span>`;clearTimeout(hint.t);hint.t=setTimeout(()=>$('hint').textContent='',2500)}
 function tryIt(c){clearTimeout(wait);if(goal(c)&&!found.has(c.name))return got(c);
-  hint(found.has(c.name)?`You already have ${nm(c)}`:c===cur?`${nm(c,1)} is where you started`:`${nm(c,1)} isn't on the line`);$('name').value='';shut()}
+  hint(found.has(c.name)?`You already have ${nm(c)}`:c===cur?`${nm(c,1)} is where you started`:`${nm(c,1)} isn't on the line`,found.has(c.name)||c===cur?null:false);$('name').value='';shut()}
 $('opts').onpointerdown=$('opts').onmousedown=e=>e.preventDefault(); // keeps the keyboard up
 $('opts').onclick=e=>{const li=e.target.closest('li');if(li)tryIt(menu[+li.id.slice(1)])};
 $('name').onkeydown=e=>{if(!menu.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();pickAt=(pickAt+(e.key==='ArrowDown'?1:menu.length-1))%menu.length;drawMenu()}if(e.key==='Escape')shut()};
 function got(c){clearTimeout(wait);shut();found.add(c.name);S.f=[...found];save();ends+=EXTRA*1e3;full=Math.max(SECS,(ends-Date.now())/1e3);$('name').value='';peek=c;tally();
-  const p=$('plus');p.hidden=false;p.style.animation='none';p.offsetWidth;p.style.animation='stamp .35s';clearTimeout(got.t);got.t=setTimeout(()=>p.hidden=true,700);
-  hint(c.name);
+  hint(`${c.name}<b>+${EXTRA}s</b>`,true);
   if(found.size===goals.length)return finish();
   if(focus===c)aim(after(c))}
 const spell=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
