@@ -695,12 +695,12 @@ function ending(g,hit,miss,mine){reveal(miss||!hit?mine:g,miss||!hit?T.m2:worth(
   if(!T.m2.hit)$('why').textContent+=` ${nm(T.far,1)} was the best answer, so you carry on with that.`;
   if(miss)$('why').textContent=`${nm(g,1)} is ${offBy(g)} of the line. You keep ${nm(mine)}.`;
   else if(hit&&S.a!==g.name)keep(g,mine);
-  // guesses left, but none worth making. Say why the round is over
-  if(hit&&used()<TRIES&&!mark(T.L2,mine).b)$('why').textContent+=` Another guess costs ${AGAIN}, so you can't improve.`}
+  // say why the round is over: no guesses left, or none worth making
+  if(T.m2.hit&&!mark(T.L2,mine).b)$('why').textContent+=used()<TRIES?` Another guess costs ${AGAIN}, so you can't improve.`:' That was your last guess.'}
 // when a later right answer is no better, the big number stays the score that counts
 function keep(g,mine){$('pts').textContent=worth(mine.name).p;$('split').hidden=true;$('why').textContent=`${nm(g,1)} is worth ${mark(T.L2,g).p}, so you keep ${nm(mine)}.`}
 // flies to a guess and shows what it scored
-const costNote=m=>m.w||m.again?`${mark(T.L2,by[best()]).p}${m.w?pill(m.w*MISS,m.w>1?m.w+' misses':'Miss',1):''}${m.again?pill(m.again*AGAIN,m.again>1?m.again+' extra guesses':'Extra guess'):''}= ${m.p}`:'';
+const costNote=m=>m.w||m.again?`${mark(T.L2,by[best()]).p}${m.w?pill(m.w*MISS,m.w>1?m.w+' misses':'Miss',1):''}${m.again?pill(m.again*AGAIN,m.again>1?m.again+' extra guesses':'Extra guess'):''}= ${worth(best()).p}`:'';
 function reveal(g,m){const line=T.L2;L=line;
   shown={g,m};show('res');const rows=ranked(line),me=rows.find(x=>x.n===g.name);
   $('pts').textContent=m.p;$('bonus').hidden=true;
