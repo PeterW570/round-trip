@@ -23,6 +23,7 @@ python3 -m http.server -d docs
 - `docs/index.html` is the whole game: styles, markup and script.
 - `docs/places.json` holds the outlines, latitude lines and facts for each country and territory.
 - Answers are the 193 UN members and two observers, Kosovo, Taiwan, Western Sahara and 41 territories. Only countries come up as the country of the day.
+- `CHANGELOG.md` lists what changed in each version. Add to it with every release.
 - `data/` builds `places.json`. Run `npm install && npm run build` there after changing `capitals.json`, `facts.json` or `territories.json`.
 
 In `docs/index.html`, changing the number in `rng(…)` inside `pick()` reshuffles the order of countries. Changing `KEY` clears everyone's saved games.
