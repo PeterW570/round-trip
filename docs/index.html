@@ -318,7 +318,7 @@ const $=i=>document.getElementById(i), INK='#0d2733', RED='#ff3355';
 const night=matchMedia('(prefers-color-scheme:dark)'), root=document.documentElement;
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':night.matches;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v11', PER=4, TOUCH=50, FLOOR=1000, SECS=30, TRIES=3, CLUE={h:5,c:10,l:15}, HOME=40, MISS=15, AGAIN=5, LINK='https://round-trip.peterweightman.com/';
+const LAUNCH=Date.UTC(2026,11,25)/864e5, KEY='latmates-v11', PER=4, TOUCH=50, FLOOR=1000, SECS=30, EXTRA=4, TRIES=3, CLUE={h:5,c:10,l:15}, HOME=40, MISS=15, AGAIN=5, LINK='https://round-trip.peterweightman.com/';
 let C=[], by={}, land;  // countries, lookup by name, all land
 let deck=[], day=0;
 let S={};                         // today's answers: l latitude, a round 2 answer once settled, b right answers, w misses, q round 3 picks (0 today's country, 1 the round 2 country), h km, t clock started, f names found, x finished
@@ -330,7 +330,7 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{retur
 let saved=load();
 // ?debug replays a day as often as you like, and ?debug=5 opens day 5. Nothing played there is saved, so real scores are safe.
 // Goes up with every release: the second number for something new, a third for a fix.
-const VERSION='1.3', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
+const VERSION='1.3.1', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
 const replayOf=new URLSearchParams(location.search).get('debug'), DEBUG=TEST||replayOf!==null;
 const save=()=>{saved[day]=S;if(!DEBUG)try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
@@ -338,8 +338,6 @@ const save=()=>{saved[day]=S;if(!DEBUG)try{localStorage.setItem(KEY,JSON.stringi
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const today=()=>{const d=new Date();return Math.max(0,Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5-LAUNCH)};
-// from #8, each country named in round 5 adds more time, but the clock never goes above where it started
-const CAPPED=TEST||today()>=7, EXTRA=CAPPED?4:2.5;
 // Every country comes up once before any repeats. The last 60 of one deck can't open the next.
 // Territories never open a day, and don't count here, so adding them left the order alone.
 function pick(n){const peers=c=>c.hits.filter(h=>!by[h[0]].terr).length, big=C.filter(c=>c.km2>1000&&!c.terr);
@@ -820,7 +818,7 @@ function confetti(){const id=++party,fx=$('fx'),c=fx.getContext('2d'),r=Math.min
       else{c.rotate(p.a);c.scale(1,Math.cos(age*8+p.f));c.fillRect(-5,-8,10,16)}c.restore()}
     age<2.5&&(y0==null||Math.abs(scrollY-y0)<24)?requestAnimationFrame(step):fx.hidden=true};requestAnimationFrame(step)}
 // ---------- round 5: name them all ----------
-let ends=0, over=false, full=SECS, order=[], tick4=0, wait=0;
+let ends=0, over=false, order=[], tick4=0, wait=0;
 const freebies=()=>S.b||(T.m2.hit?[S.a]:[]); // every right answer from round 2
 function ready(){L=T.L2;goals=targets(T);show('ready');const n=goals.length;$('rq').textContent=n>1?`Name all ${n} countries level with ${nm(T.home)}`:`Name the other country level with ${nm(T.home)}`;
   $('rp').textContent=`You have ${SECS} seconds, plus ${EXTRA}s for each one.`;look(L,L.at);draw()}
@@ -828,12 +826,12 @@ $('go').onclick=()=>{goals=targets(T);const f=freebies();S.t=1;S.f=f;save();L=T.
   // eastwards round the line
   const way=t=>((t.p-t.J.at)%360+360)%360;order=[...goals].sort((a,b)=>way(a)-way(b)).map(t=>t.c);
   $('name').value='';shut();$('hint').textContent='';$('name').focus({preventScroll:true});scrollTo(0,0);tally();
-  ends=Date.now()+SECS*1e3;full=SECS;look(L,L.at);aim(order.find(c=>!found.has(c.name)));if(view!=='play')return;clearInterval(tick4);tick4=setInterval(clock,50);clock()};
+  ends=Date.now()+SECS*1e3;look(L,L.at);aim(order.find(c=>!found.has(c.name)));if(view!=='play')return;clearInterval(tick4);tick4=setInterval(clock,50);clock()};
 const tally=()=>$('tally').innerHTML=`<b>${found.size}</b>/${goals.length}`;
 function aim(c){focus=c||null;if(!c)return finish();const t=goal(c);fly(t.J,t.p,550)}
 function clock(){if(view!=='play')return clearInterval(tick4);const s=(ends-Date.now())/1e3;
   // the time left runs round the edge of the globe, and the last ten seconds are counted in its corner
-  const n=Math.max(0,Math.ceil(s)),low=s<=10,c=$('last');$('clock').textContent=n;$('ring').lastElementChild.style.strokeDashoffset=1.01-1.01*Math.max(0,Math.min(1,s/full));document.body.toggleAttribute('data-low',low);
+  const n=Math.max(0,Math.ceil(s)),low=s<=10,c=$('last');$('clock').textContent=n;$('ring').lastElementChild.style.strokeDashoffset=1.01-1.01*Math.max(0,Math.min(1,s/SECS));document.body.toggleAttribute('data-low',low);
   c.hidden=!low;if(low&&c.textContent!==String(n)){c.textContent=n;c.style.animation='none';c.offsetWidth;c.style.animation=''}
   if(s<=0)return timeUp();draw()}
 const after=c=>{const i=order.indexOf(c);for(let k=1;k<=order.length;k++){const n=order[(i+k)%order.length];if(!found.has(n.name))return n}return null};
@@ -851,7 +849,7 @@ function tryIt(c){if(over)return;clearTimeout(wait);if(goal(c)&&!found.has(c.nam
 $('opts').onpointerdown=$('opts').onmousedown=e=>e.preventDefault(); // keeps the keyboard up
 $('opts').onclick=e=>{const li=e.target.closest('li');if(li)tryIt(menu[+li.id.slice(1)])};
 $('name').onkeydown=e=>{if(!menu.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();pickAt=(pickAt+(e.key==='ArrowDown'?1:menu.length-1))%menu.length;drawMenu()}if(e.key==='Escape')shut()};
-function got(c){if(over)return;clearTimeout(wait);shut();found.add(c.name);S.f=[...found];save();const now=Date.now();ends+=EXTRA*1e3;if(CAPPED)ends=Math.min(ends,now+SECS*1e3);full=Math.max(SECS,(ends-now)/1e3);$('name').value='';peek=c;tally();clock();
+function got(c){if(over)return;clearTimeout(wait);shut();found.add(c.name);S.f=[...found];save();ends=Math.min(ends+EXTRA*1e3,Date.now()+SECS*1e3);$('name').value='';peek=c;tally();clock();
   // the time gained shows next to the countdown, wherever that is
   for(const p of document.querySelectorAll('.plus')){p.textContent=`+${EXTRA}s`;p.hidden=false;p.style.animation='none';p.offsetWidth;p.style.animation=''}
   clearTimeout(got.t);got.t=setTimeout(noPlus,1200);hint(c.name,true);
@@ -977,7 +975,7 @@ const ROUNDS=[
   {n:'Fly home',p:100,i:'<path d="M21 12 4 4l4 8-4 8zM8 12h13"/>',t:'Guess the distance between the two capitals. Within 100 km gets full marks.',
     d:['After the first 100 km, you lose a point for every 50 km.','The bottom of the Earth is the far side of the world, 20,000 km away.']},
   {n:'Name them all',p:100,i:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6"/>',t:'Name any lit country, in any order. Skip moves the globe to the next one.',
-    d:[`You start with ${SECS} seconds, and get ${EXTRA}s more for each one you name.${CAPPED?` The clock never goes above ${SECS}.`:''}`,'Your right answers from round two are filled in.','Your score is the share of countries you get.']}];
+    d:[`You start with ${SECS} seconds, and get ${EXTRA}s more for each one you name. The clock never goes above ${SECS}.`,'Your right answers from round two are filled in.','Your score is the share of countries you get.']}];
 const icon=R=>`<svg viewBox="0 0 24 24" aria-hidden="true">${R.i}</svg>`, TURN={lat:0,ask:1,duel:2,home:3,ready:4};
 $('rl5').innerHTML=ROUNDS.map(R=>`<details name="r"><summary>${icon(R)}<span>${R.n}</span></summary>${R.tab?`<table>${R.tab.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</table>`:''}<ul>${R.d.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('');
 let turn=null;
