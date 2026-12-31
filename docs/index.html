@@ -835,7 +835,7 @@ function clock(){if(view!=='play')return clearInterval(tick4);const s=(ends-Date
   // the time left runs round the edge of the globe, and the last ten seconds are counted in its corner
   const n=Math.max(0,Math.ceil(s)),low=s<=10,c=$('last');$('clock').textContent=n;$('ring').lastElementChild.style.strokeDashoffset=1.01-1.01*Math.max(0,Math.min(1,s/full));document.body.toggleAttribute('data-low',low);
   c.hidden=!low;if(low&&c.textContent!==String(n)){c.textContent=n;c.style.animation='none';c.offsetWidth;c.style.animation=''}
-  if(s<=0)return ending();draw()}
+  if(s<=0)return timeUp();draw()}
 const after=c=>{const i=order.indexOf(c);for(let k=1;k<=order.length;k++){const n=order[(i+k)%order.length];if(!found.has(n.name))return n}return null};
 $('skip').onclick=()=>{if(focus&&!over){peek=null;aim(after(focus))}$('name').focus({preventScroll:true})};
 $('skip').onmousedown=e=>e.preventDefault();
@@ -855,7 +855,7 @@ function got(c){if(over)return;clearTimeout(wait);shut();found.add(c.name);S.f=[
   // the time gained shows next to the countdown, wherever that is
   for(const p of document.querySelectorAll('.plus')){p.textContent=ends-was>EXTRA*1e3-50?`+${EXTRA}s`:`Back to ${SECS}s`;p.hidden=false;p.style.animation='none';p.offsetWidth;p.style.animation=''}
   clearTimeout(got.t);got.t=setTimeout(noPlus,1200);hint(c.name,true);
-  if(found.size===goals.length)return ending(true);
+  if(found.size===goals.length)return timeUp(true);
   if(focus===c)aim(after(c))}
 const spell=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
 const left=()=>[focus,...order].filter(c=>c&&!found.has(c.name));
@@ -869,7 +869,7 @@ $('pf').onsubmit=e=>{e.preventDefault();if(over)return;const v=norm($('name').va
   hint('Not a country I know');$('name').select()};
 const noPlus=()=>{for(const p of document.querySelectorAll('.plus'))p.hidden=true};
 // the end of the round: everything stops for a moment, the globe pulls back, and then the result shows
-function ending(all){if(over)return;over=true;clearInterval(tick4);clearTimeout(wait);S.x=1;save();shut();focus=null;$('name').readOnly=true;$('over').textContent=all?'You got them all!':"Time's up!";$('over').hidden=false;
+function timeUp(all){if(over)return;over=true;clearInterval(tick4);clearTimeout(wait);S.x=1;save();shut();focus=null;$('name').readOnly=true;$('over').textContent=all?'You got them all!':"Time's up!";$('over').hidden=false;
   const id=++spin;draw();setTimeout(()=>{if(spin!==id||view!=='play')return;$('name').blur();
     const z=G.zoom,u=G.user,a=G.lon,b=G.lat,d=round(a,L.at);anim(1100,k=>{G.zoom=z**(1-k);G.user=u**(1-k);G.lon=a+d*k;G.lat=b+(L.v*.6-b)*k},()=>{finish();if(!still)document.querySelector('main').animate([{opacity:.2},{opacity:1}],400)})},1100)}
 function finish(){clearInterval(tick4);clearTimeout(wait);S.x=1;goals=targets(T);const f=(S.f||[]).filter(n=>goals.some(t=>t.c.name===n));S.f=f;save();update();$('name').blur();shut();
