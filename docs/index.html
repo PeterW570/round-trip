@@ -659,10 +659,12 @@ const best=()=>(S.b||[]).reduce((a,n)=>!a||worth(n).p>worth(a).p?n:a,null);
 const guesses=n=>`${n} guess${n===1?'':'es'} left`, STAKES=`Another guess costs ${AGAIN}, or ${MISS} if you miss`;
 // the most another guess could add, once its own cost is paid
 const upside=()=>100-(S.w||[]).length*MISS-S.b.length*AGAIN-worth(best()).p;
+// how many countries would still beat your best one after paying for the guess. A miss costs the same either way, so it doesn't change this
+const better=noun=>{const top=mark(T.L2,by[best()]).p,n=ranked(T.L2).filter(x=>x.p-AGAIN>top).length;return`${n}\u00a0${noun?n===1?'country ':'countries ':''}would improve your score`};
 function misses(){const w=S.w||[],b=S.b||[],cost=w.length*MISS+Math.max(0,b.length-1)*AGAIN;$('miss').hidden=!used();
   $('qs').textContent=`Today's line is ${degs(T.L2.v)}. `+(used()?'':`You have ${TRIES} guesses. `)+'Farther and smaller scores more.';
   $('miss').innerHTML=b.map((n,i)=>`<li><b class="ok">✓</b><span>${n}</span><span>${mark(T.L2,by[n]).p} points</span></li>`).join('')+w.map(n=>`<li><b>✗</b><span>${n}</span><span>${offBy(by[n])}</span></li>`).join('')+
-    (used()&&used()<TRIES?`<li class="left">${guesses(TRIES-used())}${b.length?cost?`, −${cost} so far`:'':`, worth up to ${100-cost} points`}</li>`:'');
+    (used()&&used()<TRIES?`<li class="left">${guesses(TRIES-used())}${b.length?cost?`, −${cost} so far`:'':`, worth up to ${100-cost} points`}${b.length?`<br>${better(true)}`:''}</li>`:'');
   $('stick').hidden=$('stake').hidden=!b.length;if(b.length){$('stick').textContent=`Stick with ${worth(best()).p} points`;$('stake').textContent=STAKES}}
 const tried=c=>(S.w||[]).includes(c.name)||(S.b||[]).includes(c.name);
 // the best right answer is the one that counts
@@ -676,9 +678,9 @@ function answer(g){const line=T.L2,hit=line.hits.some(h=>h[0]===g.name),last=use
   save();
   if(miss&&!last&&!(S.b&&upside()<=0)){$('guess').value='';misses();return toMiss(g)}
   const more=hit&&!last&&!mark(line,g).b&&upside()>0;
-  if(more){reveal(g,worth(g.name));const top=best(),n=ranked(line).filter(x=>x.p-AGAIN>mark(line,by[top]).p).length;if(top!==g.name)keep(g,by[top]);
+  if(more){reveal(g,worth(g.name));const top=best();if(top!==g.name)keep(g,by[top]);
     // how the score was made up waits until the round is over
-    $('split').hidden=true;$('why').textContent+=` ${n}\u00a0would improve your score.`;
+    $('split').hidden=true;$('why').textContent+=` ${better()}.`;
     $('next').textContent=`Stick with ${worth(top).p}`;$('more').hidden=$('mnote').hidden=false;return}
   settle();update();const mine=by[S.a];
   // a miss that ends the round still gets its visit, then the plane goes back to the best answer
