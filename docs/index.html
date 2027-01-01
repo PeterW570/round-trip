@@ -1013,15 +1013,17 @@ async function check(asked){if(newest)return;if(!asked&&Date.now()-checked<3e5)r
   if(newest){upLabel();offer();return}if(!asked)return;upLabel(t);clearTimeout(check.t);check.t=setTimeout(upLabel,2500)}
 $('update').onclick=()=>newest?location.reload():check(true);
 // before round 1 and on the final screen, look for a new version, never in the middle of a game. A card offers it first;
-// once that's dismissed, a button at the top takes over until the next version
+// once that's dismissed, a button at the top takes over until the next version. Straight after a game it's only the button,
+// so the card never lands on a new score; it can show when the player comes back
 const idle=()=>view==='end'||view==='lat'&&S.l==null;
 let later='';try{if(!TEST)later=localStorage.getItem('roundtrip-later')||''}catch{}
-function offer(){const on=!!newest&&idle();$('news').hidden=!on||later===newest;$('upd').hidden=!on||later!==newest;
+let playing=false;
+function offer(){const on=!!newest&&idle(),small=later===newest||view==='end'&&playing;$('news').hidden=!on||small;$('upd').hidden=!on||!small;
   document.body.style.paddingBottom=$('news').hidden?'':$('news').offsetHeight+28+'px'}
-function calm(){if(TEST)newest='9.9';offer();if(idle())check()}
+function calm(){if(view!=='end')playing=true;if(TEST)newest='9.9';offer();if(idle())check()}
 $('upd').onclick=$('newsgo').onclick=()=>location.reload();
 $('newsx').onclick=()=>{later=newest;try{localStorage.setItem('roundtrip-later',later)}catch{}offer();$('upd').focus({preventScroll:true})};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)calm()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(view==='end')playing=false;calm()}});
 function daily(){if(DEBUG)return replay(/^\d+$/.test(replayOf)?replayOf-1:today());day=today();const s=saved[day];S=s&&typeof s==='object'?s:{};route()}
 
 // ---------- typing a country ----------

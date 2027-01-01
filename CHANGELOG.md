@@ -6,7 +6,7 @@ Entries marked **Scoring** or **Shared text** change what players score or share
 
 ## 1.8 (1 January 2027)
 
-- A new version is offered on a card at the bottom of the screen. If you dismiss it, a small Update button stays at the top.
+- A new version is offered on a card at the bottom of the screen. If you dismiss it, or have just finished a game, it's a small Update button at the top instead.
 
 ## 1.7 (1 January 2027)
 
