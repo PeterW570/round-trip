@@ -7,6 +7,7 @@ Entries marked **Scoring** or **Shared text** change what players score or share
 ## 1.6 (1 January 2027)
 
 - On phones, hold any version in the share menu to copy it. A tap still opens the share sheet.
+- The Rules have a button beside the version number to check for a newer version and update to it.
 
 ## 1.5.3 (1 January 2027)
 

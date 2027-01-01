@@ -303,6 +303,7 @@ dialog button{width:100%;margin-top:8px}
 #help details{border-top:2px solid var(--line)}#help details:first-of-type{margin-top:14px}
 #help summary{list-style:none;cursor:pointer;padding:9px 0;font-weight:700;font-size:18px;border-radius:8px}
 #help #ver{margin:14px 0 0;font-size:14px;color:var(--muted);text-align:center}
+#help #update{width:auto;min-height:36px;margin:0;padding:0 8px;background:none;color:inherit;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
 #help summary::-webkit-details-marker{display:none}
 #help summary::after{content:"";width:10px;height:10px;margin:0 6px 4px;border:solid var(--fg);border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}#help [open]>summary::after{transform:translateY(5px) rotate(225deg)}
 #help table{width:100%;border-collapse:collapse;margin:0 0 10px;background:var(--line);border-radius:12px}#help :is(th,td){padding:6px 12px;text-align:left;font-weight:500}#help td{text-align:right;font-weight:900;white-space:nowrap}
@@ -321,7 +322,7 @@ dialog button{width:100%;margin-top:8px}
 <li>Facts come from the CIA World Factbook. Climate averages come from Wikipedia, WMO weather stations and GeoRank.place (CC BY 4.0). Capital locations come from GeoNames (CC BY 4.0).</li>
 </ul></details>
 <button id="bWatch" class="quiet" style="text-decoration:underline;text-underline-offset:3px">Watch the intro</button>
-<p id="ver"></p><form method="dialog" style="display:block"><button>Close</button></form></dialog>
+<p id="ver"><span></span><button id="update" type="button">Check for updates</button></p><form method="dialog" style="display:block"><button>Close</button></form></dialog>
 <dialog id="share" aria-labelledby="sht"><div><h2 id="sht">Share your score</h2><p id="hold" hidden>Tap to share, or hold to copy.</p><div id="texts"></div>
 <button id="link" role="switch" aria-checked="true">Include link<i></i></button>
 <div class="ds"><button id="dsall">Detailed for dailyscores.app</button><a id="dsgo" href="https://dailyscores.app/" target="_blank" rel="noopener"><span>Copy and open</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L18 6M9 6h9v9"/></svg></a></div>
@@ -981,7 +982,15 @@ function skipToEnd(){if(view==='end')return replay(day),skipToEnd();spin++;clear
   S.q=[...S.q||[]];while(S.q.length<3)S.q.push(r()<.5?0:1);
   S.h??=Math.round(work(S,c).km*(.75+r()*.5)/50)*50;S.t=1;S.x=1;S.f=[...new Set([...S.f||[],...S.b||[],...H.filter(()=>r()<.6)])];route()}
 $('dbgend').onclick=skipToEnd;
-$('ver').textContent=`Version ${VERSION}${TEST?' (test)':''}`;
+$('ver').firstChild.textContent=`Version ${VERSION}${TEST?' (test)':''}`;
+// looks at the page as it is on the site now. Skipping the saved copy also means a reload gets the new one
+let newest='',checked=0;
+const newer=(a,b)=>{a=a.split('.');b=b.split('.');for(let i=0;i<3;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0}return false};
+const upLabel=t=>$('update').textContent=t||(newest?`Update to ${newest}`:'Check for updates');
+async function check(asked){if(newest)return;if(!asked&&Date.now()-checked<3e5)return;if(asked)upLabel('Checking…');let t='';
+  try{const r=await fetch(location.pathname,{cache:'reload'});const v=r.ok&&(await r.text()).match(/VERSION='([0-9.]+)'/)?.[1];if(!v)throw 0;checked=Date.now();if(newer(v,VERSION))newest=v;else t='Up to date'}catch{t="Couldn't check"}
+  if(newest)return upLabel();if(!asked)return;upLabel(t);clearTimeout(check.t);check.t=setTimeout(upLabel,2500)}
+$('update').onclick=()=>newest?location.reload():check(true);
 function daily(){if(DEBUG)return replay(/^\d+$/.test(replayOf)?replayOf-1:today());day=today();const s=saved[day];S=s&&typeof s==='object'?s:{};route()}
 
 // ---------- typing a country ----------
@@ -1108,7 +1117,7 @@ $('demo').onclose=()=>{stopDemo();$('ds5').innerHTML=''};
 $('bWatch').onclick=()=>{$('help').close();openDemo(0,true)};
 
 // ---------- dialogs ----------
-$('bHelp').onclick=()=>$('help').showModal();
+$('bHelp').onclick=()=>{$('help').showModal();check()};
 $('bStats').onclick=()=>{const done=Object.keys(saved).map(Number).filter(d=>saved[d]?.x).sort((a,b)=>a-b),pts=done.map(scoreOf);
   let s=0,d=today();if(!done.includes(d))d--;while(done.includes(d)){s++;d--}
   const n=[[done.length,'Played'],[s,'Streak'],[pts.length?Math.round(sum(pts)/pts.length):0,'Average'],[pts.length?Math.max(...pts):0,'Best']];
