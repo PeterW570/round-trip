@@ -4,6 +4,10 @@ What changed in each version of Round Trip, newest first. A new feature or a cha
 
 Entries marked **Scoring** or **Shared text** change what players score or share.
 
+## 1.6 (1 January 2027)
+
+- On phones, hold any version in the share menu to copy it. A tap still opens the share sheet.
+
 ## 1.5.3 (1 January 2027)
 
 - **Shared text:** after five perfect rounds, the share menu shows one short version, as all three would be the same five stars.
