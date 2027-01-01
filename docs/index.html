@@ -1016,11 +1016,11 @@ $('update').onclick=()=>newest?location.reload():check(true);
 // once that's dismissed, a button at the top takes over until the next version. Straight after a game it's only the button,
 // so the card never lands on a new score; it can show when the player comes back
 const idle=()=>view==='end'||view==='lat'&&S.l==null;
-let later='';try{if(!TEST)later=localStorage.getItem('roundtrip-later')||''}catch{}
+let later='';try{later=localStorage.getItem('roundtrip-later')||''}catch{}
 let playing=false;
 function offer(){const on=!!newest&&idle(),small=later===newest||view==='end'&&playing;$('news').hidden=!on||small;$('upd').hidden=!on||!small;
   document.body.style.paddingBottom=$('news').hidden?'':$('news').offsetHeight+28+'px'}
-function calm(){if(view!=='end')playing=true;if(TEST)newest='9.9';offer();if(idle())check()}
+function calm(){if(view!=='end')playing=true;offer();if(idle())check()}
 $('upd').onclick=$('newsgo').onclick=()=>location.reload();
 $('newsx').onclick=()=>{later=newest;try{localStorage.setItem('roundtrip-later',later)}catch{}offer();$('upd').focus({preventScroll:true})};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(view==='end')playing=false;calm()}});
