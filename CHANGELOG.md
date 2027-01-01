@@ -4,6 +4,10 @@ What changed in each version of Round Trip, newest first. A new feature or a cha
 
 Entries marked **Scoring** or **Shared text** change what players score or share.
 
+## 1.5.1 (1 January 2027)
+
+- **Shared text:** in the short text with details, the degrees for Find the line now match how the round is scored. A perfect score could show as 1° off.
+
 ## 1.5 (31 December 2026)
 
 - **Shared text:** "Share score" now opens a menu with three short versions to pick from: squares, squares with scores, and squares with what happened in each round.

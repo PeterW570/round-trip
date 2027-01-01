@@ -347,7 +347,7 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{retur
 let saved=load();
 // ?debug replays a day as often as you like, and ?debug=5 opens day 5. Nothing played there is saved, so real scores are safe.
 // Goes up with every release: the second number for something new, a third for a fix.
-const VERSION='1.5', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
+const VERSION='1.5.1', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
 const replayOf=new URLSearchParams(location.search).get('debug'), DEBUG=TEST||replayOf!==null;
 const save=()=>{saved[day]=S;if(!DEBUG)try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
@@ -945,7 +945,7 @@ const mouse=matchMedia('(hover:hover) and (pointer:fine)').matches,CLICK=mouse?'
 const detailed=t=>`Round Trip #${day+1}  ${sum(t.p)}/500\n${squares(t)}\n${LINK}`;
 // the short ones: squares, then with scores, then with what happened in each round, without giving away how many countries there are
 const shorts=t=>{const s=t.p.map((p,i)=>sq(p,100,perfect(t,i))),of=t.L2.hits.length,me=t.m2.hit&&ranked(t.L2).find(x=>x.n===S.a),
-    a=S.l-t.home.c[1],deg=Math.round(Math.abs(a)),km=Math.round(Math.abs(S.h-t.km)/10)*10,
+    a=S.l-t.home.c[1],deg=degOff(Math.abs(a)),km=Math.round(Math.abs(S.h-t.km)/10)*10,
     did=[`${deg}°${deg?a>0?'↑':'↓':''}`,me?nth(me.r):'❌',`${t.m3.n}/${t.qs.length}`,`${km?S.h>t.km?'+':'−':''}${gb(km)}km`,`${Math.round(100*S.f.length/of)}%`];
   return[s.join(''),s.map((x,i)=>x==='⭐'?x:x+t.p[i]).join(' '),s.map((x,i)=>x+did[i]).join(' ')].map(l=>`Round Trip #${day+1}  ${sum(t.p)}/500\n${l}${withLink?'\n'+LINK:''}`)};
 let withLink=true;try{withLink=localStorage.getItem('roundtrip-link')!=='0'}catch{}
