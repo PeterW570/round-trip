@@ -769,7 +769,7 @@ function duelDone(){update();const m=T.m3;L=T.L2;cur=T.home;show('res');document
 // ---------- round 4: fly home ----------
 function askHome(){L=null;cur=T.far;show('home');$('hq').textContent=`How far is ${T.far.city} from ${T.home.city}?`;
   $('hp').textContent=`${nm(T.far,1)} home to ${nm(T.home)}, by the shortest route.`;
-  locked=false;$('ktip').textContent='Drag the plane. All the way round is 40,000 km';$('km').value=5000;setKm()}
+  locked=false;$('ktip').textContent='Drag the plane. 20,000 km is halfway round the Earth';$('km').value=5000;setKm()}
 // ---------- the Earth from the side, shared by rounds 1 and 4 and the demos ----------
 const DART=`<path d="M26 0L-18 -17L-9 0Z" fill="#fff"/><path d="M26 0L-18 17L-9 0Z" fill="#cfdbe0"/><path d="M26 0L-18 -17L-9 0L-18 17Z" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
 const dart=(x,y,deg,k=1.15)=>`<g transform="translate(${x} ${y}) rotate(${deg}) scale(${k})">${DART}</g>`;
