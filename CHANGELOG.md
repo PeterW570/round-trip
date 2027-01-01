@@ -4,6 +4,11 @@ What changed in each version of Round Trip, newest first. A new feature or a cha
 
 Entries marked **Scoring** or **Shared text** change what players score or share.
 
+## 1.7 (1 January 2027)
+
+- The game looks for a new version before round 1 and on the final screen. If there is one, an Update button appears at the top.
+- Fly home explains that the distance is by the shortest route, and that all the way round the circle is 40,000 km.
+
 ## 1.6.1 (1 January 2027)
 
 - Share menu: a version fills up while you hold it, and you let go when it's full to copy.

@@ -39,7 +39,9 @@ main,header{max-width:640px;margin:auto;padding-inline:16px}
 #debug{display:flex;align-items:center;gap:6px;padding:6px 16px;background:var(--ink);color:#fff;font-weight:700;font-size:15px}#debug span{margin-right:auto}#debug button{min-height:36px;padding:0 10px;background:#fff;color:var(--ink)}#debug button:disabled{opacity:.4}body[data-view=play] #debug{display:none}
 header{display:flex;align-items:center;gap:4px;padding-top:8px}
 header h1{font-weight:900;font-size:22px;margin-right:auto}
-header h1 span{font-weight:500}
+header h1 span{font-weight:500}header h1{white-space:nowrap}
+@media (max-width:410px){header:has(#upd:not([hidden])) h1{font-size:18px}header:has(#upd:not([hidden])) .quiet{padding-inline:7px}}
+#upd{min-height:32px;padding:0 11px;border-radius:16px;font-size:15px;animation:stamp .4s cubic-bezier(.2,1.6,.4,1)}
 #dots{display:flex;gap:6px;margin:4px 0 14px}
 #dots i{flex:1;height:22px;border-radius:7px;background:var(--line);font-style:normal;font-size:14px;line-height:22px;text-align:center;font-weight:700}
 #dots i.now{box-shadow:inset 0 0 0 2px var(--fg)}
@@ -53,7 +55,7 @@ body[data-view=play] :is(header,#dots){display:none}
 body[data-view=play] main{padding-top:10px}
 </style>
 <div id="debug" hidden><span id="dbgday"></span><button id="dbgback" aria-label="Previous day">←</button><button id="dbgon" aria-label="Next day">→</button><button id="dbgagain">Restart</button><button id="dbgend">Results</button></div>
-<header><h1>Round Trip <span id="day"></span></h1><button class="quiet" id="bStats">Stats</button><button class="quiet" id="bHelp">Rules</button></header>
+<header><h1>Round Trip <span id="day"></span></h1><button id="upd" hidden>Update</button><button class="quiet" id="bStats">Stats</button><button class="quiet" id="bHelp">Rules</button></header>
 <main>
 <div id="dots" aria-hidden="true"></div>
 <style>
@@ -354,7 +356,7 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{retur
 let saved=load();
 // ?debug replays a day as often as you like, and ?debug=5 opens day 5. Nothing played there is saved, so real scores are safe.
 // Goes up with every release: the second number for something new, a third for a fix.
-const VERSION='1.6.1', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
+const VERSION='1.7', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
 const replayOf=new URLSearchParams(location.search).get('debug'), DEBUG=TEST||replayOf!==null;
 const save=()=>{saved[day]=S;if(!DEBUG)try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
@@ -506,7 +508,7 @@ function box(x,t,text,bg,fg,soft,other=null){cx.font='700 15px Gabarito,sans-ser
 function planePath(c){c.beginPath();c.moveTo(24,0);c.lineTo(-16,-15);c.lineTo(-8,0);c.lineTo(-16,15);c.closePath()}
 function plane(L,p,s,k){const a=proj(at(L,p)),b=proj(at(L,p+s*.6));cx.save();cx.translate(a[0],a[1]);cx.rotate(Math.atan2(b[1]-a[1],b[0]-a[0]));cx.scale(k,k);
   cx.fillStyle='#fff';cx.strokeStyle=INK;cx.lineWidth=2;cx.lineJoin='round';planePath(cx);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(24,0);cx.lineTo(-8,0);cx.stroke();cx.restore()}
-function draw(){if(!proj||W<20||H<20)return;tagged=[];keepOff=null;cx.clearRect(0,0,W,H);proj.scale((Math.min(W,H)/2-4)*GOLDoom*G.user).rotate([-G.lon,-G.lat]);
+function draw(){if(!proj||W<20||H<20)return;tagged=[];keepOff=null;cx.clearRect(0,0,W,H);proj.scale((Math.min(W,H)/2-4)*G.zoom*G.user).rotate([-G.lon,-G.lat]);
   const path=d3.geoPath(proj,cx),r=proj.scale();
   const fill=(g,c)=>{cx.beginPath();path(g);cx.fillStyle=c;cx.fill()};
   const line=(g,c,w,dash=[])=>{cx.beginPath();path(g);cx.setLineDash(dash);cx.strokeStyle=c;cx.lineWidth=w;cx.lineCap='round';cx.lineJoin='round';cx.stroke();cx.setLineDash([])};
@@ -581,9 +583,9 @@ $('latr').oninput=()=>{if(!latDone)setLat(+$('latr').value)};
 const free=()=>['play','end','ready'].includes(view)||(['ask','res'].includes(view)&&!busy);
 const spot=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
 // zoom while keeping the point under the finger where it is
-function zoomTo(u,pt){const lo=1/GOLDoom,p=pt&&proj.invert(pt);spin++;busy=false;G.user=Math.max(lo,Math.min(12/GOLDoom,u));draw();
+function zoomTo(u,pt){const lo=1/G.zoom,p=pt&&proj.invert(pt);spin++;busy=false;G.user=Math.max(lo,Math.min(12/G.zoom,u));draw();
   if(p&&isFinite(p[0])){const q=proj.invert(pt);if(q&&isFinite(q[0])){G.lon+=wrap(p[0]-q[0]);G.lat=Math.max(-85,Math.min(85,wrap(G.lat)+p[1]-q[1]));draw()}}zoomUI()}
-const zoomUI=()=>{const z=G.user*GOLDoom;$('zout').disabled=z<=1.01;$('zin').disabled=z>=11.9;cv.style.touchAction=z>1.01?'none':''};
+const zoomUI=()=>{const z=G.user*G.zoom;$('zout').disabled=z<=1.01;$('zin').disabled=z>=11.9;cv.style.touchAction=z>1.01?'none':''};
 // the buttons zoom in on whatever the round is about
 function interest(){const p=view==='end'||view==='play'?null:shown&&L?at(L,L.at+shown.m.d):flight?T.home.cap:L?at(L,L.at):null;return p&&front(p)?proj(p):[W/2,H/2]}
 function step(f){if(!free())return;const from=G.user,to=from*f,pt=interest();if(still)return zoomTo(to,pt);
@@ -591,7 +593,7 @@ function step(f){if(!free())return;const from=G.user,to=from*f,pt=interest();if(
 let zoomRun=0;
 $('zin').onclick=()=>step(1.7);$('zout').onclick=()=>step(1/1.7);
 $('zin').onmousedown=$('zout').onmousedown=e=>e.preventDefault();
-cv.addEventListener('wheel',e=>{if(!free()||!(e.ctrlKey||e.metaKey||view==='play'||G.user*GOLDoom>1.01||view==='end'))return;e.preventDefault();zoomRun++;zoomTo(G.user*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0022)),spot(e))},{passive:false});
+cv.addEventListener('wheel',e=>{if(!free()||!(e.ctrlKey||e.metaKey||view==='play'||G.user*G.zoom>1.01||view==='end'))return;e.preventDefault();zoomRun++;zoomTo(G.user*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0022)),spot(e))},{passive:false});
 for(const t of['touchstart','touchmove'])cv.addEventListener(t,e=>{if(e.touches.length>1)e.preventDefault()},{passive:false}); // two fingers zoom the globe, not the page
 cv.onpointerdown=e=>{fingers.set(e.pointerId,[e.clientX,e.clientY]);if(!free())return;cv.setPointerCapture(e.pointerId);
   if(fingers.size===2){const[a,b]=[...fingers.values()];zoomRun++;pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),u:G.user,x:(a[0]+b[0])/2,y:(a[1]+b[1])/2};drag=null;return}
@@ -618,11 +620,11 @@ $('up').onclick=()=>{if(!latDone)setLat(guess+1)};$('dn').onclick=()=>{if(!latDo
 const retheme=()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark()?'#15232b':GOLD;draw()};retheme();
 night.addEventListener('change',retheme);new MutationObserver(retheme).observe(root,{attributes:true,attributeFilter:['data-theme']});
 const perfect=(t,i)=>t.p[i]===100;
-const show=v=>{if(v!=='ask')document.querySelector('main').style.minHeight='';turnTo(v);view=v;delete document.body.dataset.flat;fingers.clear();pinch=drag=null;zoomUI();$('zoom').hidden=!['ask','res','ready','play','end'].includes(v);$('ring').toggleAttribute('hidden',v!=='play');$('last').hidden=$('over').hidden=true;$('name').readOnly=over=false;noPlus();delete document.body.dataset.low;document.body.dataset.view=v;for(const i of['lat','ask','duel','home','res','ready','play','end'])$(i).hidden=i!==v;
+const show=v=>{if(v!=='ask')document.querySelector('main').style.minHeight='';turnTo(v);view=v;delete document.body.dataset.flat;fingers.clear();pinch=drag=null;zoomUI();$('zoom').hidden=!['ask','res','ready','play','end'].includes(v);$('ring').toggleAttribute('hidden',v!=='play');$('last').hidden=$('over').hidden=true;$('name').readOnly=over=false;noPlus();delete document.body.dataset.low;document.body.dataset.view=v;calm();for(const i of['lat','ask','duel','home','res','ready','play','end'])$(i).hidden=i!==v;
   $('lists').hidden=v!=='end';$('tags').hidden=$('truth').hidden=true;$('tip').textContent=$('cap').textContent='';$('tip').hidden=false;$('picked').hidden=true;
   const wide=$('dots').children[2]?.className==='split';
   $('dots').innerHTML=[0,1,2,3,4].map(i=>`<i class="${T.p[i]!=null?(perfect(T,i)?'done gold':'done'):i===T.p.length&&v!=='res'?'now':''}">${T.p[i]??''}</i>`).join('');$('day').textContent='#'+(day+1);if(wide&&v!=='duel')resize(WIDE,SLIM)};
-function clear(){air=null;G.user=1;busy=false;r1=false;flight=null;spin++;party++;shown=focus=peek=journey=null;found=new Set();G.trail=G.lap=G.land=0;GOLDoom=1}
+function clear(){air=null;G.user=1;busy=false;r1=false;flight=null;spin++;party++;shown=focus=peek=journey=null;found=new Set();G.trail=G.lap=G.land=0;G.zoom=1}
 function route(){update();clear();cur=T.home;const n=T.p.length;scrollTo(0,0);
   if(n===0)return askLat();
   if(n===1)return ask();
@@ -657,7 +659,7 @@ function lineSet(){const m=T.m1,c=T.home,v=c.c[1],mid=degs(v);L={...T.L2,hits:[]
   $('split').hidden=$('bonus').hidden=true;
   $('why').textContent=`You said ${degs(S.l)}.`;
   nextIs('Next round');$('cost').hidden=!paid;$('cost').textContent=paid?`−${paid} for ${clueCount(S)} hint${clueCount(S)>1?'s':''}`:'';G.lon=c.c[0];G.lat=0;const gone=Math.abs(S.l-v);
-  anim(1500,k=>{G.lat=(lo+hi)/2*k;GOLDoom=to**k;zoomUI()},()=>anim(450,()=>{},()=>{r1.on=true;
+  anim(1500,k=>{G.lat=(lo+hi)/2*k;G.zoom=to**k;zoomUI()},()=>anim(450,()=>{},()=>{r1.on=true;
     anim(gone<.5?0:800+Math.min(1000,gone*35),k=>{r1.m=S.l+(v-S.l)*k;$('pts').textContent=Math.max(0,markLat(c,v+S.l-r1.m).p-paid)},()=>{r1.done=true;draw();$('pts').textContent=m.p;land();
       $('why').textContent=(!degOff(m.off)?`Spot on. ${nm(c,1)} is on ${mid}.`:m.own?`${degs(S.l)} touches ${nm(c)}. Its middle is on ${mid}.`:m.off<=1?`Within a degree. ${nm(c,1)} is on ${mid}.`:`${nm(c,1)} is on ${mid}.`)+" That's today's line.";if(m.p===100){stamp('Right on the line','');if(!still)confetti()}})}))}
 const nextIs=t=>{$('more').hidden=$('mnote').hidden=$('cost').hidden=true;$('next').textContent=t;$('next').focus({preventScroll:true});scrollTo(0,0)};
@@ -669,11 +671,11 @@ function ask(){L=T.L2;cur=T.home;show('ask');$('q').textContent=`Name a country 
 // where the last guess was: hop degrees along the line from today's country, or away at a country that isn't on it
 let hop=0, away=null, air=null;
 // a straight flight from the last guess to b. The globe turns the short way round to follow it.
-function flight2(b,to,ms,step,done){const a=away||at(L,L.at+hop),deg=d3.geoDistance(a,b)/RAD,x=G.lon,y=G.lat,z=GOLDoom,dx=round(x,b[0]),end=b[1]*.6;air={F:{ax:'gc',a,brg:bearing(a,b)},deg,k:0,to};
-  anim(ms+deg*11,k=>{air.k=k;G.lon=x+dx*k;G.lat=y+(end-y)*k;GOLDoom=z**(1-k);zoomUI();step?.(k)},()=>{air=null;draw();done?.()})}
+function flight2(b,to,ms,step,done){const a=away||at(L,L.at+hop),deg=d3.geoDistance(a,b)/RAD,x=G.lon,y=G.lat,z=G.zoom,dx=round(x,b[0]),end=b[1]*.6;air={F:{ax:'gc',a,brg:bearing(a,b)},deg,k:0,to};
+  anim(ms+deg*11,k=>{air.k=k;G.lon=x+dx*k;G.lat=y+(end-y)*k;G.zoom=z**(1-k);zoomUI();step?.(k)},()=>{air=null;draw();done?.()})}
 const toMiss=(g,done)=>{flight2(g.c,g.name,800,null,done);away=g.c};
-function again(){const x=G.lon,y=G.lat,z=GOLDoom*G.user;clear();ask();const u=G.lon,v=G.lat;
-  anim(hop?600:0,k=>{G.lon=x+round(x,u)*k;G.lat=y+(v-y)*k;GOLDoom=z**(1-k);zoomUI()})}
+function again(){const x=G.lon,y=G.lat,z=G.zoom*G.user;clear();ask();const u=G.lon,v=G.lat;
+  anim(hop?600:0,k=>{G.lon=x+round(x,u)*k;G.lat=y+(v-y)*k;G.zoom=z**(1-k);zoomUI()})}
 // how far off a miss was, from the mainland unless another part only just missed
 const offBy=g=>{const L=T.L2,near=gapTo(L,g),y=g.c[1],main=g.spans.filter(([a,b])=>y>=a-.1&&y<=b+.1),x=near.km<=223||!main.length?near:gapTo(L,{...g,spans:main});return`${gb(Math.max(10,Math.round(x.km/10)*10))} km ${x.deg>0?'north':'south'}`};
 // what a right answer is worth after costs, and which is best
@@ -733,11 +735,11 @@ function reveal(g,m){const line=T.L2;L=line;
   $('ss').textContent=m.ps;$('ssk').textContent=(g.km2<1000?g.km2:g.km2<1e6?gb(Number(g.km2.toPrecision(3))):Number(g.km2.toPrecision(3))/1e6+'m')+' km²';
   nextIs('Next round');const c=m.hit?costNote(m):'';$('cost').hidden=!c;$('cost').innerHTML=c;
   if(away||!m.hit){G.from=0;flight2(m.hit?at(L,L.at+m.d):g.c,'',1000,k=>{G.trail=k},()=>m.b?win(m):nearer(g));hop=m.d;away=m.hit?null:g.c;return}
-  const from=G.from=hop,x=G.lon,y=G.lat,z=GOLDoom;hop=m.d;look(L,L.at+from);const dx=round(G.lon,x),dy=y-G.lat; // eases in if the globe has been moved
-  anim(1100+Math.abs(m.d-from)*11,k=>{G.trail=k;look(L,L.at+from+(m.d-from)*k);G.lon+=dx*(1-k);G.lat+=dy*(1-k);GOLDoom=z**(1-k);zoomUI()},()=>m.b?win(m):nearer(g))}
+  const from=G.from=hop,x=G.lon,y=G.lat,z=G.zoom;hop=m.d;look(L,L.at+from);const dx=round(G.lon,x),dy=y-G.lat; // eases in if the globe has been moved
+  anim(1100+Math.abs(m.d-from)*11,k=>{G.trail=k;look(L,L.at+from+(m.d-from)*k);G.lon+=dx*(1-k);G.lat+=dy*(1-k);G.zoom=z**(1-k);zoomUI()},()=>m.b?win(m):nearer(g))}
 // a guess close to home gets a closer look, with both countries in view
 function nearer(g){const a=part(cur).p,b=shown.m.hit?part(g).p:g.c,far=d3.geoDistance(a,b)/RAD,z=far<45?closeUp(Math.max(far/2,6),.6,6):1;if(z<=1)return;
-  const c=d3.geoInterpolate(a,b)(.5),x=G.lon,y=G.lat;anim(900,k=>{G.lon=x+round(x,c[0])*k;G.lat=y+(c[1]-y)*k;GOLDoom=z**k;zoomUI()})}
+  const c=d3.geoInterpolate(a,b)(.5),x=G.lon,y=G.lat;anim(900,k=>{G.lon=x+round(x,c[0])*k;G.lat=y+(c[1]-y)*k;G.zoom=z**k;zoomUI()})}
 // ---------- round 3: head to head ----------
 let qi=0;
 function askDuel(){L=null;cur=T.home;show('duel');S.q=S.q||[];qi=S.q.length;drawDuel()}
@@ -766,8 +768,8 @@ function duelDone(){update();const m=T.m3;L=T.L2;cur=T.home;show('res');document
   if(m.b){stamp('Clean sweep','+'+m.b);$('pts').textContent=m.p;if(!still)confetti()}}
 // ---------- round 4: fly home ----------
 function askHome(){L=null;cur=T.far;show('home');$('hq').textContent=`How far is ${T.far.city} from ${T.home.city}?`;
-  $('hp').textContent=`${nm(T.far,1)} home to ${nm(T.home)}, in a straight line.`;
-  locked=false;$('ktip').textContent='Drag the plane round the Earth';$('km').value=5000;setKm()}
+  $('hp').textContent=`${nm(T.far,1)} home to ${nm(T.home)}, by the shortest route.`;
+  locked=false;$('ktip').textContent='Drag the plane. All the way round is 40,000 km';$('km').value=5000;setKm()}
 // ---------- the Earth from the side, shared by rounds 1 and 4 and the demos ----------
 const DART=`<path d="M26 0L-18 -17L-9 0Z" fill="#fff"/><path d="M26 0L-18 17L-9 0Z" fill="#cfdbe0"/><path d="M26 0L-18 -17L-9 0L-18 17Z" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
 const dart=(x,y,deg,k=1.15)=>`<g transform="translate(${x} ${y}) rotate(${deg}) scale(${k})">${DART}</g>`;
@@ -825,7 +827,7 @@ function landed(){const m=T.m4,F={ax:'gc',a:T.far.cap,brg:bearing(T.far.cap,T.ho
   const mid=at4((T.deg+g)/2),near=closeUp(Math.max(Math.abs(T.deg-g)/2,4),.55,6);
   anim(600,k=>{G.lon=a+round(a,s[0])*k;G.lat=b+(s[1]-b)*k;G.land=k},()=>
     anim(900+g*12,k=>{flight.d=g*k;const q=at4(flight.d);G.lon=q[0];G.lat=q[1]},()=>{flight.on=true;const x=G.lon,y=G.lat;
-      anim(300,()=>{},()=>anim(1000,k=>{G.lon=x+round(x,mid[0])*k;G.lat=y+(mid[1]-y)*k;GOLDoom=near**k;zoomUI()},()=>
+      anim(300,()=>{},()=>anim(1000,k=>{G.lon=x+round(x,mid[0])*k;G.lat=y+(mid[1]-y)*k;G.zoom=near**k;zoomUI()},()=>
         anim(900+Math.min(1600,Math.abs(T.deg-g)*22),k=>{flight.d=g+(T.deg-g)*k;$('pts').textContent=flown(m.err*k)},()=>{
         flight.home=true;draw();$('pts').textContent=m.p;land();$('why').textContent=`It's ${gb(Math.round(T.km/10)*10)} km. `+(e?`You were ${gb(e)} km ${S.h>T.km?'over':'under'}.`:'Spot on.');if(m.p===100){stamp('Bullseye','');if(!still)confetti()}})))}))}
 // ---------- best answer: a lap of the planet, paper planes and confetti ----------
@@ -850,7 +852,7 @@ let ends=0, over=false, order=[], tick4=0, wait=0;
 const freebies=()=>S.b||(T.m2.hit?[S.a]:[]); // every right answer from round 2
 function ready(){L=T.L2;goals=targets(T);show('ready');const n=goals.length;$('rq').textContent=n>1?`Name all ${n} countries level with ${nm(T.home)}`:`Name the other country level with ${nm(T.home)}`;
   $('rp').textContent=`You have ${SECS} seconds, plus ${EXTRA}s for each one.`;look(L,L.at);draw()}
-$('go').onclick=()=>{goals=targets(T);const f=freebies();S.t=1;S.f=f;save();L=T.L2;cur=T.home;clear();found=new Set(f);show('play');G.land=1;GOLDoom=2.1;zoomUI();
+$('go').onclick=()=>{goals=targets(T);const f=freebies();S.t=1;S.f=f;save();L=T.L2;cur=T.home;clear();found=new Set(f);show('play');G.land=1;G.zoom=2.1;zoomUI();
   // eastwards round the line
   const way=t=>((t.p-t.J.at)%360+360)%360;order=[...goals].sort((a,b)=>way(a)-way(b)).map(t=>t.c);
   $('name').value='';shut();$('hint').textContent='';$('name').focus({preventScroll:true});scrollTo(0,0);tally();
@@ -897,7 +899,7 @@ const noPlus=()=>{for(const p of document.querySelectorAll('.plus'))p.hidden=tru
 // the end of the round: everything stops for a moment, the globe pulls back, and then the result shows
 function timeUp(all){if(over)return;over=true;clearInterval(tick4);clearTimeout(wait);S.x=1;save();shut();focus=null;$('name').readOnly=true;$('over').textContent=all?'You got them all!':"Time's up!";$('over').hidden=false;
   const id=++spin;draw();setTimeout(()=>{if(spin!==id||view!=='play')return;$('name').blur();
-    const z=GOLDoom,u=G.user,a=G.lon,b=G.lat,d=round(a,L.at);anim(1100,k=>{GOLDoom=z**(1-k);G.user=u**(1-k);G.lon=a+d*k;G.lat=b+(L.v*.6-b)*k},()=>{finish();if(!still)document.querySelector('main').animate([{opacity:.2},{opacity:1}],400)})},1100)}
+    const z=G.zoom,u=G.user,a=G.lon,b=G.lat,d=round(a,L.at);anim(1100,k=>{G.zoom=z**(1-k);G.user=u**(1-k);G.lon=a+d*k;G.lat=b+(L.v*.6-b)*k},()=>{finish();if(!still)document.querySelector('main').animate([{opacity:.2},{opacity:1}],400)})},1100)}
 function finish(){clearInterval(tick4);clearTimeout(wait);S.x=1;goals=targets(T);const f=(S.f||[]).filter(n=>goals.some(t=>t.c.name===n));S.f=f;save();update();$('name').blur();shut();
   clear();L=T.L2;cur=T.home;found=new Set(f);show('res');const n=f.length,all=goals.length;
   $('split').hidden=$('bonus').hidden=true;$('pts').textContent=T.p[4];$('why').textContent=n===all?`You found all ${all} countries!`:`You found ${n} of ${all} countries.`;
@@ -996,14 +998,19 @@ function skipToEnd(){if(view==='end')return replay(day),skipToEnd();spin++;clear
   S.h??=Math.round(work(S,c).km*(.75+r()*.5)/50)*50;S.t=1;S.x=1;S.f=[...new Set([...S.f||[],...S.b||[],...H.filter(()=>r()<.6)])];route()}
 $('dbgend').onclick=skipToEnd;
 $('ver').firstChild.textContent=`Version ${VERSION}${TEST?' (test)':''}`;
-// looks at the page as it is on the site now. Skipping the saved copy also means a reload gets the new one
+// looks at the page as it is on the site now. Asking past the saved copy also means a reload gets the new one
 let newest='',checked=0;
 const newer=(a,b)=>{a=a.split('.');b=b.split('.');for(let i=0;i<3;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0}return false};
 const upLabel=t=>$('update').textContent=t||(newest?`Update to ${newest}`:'Check for updates');
 async function check(asked){if(newest)return;if(!asked&&Date.now()-checked<3e5)return;if(asked)upLabel('Checking…');let t='';
-  try{const r=await fetch(location.pathname,{cache:'reload'});const v=r.ok&&(await r.text()).match(/VERSION='([0-9.]+)'/)?.[1];if(!v)throw 0;checked=Date.now();if(newer(v,VERSION))newest=v;else t='Up to date'}catch{t="Couldn't check"}
-  if(newest)return upLabel();if(!asked)return;upLabel(t);clearTimeout(check.t);check.t=setTimeout(upLabel,2500)}
+  try{const r=await fetch(location.pathname,{cache:'no-cache'});const v=r.ok&&(await r.text()).match(/VERSION='([0-9.]+)'/)?.[1];if(!v)throw 0;checked=Date.now();if(newer(v,VERSION))newest=v;else t='Up to date'}catch{t="Couldn't check"}
+  if(newest){upLabel();offer();return}if(!asked)return;upLabel(t);clearTimeout(check.t);check.t=setTimeout(upLabel,2500)}
 $('update').onclick=()=>newest?location.reload():check(true);
+// before round 1 and on the final screen, look for a new version and offer it at the top. Never in the middle of a game
+const idle=()=>view==='end'||view==='lat'&&S.l==null,offer=()=>{$('upd').hidden=!(newest&&idle());$('upd').setAttribute('aria-label',`Update to version ${newest}`)};
+function calm(){offer();if(idle())check()}
+$('upd').onclick=()=>location.reload();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)calm()});
 function daily(){if(DEBUG)return replay(/^\d+$/.test(replayOf)?replayOf-1:today());day=today();const s=saved[day];S=s&&typeof s==='object'?s:{};route()}
 
 // ---------- typing a country ----------
@@ -1047,7 +1054,7 @@ const ROUNDS=[
     d:['The best answer on the line starts at 100, before any costs.','You get three guesses. After a right one you can stick, or try to beat it. Your best one counts.','A miss tells you how far off you were. When you share, your guesses show as ✅ and ❌ in order, with how your best answer ranked.','Territories count too, such as Greenland and Puerto Rico.',"Miss all three and you score 0, and carry on with the best answer's country."]},
   {n:'Head to head',p:100,i:'<path d="M9 5H3v14h6M15 5h6v14h-6M12 3v18"/>',t:'Tap the winner. Get all three right for a bonus.',
     d:['30 points each, plus 10 for all three.','Some will be close, but none are ties.']},
-  {n:'Fly home',p:100,i:'<path d="M21 12 4 4l4 8-4 8zM8 12h13"/>',t:'Guess the distance between the two capitals. Within 100 km gets full marks.',
+  {n:'Fly home',p:100,i:'<path d="M21 12 4 4l4 8-4 8zM8 12h13"/>',t:'Guess the distance between the two capitals, by the shortest route rather than along the line. Within 100 km gets full marks.',
     d:['After the first 100 km, you lose a point for every 50 km.','The bottom of the Earth is the far side of the world, 20,000 km away.']},
   {n:'Name them all',p:100,i:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6"/>',t:'Name any lit country, in any order. Skip moves the globe to the next one.',
     d:[`You start with ${SECS} seconds, and get ${EXTRA}s more for each one you name. The clock never goes above ${SECS}.`,'Your right answers from round two are filled in.','Your score is the share of countries you get.']}];
