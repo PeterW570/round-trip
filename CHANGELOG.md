@@ -6,7 +6,8 @@ Entries marked **Scoring** or **Shared text** change what players score or share
 
 ## 1.6.1 (1 January 2027)
 
-- Share menu: if a phone won't copy when you let go of a hold, the version you held now says "Tap to copy". It used to show an extra box of text that stayed on screen.
+- Share menu: a version fills up while you hold it, and you let go when it's full to copy.
+- If the phone won't copy after a hold, a Copy button appears on that version for five seconds. It used to show an extra box of text that stayed on screen.
 
 ## 1.6 (1 January 2027)
 

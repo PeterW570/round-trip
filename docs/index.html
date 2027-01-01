@@ -274,15 +274,21 @@ dialog ol{padding-left:1.3em}dialog li{margin:8px 0}
 dialog button{width:100%;margin-top:8px}
 #share{padding:0;background:var(--bg)}#share>div{padding:16px 16px 12px}#share h2{font-size:26px}#texts{margin-top:12px}
 @media (max-width:560px){#share{width:100%;max-width:100%;max-height:92dvh;margin:auto 0 0;border-radius:22px 22px 0 0;animation:rise .25s ease-out}#share>div{padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
-#texts button,#dsall,#dsgo{position:relative;background:var(--card);color:var(--fg);border-radius:16px;text-align:left}
-#texts button{display:block;min-height:0;margin:0 0 10px;padding:11px 14px;font-weight:500;font-size:min(16px,4.05vw);line-height:1.45}
+#share .pick,#dsgo{position:relative;background:var(--card);color:var(--fg);border-radius:16px;text-align:left}
+#texts .pick{display:block;min-height:0;margin:0;padding:11px 14px;font-weight:500;font-size:min(16px,4.05vw);line-height:1.45}
 #texts span{display:block;white-space:nowrap}#texts span:first-child{font-weight:700;white-space:pre}#texts span:nth-child(3){font-size:14px;opacity:.75}
 #link{display:flex;align-items:center;justify-content:space-between;margin:0;padding:0 2px;background:none;color:var(--fg)}
 #link i{width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;transition:background .2s}#link i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:left .2s}
 #link[aria-checked=true] i{background:var(--yes)}#link[aria-checked=true] i::after{left:23px}
-#share .ds{display:flex;gap:8px;margin-top:8px}#dsall,#dsgo{flex:1.7;min-height:60px;margin:0;padding:0 14px;font-weight:700;line-height:1.2}#dsgo{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none}
+#share .ds{display:flex;gap:8px;margin-top:8px}#share .ds .tx{flex:1.7;display:flex}#dsall,#dsgo{flex:1;min-height:60px;margin:0;padding:0 14px;font-weight:700;line-height:1.2}#dsgo{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none}
 #dsgo svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-#texts button::after,#dsall::after,#dsgo::after{content:"Copied";position:absolute;inset:0;border-radius:inherit;display:grid;place-items:center;background:var(--yes);color:#fff;font-weight:900;font-size:20px;opacity:0;pointer-events:none;transition:opacity .35s}#share .held::after{content:"Let go to copy";opacity:1;background:var(--solid);color:var(--onsolid);transition-duration:.15s}#share .ask::after{content:"Tap to copy";opacity:1;background:var(--solid);color:var(--onsolid);transition-duration:.15s}#share .done::after{opacity:1;transition-duration:.15s}#texts button,#dsall{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#hold{margin:2px 0 0}
+#share .pick::after,#dsgo::after{content:"Copied";position:absolute;inset:0;border-radius:inherit;display:grid;place-items:center;background:var(--yes);color:#fff;font-weight:900;font-size:20px;opacity:0;pointer-events:none;transition:opacity .35s}#share .held::after{content:"Let go to copy";opacity:1;background:var(--solid);color:var(--onsolid);transition-duration:.15s}#share .done::after{opacity:1;transition-duration:.15s}#share .tx{position:relative}#texts .tx{margin-bottom:10px}
+#share .pick{isolation:isolate;overflow:hidden}#share .pick::before{content:"";position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--yes) 45%,transparent);transform:scaleX(0);transform-origin:left}
+#share .filling::before{transform:scaleX(1);transition:transform .32s linear .08s}@media (prefers-reduced-motion:reduce){#share .filling::before{transform:scaleX(0)}}
+#share .cpy{position:absolute;right:6px;top:5px;width:auto;min-height:30px;font-size:16px;border-radius:10px;margin:0;padding:0 16px;animation:stamp .3s cubic-bezier(.2,1.6,.4,1)}
+#share .cpy::before{content:"";position:absolute;inset:-5px -6px -12px -10px} /* easier to hit than it looks */
+#share .ds .cpy{right:4px;top:4px;bottom:4px;padding:0 6px;font-size:15px}
+#share .pick{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#hold{margin:2px 0 0}
 #sent{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}#share form button{background:none;color:var(--fg);margin-top:4px}
 #nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0;font-size:15px}
 #recent{display:flex;gap:8px;align-items:flex-end;margin:4px 0 14px;font-size:14px;text-align:center}#recent div{flex:1;max-width:64px}#recent b{font-size:15px}#recent i{display:block;border-radius:7px;background:var(--score);margin:2px 0 3px}#recent .gold{background:linear-gradient(160deg,#ffe27a,#f0a800);box-shadow:inset 0 0 0 2px var(--fg)}
@@ -325,7 +331,7 @@ dialog button{width:100%;margin-top:8px}
 <p id="ver"><span></span><button id="update" type="button">Check for updates</button></p><form method="dialog" style="display:block"><button>Close</button></form></dialog>
 <dialog id="share" aria-labelledby="sht"><div><h2 id="sht">Share your score</h2><p id="hold" hidden>Tap to share, or hold to copy.</p><div id="texts"></div>
 <button id="link" role="switch" aria-checked="true">Include link<i></i></button>
-<div class="ds"><button id="dsall">Detailed for dailyscores.app</button><a id="dsgo" href="https://dailyscores.app/" target="_blank" rel="noopener"><span>Copy and open</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L18 6M9 6h9v9"/></svg></a></div>
+<div class="ds"><div class="tx"><button id="dsall" class="pick">Detailed for dailyscores.app</button></div><a id="dsgo" href="https://dailyscores.app/" target="_blank" rel="noopener"><span>Copy and open</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L18 6M9 6h9v9"/></svg></a></div>
 <p id="card" hidden></p><p id="sent" role="status"></p><form method="dialog"><button>Close</button></form></div></dialog>
 <dialog id="stats"><h2>Your stats</h2><div id="nums"></div><div id="recent" hidden></div><p>Saved in this browser only.</p><form method="dialog" style="display:block"><button>Close</button></form></dialog>
 
@@ -950,32 +956,33 @@ const shorts=t=>{const s=t.p.map((p,i)=>sq(p,100,perfect(t,i))),of=t.L2.hits.len
     did=[`${deg}°${deg?a>0?'↑':'↓':''}`,me?nth(me.r):'❌',`${t.m3.n}/${t.qs.length}`,`${km?S.h>t.km?'+':'−':''}${gb(km)}km`,`${Math.round(100*S.f.length/of)}%`];
   return[s.join(''),...[t.p,did].map(v=>s.map((x,i)=>x==='⭐'?x:x+v[i]).join(' '))].slice(0,s.every(x=>x==='⭐')?1:3).map(l=>`Round Trip #${day+1}  ${sum(t.p)}/500\n${l}${withLink?'\n'+LINK:''}`)};
 let withLink=true;try{withLink=localStorage.getItem('roundtrip-link')!=='0'}catch{}
-function drawShare(){$('texts').innerHTML=shorts(T).map((x,i)=>`<button data-i="${i}">${x.split('\n').map((l,n)=>`<span>${n===2?l.replace(/^https:\/\/|\/$/g,''):l}</span>`).join('')}</button>`).join('');$('link').setAttribute('aria-checked',withLink)}
+function drawShare(){$('texts').innerHTML=shorts(T).map((x,i)=>`<div class="tx"><button class="pick" data-i="${i}">${x.split('\n').map((l,n)=>`<span>${n===2?l.replace(/^https:\/\/|\/$/g,''):l}</span>`).join('')}</button></div>`).join('');$('link').setAttribute('aria-checked',withLink)}
 $('copy').onclick=()=>{flag();drawShare();$('dsall').hidden=$('hold').hidden=!CAN;$('dsgo').firstElementChild.textContent=CAN?'Copy and open':'Copy for dailyscores.app';$('share').showModal()};
 $('link').onclick=()=>{withLink=!withLink;try{localStorage.setItem('roundtrip-link',withLink?'1':'0')}catch{}drawShare()};
 $('share').onclick=e=>{if(e.target===$('share'))$('share').close()};
 // copying has to finish before their site opens, so this way comes first
 function copyNow(text){const a=document.createElement('textarea');a.value=text;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0';$('share').append(a);a.select();a.setSelectionRange(0,text.length);let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}
-// one button at a time says how it went: 'done' for copied, 'ask' if the phone wants a tap first
-function flag(b,how,ms){clearTimeout(flag.t);for(const x of $('share').querySelectorAll('.done,.ask'))x.classList.remove('done','ask');$('card').hidden=true;$('sent').textContent='';if(!b)return;
-  b.classList.add(how);$('sent').textContent=how==='done'?'Copied':'Tap to copy';flag.t=setTimeout(flag,ms)}
+const textOf=b=>b.id==='dsall'?detailed(T):shorts(T)[b.dataset.i];
+// if the phone won't copy after a hold, this appears on that version for a few seconds
+const cpy=Object.assign(document.createElement('button'),{className:'cpy',textContent:'Copy'});
+function flag(b,how,ms){clearTimeout(flag.t);for(const x of $('share').querySelectorAll('.done'))x.classList.remove('done');cpy.remove();$('card').hidden=true;$('sent').textContent='';if(!b)return;
+  if(how==='ask')b.parentElement.append(cpy);else b.classList.add(how);$('sent').textContent=how==='done'?'Copied':'Not copied yet. Use the Copy button';flag.t=setTimeout(flag,ms)}
 // phones refuse to copy unless it's part of a tap, and letting go after a long hold doesn't always count
 async function copy(text,b,held){const keys=b.matches(':focus-visible');let ok=copyNow(text);if(!ok)try{await navigator.clipboard.writeText(text);ok=true}catch{}
   if(keys)b.focus({preventScroll:true});
   if(ok)return flag(b,'done',1800);if(held)return flag(b,'ask',5000);
   flag();$('card').textContent=text;$('card').hidden=false;$('card').scrollIntoView({block:'nearest'});getSelection().selectAllChildren($('card'))}
-async function send(text,b){if(b.classList.contains('ask'))return copy(text,b);flag();
+async function send(b){const text=textOf(b);flag();
   if(CAN)try{await navigator.share({text});return $('share').close()}catch(e){if(e.name==='AbortError'||e.name==='InvalidStateError')return}await copy(text,b)}
-$('texts').onclick=e=>{const b=e.target.closest('button');if(b)send(shorts(T)[b.dataset.i],b)};
-$('dsall').onclick=()=>send(detailed(T),$('dsall'));
+$('share').addEventListener('click',e=>{if(e.target===cpy){const b=cpy.parentElement.firstElementChild;copy(textOf(b),b);return}const b=e.target.closest('.pick');if(b)send(b)});
 $('dsgo').onclick=()=>{copy(detailed(T),$('dsgo'))};
-// where a tap opens the share sheet, holding copies instead. Phones only allow copying as the finger lifts, so it happens then
-if(CAN){let b=null,t,x,y;const box=$('share'),stop=()=>{clearTimeout(t);b?.classList.remove('held');b=null};
-  box.addEventListener('touchstart',e=>{stop();if(e.touches.length>1)return;const on=e.target.closest('#texts button,#dsall');if(!on)return;b=on;x=e.touches[0].clientX;y=e.touches[0].clientY;t=setTimeout(()=>{if(b){flag();b.classList.add('held')}},350)},{passive:true});
+// where a tap opens the share sheet, holding copies instead. The button fills up, and it copies as the finger lifts
+if(CAN){let b=null,t,x,y;const box=$('share'),stop=()=>{clearTimeout(t);b?.classList.remove('filling','held');b=null};
+  box.addEventListener('touchstart',e=>{stop();if(e.touches.length>1)return;const on=e.target.closest('.pick');if(!on)return;b=on;x=e.touches[0].clientX;y=e.touches[0].clientY;b.classList.add('filling');t=setTimeout(()=>{if(b){flag();b.classList.add('held')}},400)},{passive:true});
   box.addEventListener('touchmove',e=>{if(b&&Math.hypot(e.touches[0].clientX-x,e.touches[0].clientY-y)>10)stop()},{passive:true});
   box.addEventListener('touchcancel',stop);
-  box.addEventListener('touchend',e=>{const on=b,held=on?.classList.contains('held');stop();if(!held)return;e.preventDefault();copy(on.id==='dsall'?detailed(T):shorts(T)[on.dataset.i],on,true)});
-  box.addEventListener('contextmenu',e=>{if(e.target.closest('#texts button,#dsall'))e.preventDefault()})}
+  box.addEventListener('touchend',e=>{const on=b,held=on?.classList.contains('held');stop();if(!held)return;e.preventDefault();copy(textOf(on),on,true)});
+  box.addEventListener('contextmenu',e=>{if(e.target.closest('.pick'))e.preventDefault()})}
 $('again').onclick=()=>daily();
 function replay(d){day=Math.max(0,d);delete saved[day];S={};clearInterval(tick4);clearTimeout(wait);if(!TEST)history.replaceState(null,'',`?debug=${day+1}`);
   $('debug').hidden=false;$('dbgday').textContent=TEST?`Test ${VERSION}, #${day+1}`:`Replay of #${day+1}`;$('dbgback').disabled=!day;route()}
