@@ -272,7 +272,7 @@ dialog h2{font-size:32px}
 dialog p,dialog ol{margin:10px 0}
 dialog ol{padding-left:1.3em}dialog li{margin:8px 0}
 dialog button{width:100%;margin-top:8px}
-#share{padding:0;background:var(--bg)}#share>div{padding:16px 16px 12px}#share h2{font-size:26px}#share h2+div{margin-top:12px}
+#share{padding:0;background:var(--bg)}#share>div{padding:16px 16px 12px}#share h2{font-size:26px}#texts{margin-top:12px}
 @media (max-width:560px){#share{width:100%;max-width:100%;max-height:92dvh;margin:auto 0 0;border-radius:22px 22px 0 0;animation:rise .25s ease-out}#share>div{padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
 #texts button,#dsall,#dsgo{position:relative;background:var(--card);color:var(--fg);border-radius:16px;text-align:left}
 #texts button{display:block;min-height:0;margin:0 0 10px;padding:11px 14px;font-weight:500;font-size:min(16px,4.05vw);line-height:1.45}
@@ -282,7 +282,7 @@ dialog button{width:100%;margin-top:8px}
 #link[aria-checked=true] i{background:var(--yes)}#link[aria-checked=true] i::after{left:23px}
 #share .ds{display:flex;gap:8px;margin-top:8px}#dsall,#dsgo{flex:1.7;min-height:60px;margin:0;padding:0 14px;font-weight:700;line-height:1.2}#dsgo{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none}
 #dsgo svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-#texts button::after,#dsall::after,#dsgo::after{content:"Copied";position:absolute;inset:0;border-radius:inherit;display:grid;place-items:center;background:var(--yes);color:#fff;font-weight:900;font-size:20px;opacity:0;pointer-events:none;transition:opacity .35s}#share .done::after{opacity:1;transition-duration:.15s}
+#texts button::after,#dsall::after,#dsgo::after{content:"Copied";position:absolute;inset:0;border-radius:inherit;display:grid;place-items:center;background:var(--yes);color:#fff;font-weight:900;font-size:20px;opacity:0;pointer-events:none;transition:opacity .35s}#share .held::after{content:"Let go to copy";opacity:1;background:var(--solid);color:var(--onsolid);transition-duration:.15s}#share .done::after{opacity:1;transition-duration:.15s}#texts button,#dsall{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#hold{margin:2px 0 0}
 #sent{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}#share form button{background:none;color:var(--fg);margin-top:4px}
 #nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0;font-size:15px}
 #recent{display:flex;gap:8px;align-items:flex-end;margin:4px 0 14px;font-size:14px;text-align:center}#recent div{flex:1;max-width:64px}#recent b{font-size:15px}#recent i{display:block;border-radius:7px;background:var(--score);margin:2px 0 3px}#recent .gold{background:linear-gradient(160deg,#ffe27a,#f0a800);box-shadow:inset 0 0 0 2px var(--fg)}
@@ -303,6 +303,7 @@ dialog button{width:100%;margin-top:8px}
 #help details{border-top:2px solid var(--line)}#help details:first-of-type{margin-top:14px}
 #help summary{list-style:none;cursor:pointer;padding:9px 0;font-weight:700;font-size:18px;border-radius:8px}
 #help #ver{margin:14px 0 0;font-size:14px;color:var(--muted);text-align:center}
+#help #update{width:auto;min-height:36px;margin:0;padding:0 8px;background:none;color:inherit;font-size:14px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
 #help summary::-webkit-details-marker{display:none}
 #help summary::after{content:"";width:10px;height:10px;margin:0 6px 4px;border:solid var(--fg);border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}#help [open]>summary::after{transform:translateY(5px) rotate(225deg)}
 #help table{width:100%;border-collapse:collapse;margin:0 0 10px;background:var(--line);border-radius:12px}#help :is(th,td){padding:6px 12px;text-align:left;font-weight:500}#help td{text-align:right;font-weight:900;white-space:nowrap}
@@ -321,8 +322,8 @@ dialog button{width:100%;margin-top:8px}
 <li>Facts come from the CIA World Factbook. Climate averages come from Wikipedia, WMO weather stations and GeoRank.place (CC BY 4.0). Capital locations come from GeoNames (CC BY 4.0).</li>
 </ul></details>
 <button id="bWatch" class="quiet" style="text-decoration:underline;text-underline-offset:3px">Watch the intro</button>
-<p id="ver"></p><form method="dialog" style="display:block"><button>Close</button></form></dialog>
-<dialog id="share" aria-labelledby="sht"><div><h2 id="sht">Share your score</h2><div id="texts"></div>
+<p id="ver"><span></span><button id="update" type="button">Check for updates</button></p><form method="dialog" style="display:block"><button>Close</button></form></dialog>
+<dialog id="share" aria-labelledby="sht"><div><h2 id="sht">Share your score</h2><p id="hold" hidden>Tap to share, or hold to copy.</p><div id="texts"></div>
 <button id="link" role="switch" aria-checked="true">Include link<i></i></button>
 <div class="ds"><button id="dsall">Detailed for dailyscores.app</button><a id="dsgo" href="https://dailyscores.app/" target="_blank" rel="noopener"><span>Copy and open</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L18 6M9 6h9v9"/></svg></a></div>
 <div id="card" hidden></div><p id="sent" role="status"></p><form method="dialog"><button>Close</button></form></div></dialog>
@@ -347,7 +348,7 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{retur
 let saved=load();
 // ?debug replays a day as often as you like, and ?debug=5 opens day 5. Nothing played there is saved, so real scores are safe.
 // Goes up with every release: the second number for something new, a third for a fix.
-const VERSION='1.5.3', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
+const VERSION='1.6', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
 const replayOf=new URLSearchParams(location.search).get('debug'), DEBUG=TEST||replayOf!==null;
 const save=()=>{saved[day]=S;if(!DEBUG)try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
@@ -950,7 +951,7 @@ const shorts=t=>{const s=t.p.map((p,i)=>sq(p,100,perfect(t,i))),of=t.L2.hits.len
   return[s.join(''),...[t.p,did].map(v=>s.map((x,i)=>x==='⭐'?x:x+v[i]).join(' '))].slice(0,s.every(x=>x==='⭐')?1:3).map(l=>`Round Trip #${day+1}  ${sum(t.p)}/500\n${l}${withLink?'\n'+LINK:''}`)};
 let withLink=true;try{withLink=localStorage.getItem('roundtrip-link')!=='0'}catch{}
 function drawShare(){$('texts').innerHTML=shorts(T).map((x,i)=>`<button data-i="${i}">${x.split('\n').map((l,n)=>`<span>${n===2?l.replace(/^https:\/\/|\/$/g,''):l}</span>`).join('')}</button>`).join('');$('link').setAttribute('aria-checked',withLink)}
-$('copy').onclick=()=>{$('card').hidden=true;$('sent').textContent='';drawShare();$('dsall').hidden=!CAN;$('dsgo').firstElementChild.textContent=CAN?'Copy and open':'Copy for dailyscores.app';$('share').showModal()};
+$('copy').onclick=()=>{$('card').hidden=true;$('sent').textContent='';drawShare();$('dsall').hidden=$('hold').hidden=!CAN;$('dsgo').firstElementChild.textContent=CAN?'Copy and open':'Copy for dailyscores.app';$('share').showModal()};
 $('link').onclick=()=>{withLink=!withLink;try{localStorage.setItem('roundtrip-link',withLink?'1':'0')}catch{}drawShare()};
 $('share').onclick=e=>{if(e.target===$('share'))$('share').close()};
 // copying has to finish before their site opens, so this way comes first
@@ -962,6 +963,13 @@ async function send(text,b){if(CAN)try{await navigator.share({text});return $('s
 $('texts').onclick=e=>{const b=e.target.closest('button');if(b)send(shorts(T)[b.dataset.i],b)};
 $('dsall').onclick=()=>send(detailed(T),$('dsall'));
 $('dsgo').onclick=()=>{copy(detailed(T),$('dsgo'))};
+// where a tap opens the share sheet, holding copies instead. Phones only allow copying as the finger lifts, so it happens then
+if(CAN){let b=null,t,x,y;const box=$('share'),stop=()=>{clearTimeout(t);b?.classList.remove('held');b=null};
+  box.addEventListener('touchstart',e=>{stop();if(e.touches.length>1)return;const on=e.target.closest('#texts button,#dsall');if(!on)return;b=on;x=e.touches[0].clientX;y=e.touches[0].clientY;t=setTimeout(()=>b?.classList.add('held'),450)},{passive:true});
+  box.addEventListener('touchmove',e=>{if(b&&Math.hypot(e.touches[0].clientX-x,e.touches[0].clientY-y)>10)stop()},{passive:true});
+  box.addEventListener('touchcancel',stop);
+  box.addEventListener('touchend',e=>{const on=b,held=on?.classList.contains('held');stop();if(!held)return;e.preventDefault();copy(on.id==='dsall'?detailed(T):shorts(T)[on.dataset.i],on)});
+  box.addEventListener('contextmenu',e=>{if(e.target.closest('#texts button,#dsall'))e.preventDefault()})}
 $('again').onclick=()=>daily();
 function replay(d){day=Math.max(0,d);delete saved[day];S={};clearInterval(tick4);clearTimeout(wait);if(!TEST)history.replaceState(null,'',`?debug=${day+1}`);
   $('debug').hidden=false;$('dbgday').textContent=TEST?`Test ${VERSION}, #${day+1}`:`Replay of #${day+1}`;$('dbgback').disabled=!day;route()}
@@ -974,7 +982,15 @@ function skipToEnd(){if(view==='end')return replay(day),skipToEnd();spin++;clear
   S.q=[...S.q||[]];while(S.q.length<3)S.q.push(r()<.5?0:1);
   S.h??=Math.round(work(S,c).km*(.75+r()*.5)/50)*50;S.t=1;S.x=1;S.f=[...new Set([...S.f||[],...S.b||[],...H.filter(()=>r()<.6)])];route()}
 $('dbgend').onclick=skipToEnd;
-$('ver').textContent=`Version ${VERSION}${TEST?' (test)':''}`;
+$('ver').firstChild.textContent=`Version ${VERSION}${TEST?' (test)':''}`;
+// looks at the page as it is on the site now. Skipping the saved copy also means a reload gets the new one
+let newest='',checked=0;
+const newer=(a,b)=>{a=a.split('.');b=b.split('.');for(let i=0;i<3;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d>0}return false};
+const upLabel=t=>$('update').textContent=t||(newest?`Update to ${newest}`:'Check for updates');
+async function check(asked){if(newest)return;if(!asked&&Date.now()-checked<3e5)return;if(asked)upLabel('Checking…');let t='';
+  try{const r=await fetch(location.pathname,{cache:'reload'});const v=r.ok&&(await r.text()).match(/VERSION='([0-9.]+)'/)?.[1];if(!v)throw 0;checked=Date.now();if(newer(v,VERSION))newest=v;else t='Up to date'}catch{t="Couldn't check"}
+  if(newest)return upLabel();if(!asked)return;upLabel(t);clearTimeout(check.t);check.t=setTimeout(upLabel,2500)}
+$('update').onclick=()=>newest?location.reload():check(true);
 function daily(){if(DEBUG)return replay(/^\d+$/.test(replayOf)?replayOf-1:today());day=today();const s=saved[day];S=s&&typeof s==='object'?s:{};route()}
 
 // ---------- typing a country ----------
@@ -1101,7 +1117,7 @@ $('demo').onclose=()=>{stopDemo();$('ds5').innerHTML=''};
 $('bWatch').onclick=()=>{$('help').close();openDemo(0,true)};
 
 // ---------- dialogs ----------
-$('bHelp').onclick=()=>$('help').showModal();
+$('bHelp').onclick=()=>{$('help').showModal();check()};
 $('bStats').onclick=()=>{const done=Object.keys(saved).map(Number).filter(d=>saved[d]?.x).sort((a,b)=>a-b),pts=done.map(scoreOf);
   let s=0,d=today();if(!done.includes(d))d--;while(done.includes(d)){s++;d--}
   const n=[[done.length,'Played'],[s,'Streak'],[pts.length?Math.round(sum(pts)/pts.length):0,'Average'],[pts.length?Math.max(...pts):0,'Best']];
