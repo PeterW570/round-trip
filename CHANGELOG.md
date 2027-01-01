@@ -8,6 +8,7 @@ Entries marked **Scoring** or **Shared text** change what players score or share
 
 - Share menu: a version fills up while you hold it, and you let go when it's full to copy.
 - If the phone won't copy after a hold, a Copy button appears on that version for five seconds. It used to show an extra box of text that stayed on screen.
+- The share menu is shorter, with its close button in the top right corner.
 
 ## 1.6 (1 January 2027)
 
