@@ -40,8 +40,13 @@ main,header{max-width:640px;margin:auto;padding-inline:16px}
 header{display:flex;align-items:center;gap:4px;padding-top:8px}
 header h1{font-weight:900;font-size:22px;margin-right:auto}
 header h1 span{font-weight:500}header h1{white-space:nowrap}
-@media (max-width:410px){header:has(#upd:not([hidden])) h1{font-size:18px}header:has(#upd:not([hidden])) .quiet{padding-inline:7px}}
-#upd{min-height:32px;padding:0 11px;border-radius:16px;font-size:15px;animation:stamp .4s cubic-bezier(.2,1.6,.4,1)}
+@media (max-width:410px){header:has(#upd:not([hidden])){gap:0}header:has(#upd:not([hidden])) h1{font-size:18px}header:has(#upd:not([hidden])) .quiet{padding-inline:6px;font-size:16px}header:has(#upd:not([hidden])) #bHelp{margin-right:-6px}}
+@media (max-width:374px){header:has(#upd:not([hidden])) h1{font-size:16px}header:has(#upd:not([hidden])) .quiet{padding-inline:5px;font-size:15px}}
+#upd{display:flex;align-items:center;gap:5px;animation:stamp .4s cubic-bezier(.2,1.6,.4,1)}#upd[hidden]{display:none}
+#upd::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--solid)}
+#news{position:fixed;inset:auto 16px calc(14px + env(safe-area-inset-bottom));max-width:608px;margin:auto;z-index:5;display:flex;align-items:center;gap:4px;padding:8px 4px 8px 16px;border-radius:16px;background:#fff;color:var(--ink);font-weight:500;box-shadow:0 6px 22px #0005;animation:newsup .35s ease-out}#news[hidden]{display:none}
+#news span{margin-right:auto}#news button{background:var(--ink);color:#fff;border-radius:11px;padding:0 14px}#news #newsx{background:none;color:inherit;width:44px;padding:0;display:grid;place-items:center}
+@keyframes newsup{from{transform:translateY(120%)}}
 #dots{display:flex;gap:6px;margin:4px 0 14px}
 #dots i{flex:1;height:22px;border-radius:7px;background:var(--line);font-style:normal;font-size:14px;line-height:22px;text-align:center;font-weight:700}
 #dots i.now{box-shadow:inset 0 0 0 2px var(--fg)}
@@ -55,7 +60,8 @@ body[data-view=play] :is(header,#dots){display:none}
 body[data-view=play] main{padding-top:10px}
 </style>
 <div id="debug" hidden><span id="dbgday"></span><button id="dbgback" aria-label="Previous day">←</button><button id="dbgon" aria-label="Next day">→</button><button id="dbgagain">Restart</button><button id="dbgend">Results</button></div>
-<header><h1>Round Trip <span id="day"></span></h1><button id="upd" hidden>Update</button><button class="quiet" id="bStats">Stats</button><button class="quiet" id="bHelp">Rules</button></header>
+<header><h1>Round Trip <span id="day"></span></h1><button class="quiet" id="upd" hidden aria-label="Update to the new version">Update</button><button class="quiet" id="bStats">Stats</button><button class="quiet" id="bHelp">Rules</button></header>
+<div id="news" role="status" hidden><span>A new version is ready</span><button id="newsgo">Update</button><button id="newsx" aria-label="Not now"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19"/></svg></button></div>
 <main>
 <div id="dots" aria-hidden="true"></div>
 <style>
@@ -356,7 +362,7 @@ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{retur
 let saved=load();
 // ?debug replays a day as often as you like, and ?debug=5 opens day 5. Nothing played there is saved, so real scores are safe.
 // Goes up with every release: the second number for something new, a third for a fix.
-const VERSION='1.7', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
+const VERSION='1.8', TEST=false; // TEST is only on in the private copy used to try changes, and always replays
 const replayOf=new URLSearchParams(location.search).get('debug'), DEBUG=TEST||replayOf!==null;
 const save=()=>{saved[day]=S;if(!DEBUG)try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 
@@ -1006,11 +1012,18 @@ async function check(asked){if(newest)return;if(!asked&&Date.now()-checked<3e5)r
   try{const r=await fetch(location.pathname,{cache:'no-cache'});const v=r.ok&&(await r.text()).match(/VERSION='([0-9.]+)'/)?.[1];if(!v)throw 0;checked=Date.now();if(newer(v,VERSION))newest=v;else t='Up to date'}catch{t="Couldn't check"}
   if(newest){upLabel();offer();return}if(!asked)return;upLabel(t);clearTimeout(check.t);check.t=setTimeout(upLabel,2500)}
 $('update').onclick=()=>newest?location.reload():check(true);
-// before round 1 and on the final screen, look for a new version and offer it at the top. Never in the middle of a game
-const idle=()=>view==='end'||view==='lat'&&S.l==null,offer=()=>{$('upd').hidden=!(newest&&idle());$('upd').setAttribute('aria-label',`Update to version ${newest}`)};
-function calm(){offer();if(idle())check()}
-$('upd').onclick=()=>location.reload();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)calm()});
+// before round 1 and on the final screen, look for a new version, never in the middle of a game. A card offers it first;
+// once that's dismissed, a button at the top takes over until the next version. Straight after a game it's only the button,
+// so the card never lands on a new score; it can show when the player comes back
+const idle=()=>view==='end'||view==='lat'&&S.l==null;
+let later='';try{later=localStorage.getItem('roundtrip-later')||''}catch{}
+let playing=false;
+function offer(){const on=!!newest&&idle(),small=later===newest||view==='end'&&playing;$('news').hidden=!on||small;$('upd').hidden=!on||!small;
+  document.body.style.paddingBottom=$('news').hidden?'':$('news').offsetHeight+28+'px'}
+function calm(){if(view!=='end')playing=true;offer();if(idle())check()}
+$('upd').onclick=$('newsgo').onclick=()=>location.reload();
+$('newsx').onclick=()=>{later=newest;try{localStorage.setItem('roundtrip-later',later)}catch{}offer();$('upd').focus({preventScroll:true})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(view==='end')playing=false;calm()}});
 function daily(){if(DEBUG)return replay(/^\d+$/.test(replayOf)?replayOf-1:today());day=today();const s=saved[day];S=s&&typeof s==='object'?s:{};route()}
 
 // ---------- typing a country ----------

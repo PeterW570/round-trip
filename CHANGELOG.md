@@ -4,6 +4,10 @@ What changed in each version of Round Trip, newest first. A new feature or a cha
 
 Entries marked **Scoring** or **Shared text** change what players score or share.
 
+## 1.8 (1 January 2027)
+
+- A new version is offered on a card at the bottom of the screen. If you dismiss it, or have just finished a game, it's a small Update button at the top instead.
+
 ## 1.7 (1 January 2027)
 
 - The game looks for a new version before round 1 and on the final screen. If there is one, an Update button appears at the top.
