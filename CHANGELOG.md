@@ -4,6 +4,10 @@ What changed in each version of Round Trip, newest first. A new feature or a cha
 
 Entries marked **Scoring** or **Shared text** change what players score or share.
 
+## 1.6.1 (1 January 2027)
+
+- Share menu: if a phone won't copy when you let go of a hold, the version you held now says "Tap to copy". It used to show an extra box of text that stayed on screen.
+
 ## 1.6 (1 January 2027)
 
 - On phones, hold any version in the share menu to copy it. A tap still opens the share sheet.
